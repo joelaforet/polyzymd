@@ -808,8 +808,28 @@ class SystemBuilder:
             target.potentials = {
                 key: value for key, value in target.potentials.items() if key in used
             }
-            source_name = constraints_source if name == "Constraints" else self._protein_ff
-            LOGGER.info(f"  {name}: {len(source.key_map)} protein terms from {source_name}")
+            if name == "Constraints":
+                # The small-molecule force field says which bonds are rigid for
+                # ff14SB, while Rosemary has its own Constraints handler.
+                to_hydrogen = all(
+                    any(reference.topology.atom(i).atomic_number == 1 for i in key.atom_indices)
+                    for key in source.key_map
+                )
+                bonds = "bonds to hydrogen" if to_hydrogen else "bonds"
+                if constraints_source == f"{self._protein_ff} Constraints":
+                    LOGGER.info(
+                        f"  Constraints: {len(source.key_map)} protein {bonds} held at fixed "
+                        f"length ({self._protein_ff})"
+                    )
+                else:
+                    LOGGER.info(
+                        f"  Constraints: {len(source.key_map)} protein {bonds} held at fixed "
+                        f"length (which bonds: {self._sm_ff}; lengths: {self._protein_ff})"
+                    )
+            else:
+                LOGGER.info(
+                    f"  {name}: {len(source.key_map)} protein terms from {self._protein_ff}"
+                )
 
         LOGGER.info(f"  Protein force field applied in {time.perf_counter() - t0:.1f}s")
 
