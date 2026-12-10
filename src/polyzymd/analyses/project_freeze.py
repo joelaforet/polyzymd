@@ -30,8 +30,10 @@ from polyzymd.analyses.study_freeze import (
     _drop_tag,
     _finish_deposit,
     _git_preflight,
+    _Hashes,
     _listed_files,
     _versions,
+    _workspace_pixi_lock,
     _write_citation,
     _write_gitignore,
     deposited_entry,
@@ -168,6 +170,9 @@ def freeze_project(root: str | Path, *, tag: str | None = None) -> FreezeResult:
         "cite": {"polyzymd": citation_line()},
         "warnings": warnings,
     }
+    workspace_lock = _workspace_pixi_lock(root)
+    if workspace_lock is not None:
+        manifest["files"]["environment/pixi.lock"] = _Hashes()(workspace_lock)
     (root / MANIFEST).write_text(json.dumps(manifest, indent=1) + "\n")
 
     commit = None

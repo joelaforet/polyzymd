@@ -510,3 +510,70 @@ def test_validate_build_bundle_allows_openmm_platform_change(tmp_path, passing_a
     hot_cuda_cfg = _PlatformConfig(platform="CUDA", temp=350.0)
     with pytest.raises(ArtifactIntegrityError, match="Configuration does not match"):
         validate_build_bundle(tmp_path, hot_cuda_cfg)
+
+
+def test_build_manifest_records_tool_versions_and_applied_nonbonded_settings(
+    tmp_path, passing_audit
+):
+    """OpenMM and GROMACS build records store tool versions and applied nonbonded/PME settings."""
+    import openmm
+    from openmm import unit
+
+    from polyzymd.simulation.artifact_integrity import write_gromacs_build_manifest
+
+    topology, system, positions = _tiny_openmm_bundle()
+    nb = openmm.NonbondedForce()
+    nb.addParticle(0.0, 0.3 * unit.nanometer, 0.1 * unit.kilojoule_per_mole)
+    nb.setNonbondedMethod(openmm.NonbondedForce.PME)
+    nb.setCutoffDistance(0.9 * unit.nanometer)
+    nb.setUseSwitchingFunction(True)
+    nb.setSwitchingDistance(0.8 * unit.nanometer)
+    nb.setEwaldErrorTolerance(1e-4)
+    nb.setUseDispersionCorrection(True)
+    system.addForce(nb)
+
+    openmm_dir = tmp_path / "openmm_run"
+    manifest = publish_build_bundle(openmm_dir, topology, system, positions, _Config())
+    for key in (
+        "openff_toolkit_version",
+        "openff_interchange_version",
+        "openff_forcefields_version",
+        "openff_nagl_version",
+        "openff_nagl_models_version",
+        "packmol_version",
+        "gromacs_version",
+    ):
+        assert key in manifest
+    applied = manifest["provenance"]["applied_nonbonded"]
+    assert applied["nonbonded_method"] == "PME"
+    assert applied["cutoff_nm"] == pytest.approx(0.9)
+    assert applied["use_switching_function"] is True
+    assert applied["switching_distance_nm"] == pytest.approx(0.8)
+    assert applied["ewald_error_tolerance"] == pytest.approx(1e-4)
+    assert applied["use_dispersion_correction"] is True
+
+    gmx_root = tmp_path / "gmx_run"
+    gmx_dir = gmx_root / "gromacs"
+    gmx_dir.mkdir(parents=True)
+    (gmx_root / "solvated_system.pdb").write_text("pdb")
+    (gmx_dir / "system.gro").write_text("gro")
+    (gmx_dir / "system.top").write_text('#include "system_MOL0.itp"\n')
+    (gmx_dir / "system_MOL0.itp").write_text("itp")
+    (gmx_dir / "prod.mdp").write_text(
+        "cutoff-scheme = Verlet\n"
+        "coulombtype = PME\n"
+        "rcoulomb = 0.9\n"
+        "vdwtype = Cut-off\n"
+        "vdw-modifier = Potential-switch\n"
+        "rvdw-switch = 0.8\n"
+        "rvdw = 0.9\n"
+        "DispCorr = EnerPres\n"
+        "ewald-rtol = 1e-4\n"
+    )
+    gmx_manifest = write_gromacs_build_manifest(gmx_root, gmx_dir, _Config(), 3, {})
+    gmx_applied = gmx_manifest["provenance"]["applied_nonbonded"]
+    assert gmx_applied["coulombtype"] == "PME"
+    assert gmx_applied["rcoulomb"] == "0.9"
+    assert gmx_applied["rvdw-switch"] == "0.8"
+    assert gmx_applied["dispcorr"] == "EnerPres"
+    assert gmx_applied["ewald-rtol"] == "1e-4"
