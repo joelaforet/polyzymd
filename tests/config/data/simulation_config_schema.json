@@ -1,0 +1,2733 @@
+{
+  "$defs": {
+    "AtomSelectionConfig": {
+      "additionalProperties": false,
+      "description": "An atom of a restraint: a component, and a selection inside it.\n\nThe selection is an MDTraj selection in which ``resid``, ``chain`` and\n``pdbindex`` keep their MDAnalysis meaning (PDB residue number, chain\nletter, position in the built system counted from 1, ``bynum``; not the\nPDB serial, which skips a number at every TER). It is matched only among the atoms of\n``component``, so ``resid 106`` cannot pick up a polymer residue 106.\n\nAttributes:\n    component: Name of the solute the atom belongs to (a solute's name\n        defaults to its type, so ``protein`` when the protein has no name).\n    selection: Selection string (e.g., \"resid 77 and name OG\")\n    description: Optional human-readable description",
+      "properties": {
+        "component": {
+          "description": "Name of the solute the atom belongs to",
+          "title": "Component",
+          "type": "string"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Human-readable description",
+          "title": "Description"
+        },
+        "selection": {
+          "description": "Atom selection, e.g. 'resid 77 and name OG'",
+          "title": "Selection",
+          "type": "string"
+        }
+      },
+      "required": [
+        "component",
+        "selection"
+      ],
+      "title": "AtomSelectionConfig",
+      "type": "object"
+    },
+    "Attachment": {
+      "additionalProperties": false,
+      "description": "Arguments of ``attach``: bond a fragment to an atom of each site's residue.\n\n``type`` (glycan, polymer or generic) is never inferred: it picks the\nsegment the new atoms get, the parameter set that covers them and the\nchecks that apply. ``reaction`` (an mBuild named reaction or a reaction\nSMARTS) decides which atoms leave and which bonds form; without it, the\natom-level fields do.",
+      "properties": {
+        "atom_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Atom of the protein residue that bonds (ND2, NZ); a glycan defaults to Asn ND2, Ser OG or Thr OG1",
+          "title": "Atom Name"
+        },
+        "attach_at": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Position of a polymer fragment that bonds, 1..length (caps 1, length)",
+          "title": "Attach At"
+        },
+        "bond_order": {
+          "default": 1,
+          "description": "Order of the new bond",
+          "maximum": 3,
+          "minimum": 1,
+          "title": "Bond Order",
+          "type": "integer"
+        },
+        "chains": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Chains each of `residues` (or `glycans`) applies to",
+          "title": "Chains"
+        },
+        "fragment": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Fragment"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The group to bond"
+        },
+        "fragment_atom_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Atom of the fragment that bonds (a glycan defaults to C1)",
+          "title": "Fragment Atom Name"
+        },
+        "fragment_leaving_atom_names": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Fragment atoms that leave",
+          "title": "Fragment Leaving Atom Names"
+        },
+        "fragment_resname": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Residue name of the fragment",
+          "title": "Fragment Resname"
+        },
+        "fragment_resnum": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Residue of the fragment that bonds (a glycan defaults to the first residue of its file with a C1)",
+          "title": "Fragment Resnum"
+        },
+        "glycan_library": {
+          "anyOf": [
+            {
+              "format": "path",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Folder of glycam_<accession>.pdb files (default structures/glycans)",
+          "title": "Glycan Library"
+        },
+        "glycans": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Glycan accession: residues it goes on ({G42666HT: [N103]})",
+          "title": "Glycans"
+        },
+        "leaving_atom_names": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Protein atoms that leave",
+          "title": "Leaving Atom Names"
+        },
+        "merge": {
+          "default": false,
+          "description": "Merge the fragment into the residue (ring closures)",
+          "title": "Merge",
+          "type": "boolean"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "maxLength": 4,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Segment name (default G001, P001, M001 in order)",
+          "title": "Name"
+        },
+        "reaction": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "mBuild named reaction or reaction SMARTS",
+          "title": "Reaction"
+        },
+        "residues": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Residues without a chain (N58), with `chains`",
+          "title": "Residues"
+        },
+        "site": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "One residue: A:N58, A:ASN58 or A:N58A",
+          "title": "Site"
+        },
+        "sites": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Several residues",
+          "title": "Sites"
+        },
+        "sites_file": {
+          "anyOf": [
+            {
+              "format": "path",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "CSV with a `site` column (and `glycan` for glycans)",
+          "title": "Sites File"
+        },
+        "type": {
+          "description": "glycan, polymer or generic; picks segment, parameters and checks",
+          "enum": [
+            "glycan",
+            "polymer",
+            "generic"
+          ],
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "Attachment",
+      "type": "object"
+    },
+    "AxisPadding": {
+      "additionalProperties": false,
+      "description": "Solute-to-box-edge padding along each axis of a rectangular box, in nm.",
+      "properties": {
+        "x": {
+          "description": "Padding along x (nm)",
+          "exclusiveMinimum": 0.0,
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "description": "Padding along y (nm)",
+          "exclusiveMinimum": 0.0,
+          "title": "Y",
+          "type": "number"
+        },
+        "z": {
+          "description": "Padding along z (nm)",
+          "exclusiveMinimum": 0.0,
+          "title": "Z",
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "z"
+      ],
+      "title": "AxisPadding",
+      "type": "object"
+    },
+    "BarostatType": {
+      "description": "Supported barostat types.",
+      "enum": [
+        "MC",
+        "MCA"
+      ],
+      "title": "BarostatType",
+      "type": "string"
+    },
+    "BoxConfig": {
+      "additionalProperties": false,
+      "description": "Configuration for the simulation box.\n\nAttributes:\n    padding: Distance from solute to box edge in nm. For a cube or a rhombic\n        dodecahedron the cell edge is the solute diameter plus 2 x padding.\n        A rectangular box takes one number or one per axis (``{x, y, z}``)\n        and is the solute's bounding box plus 2 x padding along each axis.\n    shape: Box geometry: ``cube``, ``rhombic_dodecahedron`` or ``rectangular``.\n    align: Rotation of the fixed solutes before a rectangular box is sized.\n        ``principal_axes`` (the default for a rectangular box) puts their\n        longest principal axis on z and the shortest on x; ``none`` keeps\n        the input orientation. Cubes and dodecahedra are sized for any\n        orientation and are never rotated.\n    target_density: Target density in g/mL\n    tolerance: Minimum molecular spacing for PACKMOL in Angstrom",
+      "properties": {
+        "align": {
+          "anyOf": [
+            {
+              "enum": [
+                "principal_axes",
+                "none"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Rotate the fixed solutes before sizing a rectangular box",
+          "title": "Align"
+        },
+        "padding": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "$ref": "#/$defs/AxisPadding"
+            }
+          ],
+          "default": 1.2,
+          "description": "Box padding (nm)",
+          "title": "Padding"
+        },
+        "shape": {
+          "$ref": "#/$defs/BoxShape",
+          "default": "rhombic_dodecahedron",
+          "description": "Box shape"
+        },
+        "target_density": {
+          "default": 1.0,
+          "description": "Target density (g/mL)",
+          "exclusiveMinimum": 0.0,
+          "title": "Target Density",
+          "type": "number"
+        },
+        "tolerance": {
+          "default": 2.0,
+          "description": "PACKMOL tolerance (Angstrom)",
+          "exclusiveMinimum": 0.0,
+          "title": "Tolerance",
+          "type": "number"
+        }
+      },
+      "title": "BoxConfig",
+      "type": "object"
+    },
+    "BoxShape": {
+      "description": "Supported simulation box shapes.",
+      "enum": [
+        "cube",
+        "rhombic_dodecahedron",
+        "rectangular"
+      ],
+      "title": "BoxShape",
+      "type": "string"
+    },
+    "CcdFile": {
+      "additionalProperties": false,
+      "description": "A residue from a local CCD definition (.cif), for codes mBuild does not bundle.",
+      "properties": {
+        "ccd_file": {
+          "description": "Path to the component's CCD .cif file",
+          "format": "path",
+          "title": "Ccd File",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ccd_file"
+      ],
+      "title": "CcdFile",
+      "type": "object"
+    },
+    "ChargeSpec": {
+      "additionalProperties": false,
+      "description": "Where a component's partial charges come from.\n\n- ``library``: the force field's library charges (ff14SB for proteins).\n- ``preset``: the charges stored in the component's SDF files.\n- ``nagl``: OpenFF NAGL; ``model`` names the network file (required).\n- ``am1bcc`` (needs AmberTools) and ``espaloma``: computed for each molecule.\n\nPolyzyMD assumes no charge model: the config names one for every component,\nso the choice is on record with the system it made.",
+      "properties": {
+        "method": {
+          "description": "library, preset, nagl, am1bcc or espaloma",
+          "enum": [
+            "library",
+            "preset",
+            "nagl",
+            "am1bcc",
+            "espaloma"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "NAGL model file, required for method nagl (for example openff-gnn-am1bcc-1.0.0.pt, the model Sage 2.3.0 names)",
+          "title": "Model"
+        }
+      },
+      "required": [
+        "method"
+      ],
+      "title": "ChargeSpec",
+      "type": "object"
+    },
+    "CoSolventSpec": {
+      "additionalProperties": false,
+      "description": "Specification for a co-solvent component.\n\nYou must specify either ``mole_fraction`` or ``concentration``, not both.\n\nFor co-solvents in the built-in library (dmso, dmf, urea, ethanol, etc.),\nyou can omit the smiles and density fields - they will be looked up\nautomatically.\n\nExample (library co-solvent with mole fraction):\n    >>> CoSolventSpec(name=\"dmso\", mole_fraction=0.10)\n\nExample (library co-solvent with concentration):\n    >>> CoSolventSpec(name=\"urea\", concentration=2.0)\n\nExample (custom co-solvent):\n    >>> CoSolventSpec(\n    ...     name=\"my_solvent\",\n    ...     smiles=\"CCOC(=O)C\",\n    ...     mole_fraction=0.05\n    ... )",
+      "properties": {
+        "charges": {
+          "$ref": "#/$defs/ChargeSpec",
+          "default": null,
+          "description": "preset (the charges PolyzyMD ships for molecules such as dmso), or nagl (with model), am1bcc or espaloma"
+        },
+        "concentration": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Molar concentration (mol/L)",
+          "title": "Concentration"
+        },
+        "count": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Number of molecules in the box",
+          "title": "Count"
+        },
+        "density": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional density in g/mL for co-solvent metadata",
+          "title": "Density"
+        },
+        "mole_fraction": {
+          "anyOf": [
+            {
+              "exclusiveMaximum": 1.0,
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Mole fraction (0-1), e.g., 0.10 for 10 mol%",
+          "title": "Mole Fraction"
+        },
+        "name": {
+          "description": "Co-solvent identifier",
+          "title": "Name",
+          "type": "string"
+        },
+        "residue_name": {
+          "anyOf": [
+            {
+              "maxLength": 3,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Residue name",
+          "title": "Residue Name"
+        },
+        "smiles": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "SMILES string (optional if in library)",
+          "title": "Smiles"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "CoSolventSpec",
+      "type": "object"
+    },
+    "EndGroupOption": {
+      "additionalProperties": false,
+      "description": "One cap a chain end can get, drawn with ``probability``.\n\n``smiles`` has one ``*`` on the atom that bonds to the chain: ``[*][H]``\ncaps with a hydrogen, ``[*]C`` with a methyl group, and\n``[*]C=C(C)C(=O)OC`` with a whole methyl methacrylate unit that kept its\ndouble bond. ``label`` is the one character the chain's sequence shows for\nthis cap. With ``residue_name`` the cap is a residue of its own; without\nit, its atoms join the residue of the repeat unit it caps.",
+      "properties": {
+        "label": {
+          "description": "Cap label in the sequence",
+          "maxLength": 1,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Cap name",
+          "title": "Name"
+        },
+        "probability": {
+          "description": "Probability of this cap",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Probability",
+          "type": "number"
+        },
+        "residue_name": {
+          "anyOf": [
+            {
+              "maxLength": 3,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "3-char residue name; the cap is then its own residue",
+          "title": "Residue Name"
+        },
+        "smiles": {
+          "description": "Cap SMILES with one '*'",
+          "minLength": 1,
+          "title": "Smiles",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "smiles",
+        "probability"
+      ],
+      "title": "EndGroupOption",
+      "type": "object"
+    },
+    "Ensemble": {
+      "description": "Thermodynamic ensemble types.",
+      "enum": [
+        "NVT",
+        "NPT",
+        "NVE"
+      ],
+      "title": "Ensemble",
+      "type": "string"
+    },
+    "EquilibrationStageConfig": {
+      "additionalProperties": false,
+      "description": "Configuration for a single equilibration stage.\n\nSupports two temperature modes:\n\n1. Constant temperature: Set 'temperature' field.\n2. Temperature ramping (simulated annealing): Set 'temperature_start',\n   'temperature_end', 'temperature_increment', and\n   'temperature_interval_steps'. The duration is derived.\n\nPosition restraints can be applied to hold specific atom groups in place\nduring the stage.\n\nAttributes:\n    name: Stage identifier (used in output paths)\n    duration: Stage duration in nanoseconds (constant-temperature stages only)\n    samples: Number of trajectory frames to save\n    ensemble: Thermodynamic ensemble (NVT or NPT)\n    temperature: Constant temperature in K (mutually exclusive with ramping)\n    temperature_start: Starting temperature for ramping in K\n    temperature_end: Ending temperature for ramping in K\n    temperature_increment: Temperature increase per update in K\n    temperature_interval_steps: MD steps between temperature updates\n    position_restraints: List of position restraints for this stage\n    time_step: Optional time step override in fs\n    thermostat: Optional thermostat type override\n    thermostat_timescale: Optional thermostat timescale override in ps\n    barostat: Optional barostat type (for NPT ensemble)\n    barostat_frequency: Optional barostat update frequency",
+      "properties": {
+        "barostat": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BarostatType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Barostat type (for NPT)"
+        },
+        "barostat_frequency": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Barostat update frequency",
+          "title": "Barostat Frequency"
+        },
+        "duration": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Duration (ns). Required for constant-temperature stages; derived for ramps.",
+          "title": "Duration"
+        },
+        "ensemble": {
+          "$ref": "#/$defs/Ensemble",
+          "default": "NVT",
+          "description": "Thermodynamic ensemble"
+        },
+        "name": {
+          "description": "Stage identifier (used in output paths)",
+          "title": "Name",
+          "type": "string"
+        },
+        "position_restraints": {
+          "description": "Position restraints for this stage",
+          "items": {
+            "$ref": "#/$defs/PositionRestraintConfig"
+          },
+          "title": "Position Restraints",
+          "type": "array"
+        },
+        "samples": {
+          "default": 100,
+          "description": "Trajectory frames to save",
+          "minimum": 1,
+          "title": "Samples",
+          "type": "integer"
+        },
+        "temperature": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Constant temperature (K). Mutually exclusive with temperature ramping.",
+          "title": "Temperature"
+        },
+        "temperature_end": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Ending temperature for ramping (K)",
+          "title": "Temperature End"
+        },
+        "temperature_increment": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Temperature increase per update (K)",
+          "title": "Temperature Increment"
+        },
+        "temperature_interval_steps": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "MD steps between temperature updates",
+          "title": "Temperature Interval Steps"
+        },
+        "temperature_start": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Starting temperature for ramping (K)",
+          "title": "Temperature Start"
+        },
+        "thermostat": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ThermostatType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Thermostat type"
+        },
+        "thermostat_timescale": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Thermostat timescale (ps)",
+          "title": "Thermostat Timescale"
+        },
+        "time_step": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Time step (fs)",
+          "title": "Time Step"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "EquilibrationStageConfig",
+      "type": "object"
+    },
+    "Fragment": {
+      "additionalProperties": false,
+      "description": "The group an attachment bonds: SMILES, a PDB file, a CCD component or a polymer.",
+      "properties": {
+        "ccd": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "CCD code of the fragment",
+          "title": "Ccd"
+        },
+        "ccd_file": {
+          "anyOf": [
+            {
+              "format": "path",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Local CCD definition (.cif) of the fragment, named <CODE>.cif",
+          "title": "Ccd File"
+        },
+        "charge": {
+          "default": 0,
+          "description": "Net formal charge of a pdb_path fragment",
+          "title": "Charge",
+          "type": "integer"
+        },
+        "link_atom": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Atom of the CCD fragment that bonds",
+          "title": "Link Atom"
+        },
+        "pdb_path": {
+          "anyOf": [
+            {
+              "format": "path",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "PDB file with CONECT records",
+          "title": "Pdb Path"
+        },
+        "polymer": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GraftPolymer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "A chain built for a polymer graft"
+        },
+        "resname": {
+          "anyOf": [
+            {
+              "maxLength": 3,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Residue name with smiles",
+          "title": "Resname"
+        },
+        "smiles": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "SMILES with * at the bond site",
+          "title": "Smiles"
+        }
+      },
+      "title": "Fragment",
+      "type": "object"
+    },
+    "GraftPolymer": {
+      "additionalProperties": false,
+      "description": "A polymer chain built for an attachment of ``type: polymer``.\n\nThe monomers and caps come from a ``type: polymer`` solute\n(``monomers_from: <its name>``) or are written here as for a solute.\n``length`` counts the two caps, and positions (in ``sequence`` and the\nattachment's ``attach_at``) count the whole chain, caps included. The\nchain is drawn anew for each replicate; ``random_seed`` fixes one chain\nfor every replicate.",
+      "properties": {
+        "end_groups": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Caps, as for a solute",
+          "title": "End Groups"
+        },
+        "length": {
+          "description": "Units of the chain, the two caps included",
+          "minimum": 3,
+          "title": "Length",
+          "type": "integer"
+        },
+        "monomers": {
+          "anyOf": [
+            {
+              "items": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Monomers, as for a solute",
+          "title": "Monomers"
+        },
+        "monomers_from": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Name of a type: polymer solute",
+          "title": "Monomers From"
+        },
+        "random_seed": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "One chain for every replicate (default: drawn per replicate)",
+          "title": "Random Seed"
+        },
+        "sequence": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "As for a solute",
+          "title": "Sequence"
+        }
+      },
+      "required": [
+        "length"
+      ],
+      "title": "GraftPolymer",
+      "type": "object"
+    },
+    "GromacsEngineConfig": {
+      "additionalProperties": false,
+      "description": "GROMACS-specific engine settings.\n\nThese settings control how GROMACS binaries are located and invoked,\nand how SLURM resources are allocated for GROMACS jobs.\n\nGROMACS users configure parallelism via ``ntmpi`` (MPI ranks) and\n``ntomp`` (OpenMP threads per rank). These map directly to the\n``gmx mdrun -ntmpi`` and ``-ntomp`` flags. The corresponding SLURM\nresources (``ntasks``, ``cpus_per_task``, ``memory``) are set to\nmatch.\n\nSet ``gpu: true`` when running a CUDA-enabled GROMACS build on a\nGPU node. When ``False`` (default), the SLURM script omits GPU\ndirectives entirely.\n\nAttributes:\n    gmx_binary: Path or name of the GROMACS binary.\n        Resolved via config > $GMX_BIN > PATH discovery if None.\n    mdrun_flags: Additional flags passed to ``gmx mdrun`` (all stages).\n    grompp_flags: Additional flags passed to ``gmx grompp``.\n    module_load: Module load command for HPC (e.g. ``\"module load gromacs/2024\"``)\n    ntmpi: Number of MPI ranks for ``gmx mdrun -ntmpi``.\n        Also sets SLURM ``--ntasks``.\n    ntomp: Number of OpenMP threads per rank for ``gmx mdrun -ntomp``.\n        Also sets SLURM ``--cpus-per-task``.\n    gpu: Request a GPU via SLURM. When False, the ``--gres=gpu``\n        directive is omitted entirely.\n    gpus: Number of GPUs to request when ``gpu`` is True. Ignored\n        when ``gpu`` is False.\n    memory: SLURM ``--mem`` allocation for GROMACS jobs.",
+      "properties": {
+        "analysis_topology": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "File name of the run's GROMACS topology (.top) in the run folder. Analyses read it when MDAnalysis cannot read prod.tpr, and freeze deposits it with the files it includes. Default: <prefix>.top, the file PolyzyMD writes.",
+          "title": "Analysis Topology"
+        },
+        "command_prefix": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Prefix prepended to all GROMACS commands. Use for container wrappers, e.g. 'singularity exec --rocm --bind $PWD /path/to/gromacs.sif'",
+          "title": "Command Prefix"
+        },
+        "env_exports": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Environment variables exported before GROMACS commands (key=value pairs)",
+          "title": "Env Exports",
+          "type": "object"
+        },
+        "gmx_binary": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "GROMACS binary path or name",
+          "title": "Gmx Binary"
+        },
+        "gpu": {
+          "default": false,
+          "description": "Request GPU via SLURM (set True for CUDA-enabled GROMACS)",
+          "title": "Gpu",
+          "type": "boolean"
+        },
+        "gpus": {
+          "default": 1,
+          "description": "Number of GPUs to request via SLURM when gpu is True",
+          "minimum": 1,
+          "title": "Gpus",
+          "type": "integer"
+        },
+        "grompp_flags": {
+          "default": "",
+          "description": "Extra flags for gmx grompp, such as '-maxwarn 1' to accept a warning you have read; by default every grompp warning stops the run",
+          "title": "Grompp Flags",
+          "type": "string"
+        },
+        "mdrun_flags": {
+          "default": "",
+          "description": "Extra flags for gmx mdrun (all stages)",
+          "title": "Mdrun Flags",
+          "type": "string"
+        },
+        "mdrun_flags_equilibration": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Override mdrun_flags for equilibration stages only. When None, falls back to mdrun_flags.",
+          "title": "Mdrun Flags Equilibration"
+        },
+        "mdrun_flags_production": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Override mdrun_flags for production only. When None, falls back to mdrun_flags.",
+          "title": "Mdrun Flags Production"
+        },
+        "memory": {
+          "default": "16G",
+          "description": "SLURM --mem allocation for GROMACS jobs",
+          "title": "Memory",
+          "type": "string"
+        },
+        "module_load": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "HPC module load command",
+          "title": "Module Load"
+        },
+        "mpi_launcher_flags": {
+          "default": "",
+          "description": "Extra flags passed to the MPI launcher (mpirun). Only used when the binary is a real-MPI build. E.g. '-genv I_MPI_FABRICS shm:tcp' for Intel MPI.",
+          "title": "Mpi Launcher Flags",
+          "type": "string"
+        },
+        "ntmpi": {
+          "default": 1,
+          "description": "MPI ranks (-ntmpi); sets SLURM --ntasks",
+          "minimum": 1,
+          "title": "Ntmpi",
+          "type": "integer"
+        },
+        "ntomp": {
+          "default": 8,
+          "description": "OpenMP threads per rank (-ntomp); sets SLURM --cpus-per-task",
+          "minimum": 1,
+          "title": "Ntomp",
+          "type": "integer"
+        },
+        "setup_commands": {
+          "description": "Shell commands run after module_load and before GROMACS commands",
+          "items": {
+            "type": "string"
+          },
+          "title": "Setup Commands",
+          "type": "array"
+        },
+        "slurm_ntasks": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Override SLURM --ntasks independently of GROMACS -ntmpi. Advanced option for multi-node MPI+GPU workflows where scheduler tasks differ from GROMACS thread-MPI ranks. When None, SLURM ntasks is set from ntmpi (default behavior).",
+          "title": "Slurm Ntasks"
+        }
+      },
+      "title": "GromacsEngineConfig",
+      "type": "object"
+    },
+    "IonConfig": {
+      "additionalProperties": false,
+      "description": "Configuration for ions in the solvent.\n\n``nacl_concentration`` is the NaCl salt concentration. When ``neutralize``\nis true, PolyzyMD adds the Na+ or Cl- ions that cancel the charge of the\nsolute and co-solvents on top of the salt.\n\n``ionic_strength`` instead sets the ionic strength of the whole box,\ncounter-ions included: Na+ and Cl- split the solute charge between them\n(Machado and Pantano, J. Chem. Theory Comput. 2020, 16, 1367), so a buffer\ncan be matched by its ionic strength.",
+      "properties": {
+        "ionic_strength": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Ionic strength (mol/L) of the box, counter-ions included; replaces nacl_concentration",
+          "title": "Ionic Strength"
+        },
+        "kcl_concentration": {
+          "default": 0.0,
+          "description": "KCl conc. (mol/L); not built",
+          "minimum": 0.0,
+          "title": "Kcl Concentration",
+          "type": "number"
+        },
+        "mgcl2_concentration": {
+          "default": 0.0,
+          "description": "MgCl2 conc. (mol/L); not built",
+          "minimum": 0.0,
+          "title": "Mgcl2 Concentration",
+          "type": "number"
+        },
+        "nacl_concentration": {
+          "default": 0.0,
+          "description": "NaCl salt concentration (mol/L), before neutralizing ions",
+          "minimum": 0.0,
+          "title": "Nacl Concentration",
+          "type": "number"
+        },
+        "neutralize": {
+          "default": true,
+          "description": "Neutralize system charge",
+          "title": "Neutralize",
+          "type": "boolean"
+        }
+      },
+      "title": "IonConfig",
+      "type": "object"
+    },
+    "MinimizationConfig": {
+      "additionalProperties": false,
+      "description": "Energy-minimisation settings.\n\nAttributes:\n    freeze_solute: Hold every protein and substrate atom fixed during\n        minimisation so that only solvent and polymers relax. The prepared\n        structure therefore enters equilibration with its coordinates\n        unchanged (solute RMSD to the input structure is zero), and no\n        packing artefact can be \"accommodated\" by protein deformation.\n    max_iterations: Maximum minimiser iterations; 0 (the default) runs\n        until OpenMM's minimiser converges. A capped run that stops above\n        ``tolerance``, or any run that leaves a bond torn, is continued to\n        convergence once, and the run fails if a bond is still torn.\n    tolerance: Energy tolerance in kJ/mol/nm.",
+      "properties": {
+        "freeze_solute": {
+          "default": true,
+          "description": "Freeze protein and substrate atoms during minimisation",
+          "title": "Freeze Solute",
+          "type": "boolean"
+        },
+        "max_iterations": {
+          "default": 0,
+          "description": "Maximum minimiser iterations (0 = until convergence)",
+          "minimum": 0,
+          "title": "Max Iterations",
+          "type": "integer"
+        },
+        "tolerance": {
+          "default": 10.0,
+          "description": "Energy tolerance in kJ/mol/nm",
+          "exclusiveMinimum": 0,
+          "title": "Tolerance",
+          "type": "number"
+        }
+      },
+      "title": "MinimizationConfig",
+      "type": "object"
+    },
+    "ModelingException": {
+      "additionalProperties": false,
+      "description": "A deliberate departure from one of PolyzyMD's physics checks.\n\nA build runs every check; a failing check stops it unless the config\naccepts that failure here. The reason is not read by code: it is there so\nthat a reader of a published config sees why a non-standard choice was\nmade. The build provenance records each accepted failure with its reason\nand the components and atoms it covered.\n\nAttributes:\n    check: The check's ID, such as ``geometry.buried_water``.\n    component: The component the exception covers (a solute name, ``solvent``,\n        ``ions`` or ``system``); every component the check runs on when left out.\n    reason: Why the departure is deliberate (required).",
+      "properties": {
+        "check": {
+          "description": "Check ID (see https://polyzymd.readthedocs.io/en/latest/reference/physics_checks.html)",
+          "title": "Check",
+          "type": "string"
+        },
+        "component": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Component it covers; all when left out",
+          "title": "Component"
+        },
+        "reason": {
+          "description": "Why this departure is deliberate",
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "check",
+        "reason"
+      ],
+      "title": "ModelingException",
+      "type": "object"
+    },
+    "Modification": {
+      "additionalProperties": false,
+      "description": "One entry of ``modifications:``: a single verb and its arguments.",
+      "properties": {
+        "attach": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Attachment"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "deprotonate": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Protonation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "protonate": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Protonation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "Modification",
+      "type": "object"
+    },
+    "ModificationParameterSet": {
+      "additionalProperties": false,
+      "description": "The force field and charges of one site type.\n\nAn OpenFF force field (e.g. openff-2.3.0.offxml) takes NAGL charges on a\ncapped model of each site. GLYCAM06j takes its own library charges.",
+      "properties": {
+        "charges": {
+          "$ref": "#/$defs/ChargeSpec",
+          "description": "nagl (OpenFF force fields) or library (GLYCAM)"
+        },
+        "force_field": {
+          "description": "Force field files",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Force Field",
+          "type": "array"
+        }
+      },
+      "required": [
+        "force_field",
+        "charges"
+      ],
+      "title": "ModificationParameterSet",
+      "type": "object"
+    },
+    "ModificationParameters": {
+      "additionalProperties": false,
+      "description": "The parameter set of each site type; a type with a site must have one.",
+      "properties": {
+        "generic": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModificationParameterSet"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Dyes, labels, clicks"
+        },
+        "glycan": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModificationParameterSet"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Glycan sites"
+        },
+        "noncanonical": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModificationParameterSet"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Non-canonical residues (mutations, protonation states)"
+        },
+        "polymer": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModificationParameterSet"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Grafted polymers"
+        }
+      },
+      "title": "ModificationParameters",
+      "type": "object"
+    },
+    "MonomerSpec": {
+      "additionalProperties": false,
+      "description": "Specification for a single monomer type in a co-polymer.\n\nFor dynamic generation, ``smiles`` is the repeat unit as it is in the chain,\nwith ``*`` on the two atoms that bond to the neighbouring repeat units:\n``[*]CC([*])(C)C(=O)OC`` for methyl methacrylate. The first ``*`` bonds\ntoward the head of the chain, the second toward its tail.\n\nAttributes:\n    label: Single character label for this monomer (e.g., \"A\", \"B\")\n    probability: Probability of selecting this monomer (0-1)\n    name: Optional full name (e.g., \"SBMA\", \"EGPMA\")\n    smiles: Star-sited repeat-unit SMILES (required for dynamic generation)\n    residue_name: 3-character PDB residue name (auto-generated if not provided)",
+      "properties": {
+        "label": {
+          "description": "Monomer label",
+          "maxLength": 1,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Full monomer name",
+          "title": "Name"
+        },
+        "probability": {
+          "description": "Selection probability",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Probability",
+          "type": "number"
+        },
+        "residue_name": {
+          "anyOf": [
+            {
+              "maxLength": 3,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "3-char PDB residue name (auto-generated from name if not provided)",
+          "title": "Residue Name"
+        },
+        "smiles": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Repeat-unit SMILES with '*' on the two linking atoms (required for dynamic generation)",
+          "title": "Smiles"
+        }
+      },
+      "required": [
+        "label",
+        "probability"
+      ],
+      "title": "MonomerSpec",
+      "type": "object"
+    },
+    "Mutation": {
+      "additionalProperties": false,
+      "description": "One entry of ``mutations:``: replace the side chain at each site.",
+      "properties": {
+        "chains": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Chains each of `residues` (or `glycans`) applies to",
+          "title": "Chains"
+        },
+        "residues": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Residues without a chain (N58), with `chains`",
+          "title": "Residues"
+        },
+        "site": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "One residue: A:N58, A:ASN58 or A:N58A",
+          "title": "Site"
+        },
+        "sites": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Several residues",
+          "title": "Sites"
+        },
+        "sites_file": {
+          "anyOf": [
+            {
+              "format": "path",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "CSV with a `site` column (and `glycan` for glycans)",
+          "title": "Sites File"
+        },
+        "stereo": {
+          "anyOf": [
+            {
+              "enum": [
+                "L",
+                "D"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Handedness after the mutation (default: the component's own)",
+          "title": "Stereo"
+        },
+        "to": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/SmilesSideChain"
+            },
+            {
+              "$ref": "#/$defs/CcdFile"
+            }
+          ],
+          "description": "A CCD code (ALA, 4II, DLE), {smiles, resname}, or {ccd_file}",
+          "title": "To"
+        }
+      },
+      "required": [
+        "to"
+      ],
+      "title": "Mutation",
+      "type": "object"
+    },
+    "OpenMMEngineConfig": {
+      "additionalProperties": false,
+      "description": "OpenMM-specific engine settings.\n\nThese settings control OpenMM platform selection and device configuration.\nOnly relevant when ``engine`` is ``\"openmm\"``.\n\nAttributes:\n    platform: OpenMM platform to use for computation.\n    device_index: GPU device index (platform-specific).\n    precision: Floating-point precision mode.",
+      "properties": {
+        "device_index": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "GPU device index",
+          "title": "Device Index"
+        },
+        "platform": {
+          "default": "CUDA",
+          "description": "OpenMM compute platform",
+          "title": "Platform",
+          "type": "string"
+        },
+        "precision": {
+          "default": "mixed",
+          "description": "Floating-point precision",
+          "title": "Precision",
+          "type": "string"
+        }
+      },
+      "title": "OpenMMEngineConfig",
+      "type": "object"
+    },
+    "OutputConfig": {
+      "additionalProperties": false,
+      "description": "Configuration for simulation output.\n\nSupports separate directories for:\n- scripts/logs (projects_directory): Where job scripts and SLURM logs are written\n- simulation data (scratch_directory): Where trajectories, checkpoints go\n\nThis separation allows running simulations on HPC systems where code lives\nin long-term storage (projects) but data is written to high-performance\nscratch storage.\n\nAttributes:\n    projects_directory: Directory for scripts, configs, logs (long-term storage)\n    scratch_directory: Directory for simulation output (high-performance storage)\n    naming_template: Template for naming working directories\n    job_scripts_subdir: Subdirectory name for job scripts within projects\n    slurm_logs_subdir: Subdirectory name for SLURM logs within projects\n    save_checkpoint: Not read; kept so the configs of existing runs load\n    save_state_data: Not read; kept so the configs of existing runs load\n    trajectory_format: Not read; the engine picks the format (OpenMM dcd, GROMACS xtc)\n\nExample YAML:\n    output:\n      projects_directory: /projects/user/polyzymd\n      scratch_directory: /scratch/alpine/user/simulations\n      naming_template: \"{enzyme}_{substrate}_{temperature}K_run{replicate}\"",
+      "properties": {
+        "job_scripts_subdir": {
+          "default": "job_scripts",
+          "description": "Subdirectory for generated job scripts",
+          "title": "Job Scripts Subdir",
+          "type": "string"
+        },
+        "naming_template": {
+          "default": "{enzyme}_{substrate}_{polymer_type}_{duration}ns_{temperature}K_run{replicate}",
+          "description": "Directory naming template",
+          "title": "Naming Template",
+          "type": "string"
+        },
+        "projects_directory": {
+          "default": ".",
+          "description": "Base directory for scripts and logs (typically in projects/long-term storage)",
+          "format": "path",
+          "title": "Projects Directory",
+          "type": "string"
+        },
+        "save_checkpoint": {
+          "default": true,
+          "description": "Not read: checkpoints are always written",
+          "title": "Save Checkpoint",
+          "type": "boolean"
+        },
+        "save_state_data": {
+          "default": true,
+          "description": "Not read: energies are always written",
+          "title": "Save State Data",
+          "type": "boolean"
+        },
+        "scratch_directory": {
+          "anyOf": [
+            {
+              "format": "path",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Base directory for simulation output (scratch storage). If None, uses projects_directory.",
+          "title": "Scratch Directory"
+        },
+        "slurm_logs_subdir": {
+          "default": "slurm_logs",
+          "description": "Subdirectory for SLURM output logs",
+          "title": "Slurm Logs Subdir",
+          "type": "string"
+        },
+        "trajectory_format": {
+          "default": "dcd",
+          "description": "Not read: OpenMM writes dcd and GROMACS writes xtc trajectories",
+          "title": "Trajectory Format",
+          "type": "string"
+        }
+      },
+      "title": "OutputConfig",
+      "type": "object"
+    },
+    "PolymerEndGroups": {
+      "additionalProperties": false,
+      "description": "The caps of a dynamically generated chain: the options of each end.\n\nEach end draws one of its options per chain; the probabilities of each\nend sum to 1. A fixed cap is one option with probability 1. There is no\ndefault; the caps are part of the molecule the study simulates.",
+      "properties": {
+        "head": {
+          "description": "Caps of the first repeat unit's head '*'",
+          "items": {
+            "$ref": "#/$defs/EndGroupOption"
+          },
+          "minItems": 1,
+          "title": "Head",
+          "type": "array"
+        },
+        "tail": {
+          "description": "Caps of the last repeat unit's tail '*'",
+          "items": {
+            "$ref": "#/$defs/EndGroupOption"
+          },
+          "minItems": 1,
+          "title": "Tail",
+          "type": "array"
+        }
+      },
+      "required": [
+        "head",
+        "tail"
+      ],
+      "title": "PolymerEndGroups",
+      "type": "object"
+    },
+    "PolymerGenerationMode": {
+      "description": "Mode for polymer generation.",
+      "enum": [
+        "cached",
+        "dynamic"
+      ],
+      "title": "PolymerGenerationMode",
+      "type": "string"
+    },
+    "PolymerPackingConfig": {
+      "additionalProperties": false,
+      "description": "Settings for packing polymers around the solute.\n\nControls the PACKMOL behavior when packing polymers around the\nprotein-ligand complex.\n\nAttributes:\n    padding: Room reserved for the polymer chains around the solute, in\n        nanometers.  It is added to ``solvent.box.padding`` when the\n        periodic cell is computed (before packing, from the protein +\n        substrate alone) and is the padding of the confinement sphere.\n    tolerance: Minimum molecular spacing for PACKMOL in Angstrom.\n    movebadrandom: When ``True``, pass the ``movebadrandom`` keyword to\n        PACKMOL.  This places badly-packed molecules at random positions\n        in the box rather than near well-packed neighbours, which\n        improves convergence for dense or heterogeneous systems (many\n        unique chain types).  Has no effect when only a single chain\n        type is present.  Default is ``False`` (PACKMOL default\n        behaviour is preserved).\n    confine_to_sphere: When ``True`` (default), chains are packed inside a\n        sphere centred on the solute with radius\n        ``0.5 * |solute bbox diagonal| + padding``, in addition to the\n        periodic brick.  Without it the chains spread into the corners of\n        the brick and drift away from the protein.\n    nloop: Maximum PACKMOL GENCAN loops per molecule type (default 200).\n\nExample:\n    >>> PolymerPackingConfig(padding=2.5, movebadrandom=True)",
+      "properties": {
+        "confine_to_sphere": {
+          "default": true,
+          "description": "Confine polymer chains to a sphere around the solute (radius = solute bounding-box circumradius + padding) while packing inside the final periodic brick. Set false to let chains fill the whole brick.",
+          "title": "Confine To Sphere",
+          "type": "boolean"
+        },
+        "movebadrandom": {
+          "default": false,
+          "description": "Pass the 'movebadrandom' keyword to PACKMOL. Improves convergence for heterogeneous polymer systems by placing badly-packed molecules at random box positions.",
+          "title": "Movebadrandom",
+          "type": "boolean"
+        },
+        "nloop": {
+          "default": 200,
+          "description": "Maximum PACKMOL GENCAN loops per molecule type",
+          "minimum": 1,
+          "title": "Nloop",
+          "type": "integer"
+        },
+        "padding": {
+          "default": 2.0,
+          "description": "Room reserved for polymer chains around the solute (nm)",
+          "exclusiveMinimum": 0.0,
+          "title": "Padding",
+          "type": "number"
+        },
+        "tolerance": {
+          "default": 2.0,
+          "description": "PACKMOL tolerance (Angstrom)",
+          "exclusiveMinimum": 0.0,
+          "title": "Tolerance",
+          "type": "number"
+        }
+      },
+      "title": "PolymerPackingConfig",
+      "type": "object"
+    },
+    "PolymerSequence": {
+      "additionalProperties": false,
+      "description": "How the units of each chain are chosen.\n\nPositions count the whole chain, 1 to ``length``; with ``end_groups`` the\ncaps are positions 1 and ``length`` and take only a cap of that end.\n``statistical`` draws every unpinned position (caps from their\nprobabilities, repeat units from the monomers'; seeded, per chain);\n``block`` lays out runs (``[{H: 1}, {SBMA: 5}, {NHS: 1}, {SBMA: 5}, {H: 1}]``);\n``explicit`` lists every position. ``fixed`` pins positions in any mode\n(``{7: NHS}`` is the middle of a 13-unit chain). Monomers and caps are\nnamed by label or by name.",
+      "properties": {
+        "blocks": {
+          "anyOf": [
+            {
+              "items": {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "block mode: runs in order, each {monomer: count}",
+          "title": "Blocks"
+        },
+        "fixed": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Pinned positions {position: monomer}, from 1",
+          "title": "Fixed",
+          "type": "object"
+        },
+        "mode": {
+          "default": "statistical",
+          "description": "statistical (default), block or explicit",
+          "enum": [
+            "statistical",
+            "block",
+            "explicit"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "units": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "explicit mode: every repeat unit in order",
+          "title": "Units"
+        }
+      },
+      "title": "PolymerSequence",
+      "type": "object"
+    },
+    "PolymerSolute": {
+      "additionalProperties": false,
+      "description": "Polymer chains packed around the fixed solutes (``type: polymer``).\n\nSupports two generation modes:\n\n- \"cached\": Load pre-built polymer SDF files from sdf_directory\n- \"dynamic\": Build chains with mBuild from star-sited SMILES\n\nFor dynamic mode, you must provide:\n\n- the star-sited repeat unit of each monomer in monomers[].smiles\n- the star-sited caps of each end in end_groups (head and tail), each a\n  list of options with probabilities\n\nAttributes:\n    generation_mode: \"cached\" for pre-built SDFs, \"dynamic\" for on-the-fly generation\n    type_prefix: Prefix for polymer type in filenames (e.g., \"SBMA-EGPMA\")\n    monomers: List of monomer specifications with probabilities (and SMILES for dynamic)\n    length: Number of monomer units per polymer chain\n    count: Number of polymer chains to add\n    sdf_directory: Path to pre-built polymer SDF files (for cached mode)\n    end_groups: Star-sited caps of each chain (required for dynamic mode)\n    charges: preset (the charges in the cached SDFs) or, for dynamic\n        generation, nagl, am1bcc or espaloma\n    max_retries: Maximum retries for polymer generation (ring-piercing failures)\n    cache_directory: Directory for caching generated polymers\n    packing: Settings for packing polymers around the solute\n    random_seed: Random seed for polymer sequence generation (for reproducibility)",
+      "properties": {
+        "cache_directory": {
+          "default": ".polymer_cache",
+          "description": "Cache directory for generated polymers",
+          "format": "path",
+          "title": "Cache Directory",
+          "type": "string"
+        },
+        "charges": {
+          "$ref": "#/$defs/ChargeSpec",
+          "description": "preset (cached SDFs) or nagl, am1bcc, espaloma (dynamic generation)"
+        },
+        "count": {
+          "description": "Number of polymer chains",
+          "minimum": 1,
+          "title": "Count",
+          "type": "integer"
+        },
+        "end_groups": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PolymerEndGroups"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Star-sited head and tail caps (required for dynamic mode)"
+        },
+        "force_field": {
+          "description": "Force field files (.offxml) that parameterize it",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Force Field",
+          "type": "array"
+        },
+        "generation_mode": {
+          "$ref": "#/$defs/PolymerGenerationMode",
+          "default": "cached",
+          "description": "Polymer generation mode: 'cached' (pre-built SDFs) or 'dynamic' (generate from SMILES)"
+        },
+        "length": {
+          "description": "Monomers per chain",
+          "minimum": 1,
+          "title": "Length",
+          "type": "integer"
+        },
+        "max_retries": {
+          "default": 10,
+          "description": "Builds tried before a chain with a pierced ring or overlapping atoms is refused",
+          "minimum": 1,
+          "title": "Max Retries",
+          "type": "integer"
+        },
+        "monomers": {
+          "description": "Monomer specifications",
+          "items": {
+            "$ref": "#/$defs/MonomerSpec"
+          },
+          "minItems": 1,
+          "title": "Monomers",
+          "type": "array"
+        },
+        "name": {
+          "default": null,
+          "description": "Handle for restraints, exceptions and analysis (default: the type)",
+          "title": "Name",
+          "type": "string"
+        },
+        "packing": {
+          "$ref": "#/$defs/PolymerPackingConfig",
+          "description": "Polymer packing settings (padding, tolerance)"
+        },
+        "random_seed": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Random seed for polymer sequence generation. If None, uses replicate number.",
+          "title": "Random Seed"
+        },
+        "sdf_directory": {
+          "anyOf": [
+            {
+              "format": "path",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Directory with pre-built polymer SDFs (for cached mode)",
+          "title": "Sdf Directory"
+        },
+        "segid": {
+          "default": null,
+          "description": "PSF segment ID, 1-4 characters (default from the type)",
+          "title": "Segid",
+          "type": "string"
+        },
+        "sequence": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PolymerSequence"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "How repeat units are chosen: statistical (default), block or explicit, with pinned positions"
+        },
+        "type": {
+          "const": "polymer",
+          "title": "Type",
+          "type": "string"
+        },
+        "type_prefix": {
+          "description": "Polymer type prefix for filenames",
+          "minLength": 1,
+          "title": "Type Prefix",
+          "type": "string"
+        }
+      },
+      "required": [
+        "force_field",
+        "type",
+        "type_prefix",
+        "monomers",
+        "length",
+        "count",
+        "charges"
+      ],
+      "title": "PolymerSolute",
+      "type": "object"
+    },
+    "PositionRestraintConfig": {
+      "additionalProperties": false,
+      "description": "Configuration for positional restraints on an atom group.\n\nPosition restraints apply a harmonic potential to keep atoms near their\ninitial coordinates. This is commonly used during equilibration to\nprevent large structural changes while the system relaxes.\n\nAttributes:\n    group: Predefined atom group name\n    force_constant: Force constant in kJ/mol/nm^2 (4184.0 = 10 kcal/mol/A^2)",
+      "properties": {
+        "force_constant": {
+          "default": 4184.0,
+          "description": "Force constant (kJ/mol/nm^2). Default 4184.0 = 10 kcal/mol/A^2",
+          "exclusiveMinimum": 0.0,
+          "title": "Force Constant",
+          "type": "number"
+        },
+        "group": {
+          "description": "Atom group: protein_heavy, protein_backbone, protein_calpha, ligand_heavy, polymer_heavy, solvent, water_only, ions_only, cosolvents_only",
+          "title": "Group",
+          "type": "string"
+        }
+      },
+      "required": [
+        "group"
+      ],
+      "title": "PositionRestraintConfig",
+      "type": "object"
+    },
+    "ProteinSolute": {
+      "additionalProperties": false,
+      "description": "A protein (``type: protein``), read from a PDB file through residue templates.\n\nIts charges are the protein force field's library charges (ff14SB), or NAGL\ncharges on the whole molecule when the protein opts in to OpenFF's Rosemary\nalpha, which then parameterizes the whole component, modifications included.\n\nAttributes:\n    pdb_path: PDB file of the protein, protonated.\n    description: Optional description.\n    custom_substructures_path: Optional JSON file of residue templates for\n        residues that OpenFF's template matcher does not know.",
+      "properties": {
+        "charges": {
+          "$ref": "#/$defs/ChargeSpec",
+          "description": "library: the protein force field's library charges; nagl (with model) only for a protein on OpenFF Rosemary alpha"
+        },
+        "custom_substructures_path": {
+          "anyOf": [
+            {
+              "format": "path",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "JSON file of extra residue templates, passed to OpenFF's Topology.from_pdb(_custom_substructures=...): {\"RESNAME\": {\"SMARTS\": [\"ATOM\", ...]}}. Relative to the config.",
+          "title": "Custom Substructures Path"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional description",
+          "title": "Description"
+        },
+        "force_field": {
+          "description": "Force field files (.offxml) that parameterize it",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Force Field",
+          "type": "array"
+        },
+        "max_charge_shift": {
+          "default": 0.005,
+          "description": "Largest uniform charge shift (e per atom) that brings a site to its integer charge",
+          "exclusiveMinimum": 0,
+          "title": "Max Charge Shift",
+          "type": "number"
+        },
+        "modification_parameters": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModificationParameters"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Force field and charges of each site type: glycan, polymer, generic, noncanonical"
+        },
+        "modifications": {
+          "description": "deprotonate, protonate and attach entries, applied in order after mutations",
+          "items": {
+            "$ref": "#/$defs/Modification"
+          },
+          "title": "Modifications",
+          "type": "array"
+        },
+        "mutations": {
+          "description": "Side-chain changes, applied first and in order (see modifications)",
+          "items": {
+            "$ref": "#/$defs/Mutation"
+          },
+          "title": "Mutations",
+          "type": "array"
+        },
+        "name": {
+          "default": null,
+          "description": "Handle for restraints, exceptions and analysis (default: the type)",
+          "title": "Name",
+          "type": "string"
+        },
+        "pdb_path": {
+          "description": "Path to the protein PDB file",
+          "format": "path",
+          "title": "Pdb Path",
+          "type": "string"
+        },
+        "relax": {
+          "default": "joint",
+          "description": "joint: place every change, then relax them together; per_modification: relax after each; none",
+          "enum": [
+            "joint",
+            "per_modification",
+            "none"
+          ],
+          "title": "Relax",
+          "type": "string"
+        },
+        "segid": {
+          "default": null,
+          "description": "PSF segment ID, 1-4 characters (default from the type)",
+          "title": "Segid",
+          "type": "string"
+        },
+        "type": {
+          "const": "protein",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "force_field",
+        "type",
+        "pdb_path",
+        "charges"
+      ],
+      "title": "ProteinSolute",
+      "type": "object"
+    },
+    "Protonation": {
+      "additionalProperties": false,
+      "description": "Arguments of ``protonate`` or ``deprotonate``: the atom that gains or loses a proton.",
+      "properties": {
+        "atom_name": {
+          "description": "The atom that gains or loses H (NZ, OD2, N)",
+          "title": "Atom Name",
+          "type": "string"
+        },
+        "chains": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Chains each of `residues` (or `glycans`) applies to",
+          "title": "Chains"
+        },
+        "residues": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Residues without a chain (N58), with `chains`",
+          "title": "Residues"
+        },
+        "site": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "One residue: A:N58, A:ASN58 or A:N58A",
+          "title": "Site"
+        },
+        "sites": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Several residues",
+          "title": "Sites"
+        },
+        "sites_file": {
+          "anyOf": [
+            {
+              "format": "path",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "CSV with a `site` column (and `glycan` for glycans)",
+          "title": "Sites File"
+        }
+      },
+      "required": [
+        "atom_name"
+      ],
+      "title": "Protonation",
+      "type": "object"
+    },
+    "RestraintConfig": {
+      "additionalProperties": false,
+      "description": "Configuration for a single restraint.\n\nAttributes:\n    type: Type of restraint (flat_bottom, harmonic, etc.)\n    name: Identifier for this restraint\n    atom1: First atom selection\n    atom2: Second atom selection\n    distance: Target/threshold distance in Angstroms\n    force_constant: Force constant in kJ/mol/nm^2\n    enabled: Whether this restraint is active",
+      "properties": {
+        "atom1": {
+          "$ref": "#/$defs/AtomSelectionConfig",
+          "description": "First atom selection"
+        },
+        "atom2": {
+          "$ref": "#/$defs/AtomSelectionConfig",
+          "description": "Second atom selection"
+        },
+        "distance": {
+          "description": "Distance threshold (Angstrom)",
+          "exclusiveMinimum": 0.0,
+          "title": "Distance",
+          "type": "number"
+        },
+        "enabled": {
+          "default": true,
+          "description": "Whether restraint is active",
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "force_constant": {
+          "default": 10000.0,
+          "description": "Force constant (kJ/mol/nm^2)",
+          "exclusiveMinimum": 0.0,
+          "title": "Force Constant",
+          "type": "number"
+        },
+        "name": {
+          "description": "Restraint identifier",
+          "title": "Name",
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/RestraintType",
+          "description": "Restraint type"
+        }
+      },
+      "required": [
+        "type",
+        "name",
+        "atom1",
+        "atom2",
+        "distance"
+      ],
+      "title": "RestraintConfig",
+      "type": "object"
+    },
+    "RestraintType": {
+      "description": "Types of restraints that can be applied.",
+      "enum": [
+        "flat_bottom",
+        "harmonic",
+        "upper_wall",
+        "lower_wall"
+      ],
+      "title": "RestraintType",
+      "type": "string"
+    },
+    "SimulationPhaseConfig": {
+      "additionalProperties": false,
+      "description": "Configuration for a single simulation phase (equilibration or production).\n\nAttributes:\n    ensemble: Thermodynamic ensemble (NVT, NPT)\n    duration: Simulation duration in nanoseconds\n    samples: Number of trajectory frames to save\n    time_step: Integration time step in femtoseconds\n    thermostat: Thermostat type\n    thermostat_timescale: Thermostat coupling timescale in ps\n    barostat: Barostat type (for NPT)\n    barostat_frequency: Barostat update frequency (steps)\n    checkpoint_interval: Wall-time interval (seconds) between restart\n        checkpoints for preemption resilience",
+      "properties": {
+        "barostat": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BarostatType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Barostat type"
+        },
+        "barostat_frequency": {
+          "default": 25,
+          "description": "Barostat update frequency",
+          "minimum": 1,
+          "title": "Barostat Frequency",
+          "type": "integer"
+        },
+        "checkpoint_interval": {
+          "default": 60.0,
+          "description": "Wall-time interval in seconds between restart checkpoints (default 60). Controls how frequently simulation state is saved for automatic restart on SLURM preemption or hard kill. Independent of trajectory/reporter output frequency. Must be positive so unexpected termination recovery remains enabled.",
+          "exclusiveMinimum": 0.0,
+          "title": "Checkpoint Interval",
+          "type": "number"
+        },
+        "duration": {
+          "description": "Duration (ns)",
+          "exclusiveMinimum": 0.0,
+          "title": "Duration",
+          "type": "number"
+        },
+        "ensemble": {
+          "$ref": "#/$defs/Ensemble",
+          "description": "Thermodynamic ensemble"
+        },
+        "samples": {
+          "description": "Trajectory frames to save",
+          "minimum": 1,
+          "title": "Samples",
+          "type": "integer"
+        },
+        "thermostat": {
+          "$ref": "#/$defs/ThermostatType",
+          "default": "LangevinMiddle",
+          "description": "Thermostat type"
+        },
+        "thermostat_timescale": {
+          "default": 1.0,
+          "description": "Thermostat timescale (ps)",
+          "exclusiveMinimum": 0.0,
+          "title": "Thermostat Timescale",
+          "type": "number"
+        },
+        "time_step": {
+          "default": 2.0,
+          "description": "Time step (fs)",
+          "exclusiveMinimum": 0.0,
+          "title": "Time Step",
+          "type": "number"
+        }
+      },
+      "required": [
+        "ensemble",
+        "duration",
+        "samples"
+      ],
+      "title": "SimulationPhaseConfig",
+      "type": "object"
+    },
+    "SimulationPhasesConfig": {
+      "additionalProperties": false,
+      "description": "Configuration for all simulation phases.\n\nAttributes:\n    minimization: Energy-minimisation settings (runtime only, see below)\n    equilibration_stages: Multi-stage equilibration protocol\n    production: Production phase settings",
+      "properties": {
+        "equilibration_stages": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/EquilibrationStageConfig"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Multi-stage equilibration protocol with position restraints",
+          "title": "Equilibration Stages"
+        },
+        "minimization": {
+          "$ref": "#/$defs/MinimizationConfig",
+          "description": "Energy-minimisation settings (does not affect the built system)"
+        },
+        "production": {
+          "$ref": "#/$defs/SimulationPhaseConfig",
+          "description": "Production settings"
+        }
+      },
+      "required": [
+        "production"
+      ],
+      "title": "SimulationPhasesConfig",
+      "type": "object"
+    },
+    "SmallMoleculeSolute": {
+      "additionalProperties": false,
+      "description": "A small molecule placed as given (``type: small_molecule``), such as a docked substrate.\n\nAttributes:\n    sdf_path: SDF file with the molecule's conformers.\n    conformer_index: Which conformer to place (0-indexed).\n    residue_name: 3-letter residue name.\n    charges: How its partial charges are computed (nagl, am1bcc or espaloma).",
+      "properties": {
+        "charges": {
+          "$ref": "#/$defs/ChargeSpec",
+          "description": "nagl (with model), am1bcc or espaloma"
+        },
+        "conformer_index": {
+          "default": 0,
+          "description": "Index of the conformer to place",
+          "minimum": 0,
+          "title": "Conformer Index",
+          "type": "integer"
+        },
+        "force_field": {
+          "description": "Force field files (.offxml) that parameterize it",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Force Field",
+          "type": "array"
+        },
+        "name": {
+          "default": null,
+          "description": "Handle for restraints, exceptions and analysis (default: the type)",
+          "title": "Name",
+          "type": "string"
+        },
+        "residue_name": {
+          "default": "LIG",
+          "description": "3-letter residue name",
+          "maxLength": 3,
+          "title": "Residue Name",
+          "type": "string"
+        },
+        "sdf_path": {
+          "description": "Path to the SDF with the docked conformers",
+          "format": "path",
+          "title": "Sdf Path",
+          "type": "string"
+        },
+        "segid": {
+          "default": null,
+          "description": "PSF segment ID, 1-4 characters (default from the type)",
+          "title": "Segid",
+          "type": "string"
+        },
+        "type": {
+          "const": "small_molecule",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "force_field",
+        "type",
+        "sdf_path",
+        "charges"
+      ],
+      "title": "SmallMoleculeSolute",
+      "type": "object"
+    },
+    "SmilesSideChain": {
+      "additionalProperties": false,
+      "description": "A side chain from SMILES; ``*`` marks the atom that bonds to CA.",
+      "properties": {
+        "resname": {
+          "description": "Residue name, 1-3 characters",
+          "maxLength": 3,
+          "minLength": 1,
+          "title": "Resname",
+          "type": "string"
+        },
+        "smiles": {
+          "description": "Side chain SMILES with one * (the bond to CA)",
+          "title": "Smiles",
+          "type": "string"
+        }
+      },
+      "required": [
+        "smiles",
+        "resname"
+      ],
+      "title": "SmilesSideChain",
+      "type": "object"
+    },
+    "SolventConfig": {
+      "additionalProperties": false,
+      "description": "Everything PolyzyMD packs around the solutes: water, co-solvents and ions.\n\nWater and co-solvents carry segment ID ``SOL`` (co-solvents are told apart\nby residue name) and ions ``ION``.\n\nAttributes:\n    force_field: Force field files for water, ions and co-solvents. Sage\n        carries the TIP3P water and the ion parameters; with ``water.model:\n        opc3``, ``opc3.offxml`` is loaded after it and gives the water and\n        ions their parameters.\n    water: The water model.\n    co_solvents: Co-solvents, each with its amount and charges.\n    ions: Salt and neutralizing ions.\n    box: Box shape and padding.",
+      "properties": {
+        "box": {
+          "$ref": "#/$defs/BoxConfig",
+          "description": "Box settings"
+        },
+        "co_solvents": {
+          "description": "Co-solvents",
+          "items": {
+            "$ref": "#/$defs/CoSolventSpec"
+          },
+          "title": "Co Solvents",
+          "type": "array"
+        },
+        "force_field": {
+          "description": "Force field files for water, ions and co-solvents",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Force Field",
+          "type": "array"
+        },
+        "ions": {
+          "$ref": "#/$defs/IonConfig",
+          "description": "Ion settings"
+        },
+        "water": {
+          "$ref": "#/$defs/WaterConfig",
+          "description": "Water model"
+        }
+      },
+      "required": [
+        "force_field",
+        "water"
+      ],
+      "title": "SolventConfig",
+      "type": "object"
+    },
+    "ThermodynamicsConfig": {
+      "additionalProperties": false,
+      "description": "Thermodynamic conditions for the simulation.\n\nAttributes:\n    temperature: System temperature in Kelvin\n    pressure: System pressure in atmospheres (for NPT)",
+      "properties": {
+        "pressure": {
+          "default": 1.0,
+          "description": "Pressure (atm)",
+          "exclusiveMinimum": 0.0,
+          "title": "Pressure",
+          "type": "number"
+        },
+        "temperature": {
+          "description": "Temperature (K)",
+          "exclusiveMinimum": 0.0,
+          "title": "Temperature",
+          "type": "number"
+        }
+      },
+      "required": [
+        "temperature"
+      ],
+      "title": "ThermodynamicsConfig",
+      "type": "object"
+    },
+    "ThermostatType": {
+      "description": "Supported thermostat types.",
+      "enum": [
+        "LangevinMiddle",
+        "Langevin",
+        "Andersen",
+        "NoseHoover"
+      ],
+      "title": "ThermostatType",
+      "type": "string"
+    },
+    "WaterConfig": {
+      "additionalProperties": false,
+      "description": "The water of the box.\n\nAttributes:\n    model: Water model; TIP3P and OPC3 are built. OPC3 loads\n        ``opc3.offxml`` (OPC3 water and its ions) after every other force\n        field; OpenFF pairs Rosemary with OPC3.",
+      "properties": {
+        "model": {
+          "$ref": "#/$defs/WaterModel",
+          "description": "Water model (tip3p or opc3 are built)"
+        }
+      },
+      "required": [
+        "model"
+      ],
+      "title": "WaterConfig",
+      "type": "object"
+    },
+    "WaterModel": {
+      "description": "Water models a config may name.\n\nTIP3P and OPC3 are built (:data:`WATER_FORCE_FIELDS`). The other values\nstay loadable so configs of existing runs still load for status and\nanalysis; new builds refuse them (:meth:`SimulationConfig.require_buildable`).",
+      "enum": [
+        "tip3p",
+        "spce",
+        "tip4p",
+        "tip4pew",
+        "opc",
+        "opc3"
+      ],
+      "title": "WaterModel",
+      "type": "string"
+    }
+  },
+  "$id": "https://github.com/joelaforet/polyzymd/schemas/simulation-config-1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Complete simulation configuration.\n\nThis is the top-level configuration model that contains all settings\nfor a PolyzyMD simulation.\n\nThe system is a ``solutes:`` list (everything added to the box: a\nprotein, a docked small molecule, polymer chains) and a ``solvent:`` block\n(water, co-solvents, ions, box). Each solute names its force field and\ncharge source. :attr:`enzyme`, :attr:`substrate`, :attr:`polymers` and\n:attr:`force_field` are read-only views of them for the builders.\n\nAttributes:\n    name: Simulation name/identifier\n    description: Optional description\n    solutes: The components added to the box, each with its ``type``\n    solvent: Water, co-solvents, ions and box\n    restraints: List of restraint configurations\n    thermodynamics: Temperature/pressure settings\n    simulation_phases: Equilibration and production settings\n    output: Output file settings\n\nExample:\n    >>> config = SimulationConfig.from_yaml(\"simulation.yaml\")\n    >>> [solute.name for solute in config.solutes]\n    ['LipA', 'substrate', 'polymer']",
+  "properties": {
+    "description": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Simulation description",
+      "title": "Description"
+    },
+    "engine": {
+      "description": "Simulation engine to use",
+      "enum": [
+        "openmm",
+        "gromacs"
+      ],
+      "title": "Engine",
+      "type": "string"
+    },
+    "gromacs": {
+      "$ref": "#/$defs/GromacsEngineConfig",
+      "description": "GROMACS engine settings"
+    },
+    "modeling_exceptions": {
+      "description": "Deliberate departures from the physics checks, each with a reason (https://polyzymd.readthedocs.io/en/latest/reference/physics_checks.html)",
+      "items": {
+        "$ref": "#/$defs/ModelingException"
+      },
+      "title": "Modeling Exceptions",
+      "type": "array"
+    },
+    "name": {
+      "description": "Simulation identifier",
+      "title": "Name",
+      "type": "string"
+    },
+    "openmm": {
+      "$ref": "#/$defs/OpenMMEngineConfig",
+      "description": "OpenMM engine settings"
+    },
+    "output": {
+      "$ref": "#/$defs/OutputConfig",
+      "description": "Output settings"
+    },
+    "restraints": {
+      "description": "Restraint configurations",
+      "items": {
+        "$ref": "#/$defs/RestraintConfig"
+      },
+      "title": "Restraints",
+      "type": "array"
+    },
+    "simulation_phases": {
+      "$ref": "#/$defs/SimulationPhasesConfig",
+      "description": "Phase settings"
+    },
+    "solutes": {
+      "description": "Components added to the box",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/ProteinSolute"
+          },
+          {
+            "$ref": "#/$defs/SmallMoleculeSolute"
+          },
+          {
+            "$ref": "#/$defs/PolymerSolute"
+          }
+        ]
+      },
+      "minItems": 1,
+      "title": "Solutes",
+      "type": "array"
+    },
+    "solvent": {
+      "$ref": "#/$defs/SolventConfig",
+      "description": "Water, co-solvents, ions and box"
+    },
+    "thermodynamics": {
+      "$ref": "#/$defs/ThermodynamicsConfig",
+      "description": "Thermodynamic conditions"
+    }
+  },
+  "required": [
+    "name",
+    "solutes",
+    "solvent",
+    "thermodynamics",
+    "simulation_phases",
+    "engine"
+  ],
+  "title": "SimulationConfig",
+  "type": "object"
+}
