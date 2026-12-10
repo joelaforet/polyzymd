@@ -4188,7 +4188,9 @@ def _status_table(config: str) -> None:
     click.echo()
 
 
-def _print_modification_plans(sim_config: "SimulationConfig", base_dir: Path, output_format: str) -> None:
+def _print_modification_plans(
+    sim_config: "SimulationConfig", base_dir: Path, output_format: str
+) -> None:
     """Apply each modified protein's blocks to its PDB and print one row per modification."""
     import json
 
@@ -4252,9 +4254,7 @@ def validate(config: str, plans: bool, output_format: str) -> None:
     warn_if_wrong_pixi_env("validate", "build")
 
     if output_format == "agent" and not plans:
-        raise click.UsageError(
-            "--format agent prints the modification plans; use it with --plans."
-        )
+        raise click.UsageError("--format agent prints the modification plans; use it with --plans.")
     agent = plans and output_format == "agent"
     if not agent:
         colored_echo(f"Validating configuration: {config}")

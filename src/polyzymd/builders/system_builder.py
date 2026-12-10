@@ -1140,9 +1140,7 @@ class SystemBuilder:
 
             components = self.components()
             attachments = {segid for c in components for segid in c.segments}
-            write_pdb_segids(
-                path, atom_segids(components, topology.n_atoms), separate=attachments
-            )
+            write_pdb_segids(path, atom_segids(components, topology.n_atoms), separate=attachments)
         LOGGER.info(f"Saved topology to {path}")
 
     def build_from_config(

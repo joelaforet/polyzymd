@@ -508,21 +508,25 @@ class Condition:
                         else f"{'is' if len(chosen) == 1 else 'are'} still writing the first "
                         "production segment, so no finished frames can be read."
                     ),
-                    hint="Wait for a segment to finish, or read the frames written so far with "
-                    "--include-running (include_running: true in study.yaml); the results are "
-                    "then provisional."
-                    if not self.include_running
-                    else "Wait until production has written its first frames.",
+                    hint=(
+                        "Wait for a segment to finish, or read the frames written so far with "
+                        "--include-running (include_running: true in study.yaml); the results are "
+                        "then provisional."
+                        if not self.include_running
+                        else "Wait until production has written its first frames."
+                    ),
                 )
             if empty:
                 LOGGER.warning(
                     "Condition %r: replicate %s left out: %s.",
                     label,
                     ", ".join(map(str, empty)),
-                    "no production frame written yet"
-                    if self.include_running
-                    else "only production segments still being written; --include-running "
-                    "reads them",
+                    (
+                        "no production frame written yet"
+                        if self.include_running
+                        else "only production segments still being written; --include-running "
+                        "reads them"
+                    ),
                 )
                 chosen = [i for i in chosen if i not in empty]
         self.replicates = [Replicate(self, index) for index in chosen]

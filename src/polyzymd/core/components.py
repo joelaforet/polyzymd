@@ -268,9 +268,7 @@ def atom_segids(components: Sequence[ComponentRecord], n_atoms: int) -> list[str
     return segids
 
 
-def write_pdb_segids(
-    path: Path | str, segids: Sequence[str], separate: Iterable[str] = ()
-) -> None:
+def write_pdb_segids(path: Path | str, segids: Sequence[str], separate: Iterable[str] = ()) -> None:
     """Write each atom's segment ID into columns 73-76 of a PDB file, in place.
 
     MDAnalysis reads these columns as ``segid`` and PyMOL as ``segi``. The

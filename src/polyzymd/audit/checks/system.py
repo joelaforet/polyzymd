@@ -629,4 +629,3 @@ def _declared_source(solute: Any, domain: Any) -> tuple[list[str], tuple] | None
     if chosen is None:
         return None
     return list(chosen.force_field), (chosen.charges.method, chosen.charges.model)
-
