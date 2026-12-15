@@ -3361,3 +3361,13 @@ class SimulationConfig(_ConfigModel):
             Formatted directory name
         """
         return self.format_run_directory_name(replicate)
+
+
+def simulation_config_json_schema() -> dict[str, Any]:
+    """Return the JSON Schema (Draft 2020-12) for a simulation config.yaml."""
+    schema = SimulationConfig.model_json_schema()
+    return {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://github.com/joelaforet/polyzymd/schemas/simulation-config-1.schema.json",
+        **schema,
+    }

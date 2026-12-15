@@ -5180,6 +5180,29 @@ def update_gromacs_progress_cmd(
     )
 
 
+@cli.command("schema")
+@click.option(
+    "-o",
+    "--output",
+    type=click.Path(dir_okay=False, path_type=Path),
+    default=None,
+    help="Write the JSON Schema to this file instead of printing to stdout.",
+)
+def schema_cmd(output: Path | None) -> None:
+    """Print the JSON Schema for a PolyzyMD simulation config.yaml."""
+    import json
+
+    from polyzymd.config.schema import simulation_config_json_schema
+
+    rendered = json.dumps(simulation_config_json_schema(), indent=2, sort_keys=True) + "\n"
+    if output is not None:
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(rendered, encoding="utf-8")
+        click.echo(f"Wrote simulation config JSON Schema to {output}")
+    else:
+        click.echo(rendered, nl=False)
+
+
 _register_optional_command_groups()
 
 

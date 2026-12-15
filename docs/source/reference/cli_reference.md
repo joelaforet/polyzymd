@@ -1430,6 +1430,22 @@ output:
 
 ---
 
+(cli-schema)=
+## `polyzymd schema`
+
+Print the JSON Schema for a PolyzyMD simulation `config.yaml`.
+
+```bash
+polyzymd schema
+polyzymd schema -o simulation-config.schema.json
+```
+
+| Option | Required | Description |
+|--------|----------|-------------|
+| `-o, --output PATH` | No | Write the JSON Schema to this file instead of printing to stdout. |
+
+---
+
 ## Exit Codes
 
 A code means different things for different commands. Read it with the
