@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `polyzymd study check` and `polyzymd project check` now print what the daily research loop needs: the control and conditions, the replicates found, problems such as missing runs, drifted configs, and uncommitted inputs, and the state of each analysis's stored results. Publishing gaps (metadata, configs, or inputs outside the study), the freeze step, and the citation moved behind the new `--publish` flag. Without it, the last line prints a count such as `publishing: 7 gaps (polyzymd study check --publish)`. `project check` prints one count for the project and all its studies. `freeze` still checks and prints every gap.
+
 ### Added
 
 - **Analyze simulations while they run.** `polyzymd analyze --include-running` (or `include_running: true` in `study.yaml`) reads production segments that `progress.json` records as still running. The report warns that its values are provisional, and the results are stored apart from those of finished segments (the record's identity says `include_running`), so they are measured again as the trajectories grow. `--submit` passes the flag to its array tasks.
