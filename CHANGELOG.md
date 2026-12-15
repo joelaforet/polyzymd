@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **NPT equilibration stages run at `thermodynamics.pressure`.** With `engine: openmm`, every NPT equilibration stage ran its barostat at 1 atm, whatever `thermodynamics.pressure` said; production and the GROMACS engine used the configured pressure. Stages now use it too, and the stage results record `pressure_atm`. Configs at 1 atm, the default, run as before. The configuration reference now states that PolyzyMD runs the ensemble each phase names: `NVT` phases run no barostat and `NPT` phases run it at `thermodynamics.pressure`.
 - **Keep every failed node across SLURM routing retries.** `FAILED_NODES` is exported across self-resubmissions so excluded nodes accumulate instead of resetting.
 - NAGL charging no longer fails with `No such file or directory: .../OPENFF_NAGL_MODELS` when the user cache folder does not exist yet (a fresh or redirected home on macOS, where it is `~/Library/Caches`, or an `XDG_CACHE_HOME` that was never created on Linux). openff-nagl-models makes its download cache before it looks up even an installed model, and makes only the last folder; PolyzyMD now creates the whole path before a build and before NAGL charges a molecule.
+- `polyzymd study check`, `polyzymd analyze --study`, `freeze`, and the project commands no
+  longer stop with `OSError: [Errno 36] File name too long` when a setting, such as a
+  selection with a large `region <name>` in it, is longer than a file name may be. Such a
+  setting is treated as text, not as a file.
 
 ## [1.4.0b1] - 2026-10-30
 
