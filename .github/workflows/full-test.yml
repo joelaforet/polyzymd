@@ -28,8 +28,9 @@ env:
 # Every test still runs on both operating systems. The suite is split into
 # jobs that run side by side:
 #
-#   test        everything except tests/audit, on Ubuntu and macOS, in two
-#               halves: tests/analyses, and everything else
+#   test        everything except tests/audit, on Ubuntu and macOS, split into
+#               four balanced shards: analyses, builders, modifying/export/quickstart,
+#               and the remaining unit tests
 #   audit-macos tests/audit on macOS, in two halves
 #
 # tests/audit on Ubuntu runs in the "Engine parity and physics audit"
@@ -43,14 +44,28 @@ jobs:
       matrix:
         os: [ubuntu-latest, macOS-latest]
         python-version: ["3.12"]
-        # The two halves take about the same time. "rest" leaves out what
-        # the other half and the audit jobs run, so no test falls between.
-        part: [analyses, rest]
+        # Four balanced shards run in parallel. "unit" excludes the other
+        # shards and tests/audit, so any new test directory is covered automatically.
+        part: [analyses, builders, modifying, unit]
         include:
           - part: analyses
             tests: tests/analyses
-          - part: rest
-            tests: --ignore=tests/analyses --ignore=tests/audit tests/
+          - part: builders
+            tests: tests/builders
+          - part: modifying
+            tests: >-
+              tests/modifying_proteins
+              tests/exporters
+              tests/test_quickstart_example.py
+          - part: unit
+            tests: >-
+              --ignore=tests/analyses
+              --ignore=tests/audit
+              --ignore=tests/builders
+              --ignore=tests/modifying_proteins
+              --ignore=tests/exporters
+              --ignore=tests/test_quickstart_example.py
+              tests/
       fail-fast: false
 
     steps:
