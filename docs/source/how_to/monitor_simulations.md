@@ -48,9 +48,25 @@ queued or running; the `last:` field is the line from the newest SLURM log
 that explains why, and the footer gives the command that resumes it from its
 checkpoint. The full verdict table is in {ref}`cli-status`.
 
+## Check a study or a project
+
+To monitor a study, pass its `study.yaml` or folder to `--study`. To
+monitor every study in a project, pass `project.yaml` or its folder to
+`--project`:
+
+```bash
+pixi run -e build polyzymd status --format agent --study Paper_1/lipa363 --preset blanca-shirts
+pixi run -e build polyzymd status --format agent --project Paper_1 --unfinished
+```
+
+Each condition listed in `study.yaml` gets one block. PolyzyMD looks for its
+runs in the folder set in `data.local.yaml`, or otherwise in the config's
+`scratch_directory` (matching `polyzymd study check`). Both options are
+repeatable and combine with `-c` and `--all`.
+
 ## Check a whole campaign
 
-Point `--all` at the directory tree that holds your config files. It finds
+For configs that are not in a study, point `--all` at the directory tree that holds your config files. It finds
 every `config.yaml` up to three levels deep, makes a single `squeue` call for
 all of them, and prints one block per system:
 
@@ -135,9 +151,9 @@ or ETA, run this first and answer from its output:
     ml slurm/<cluster>
     cd /projects/$USER/sims
     pixi run -e build polyzymd status --format agent --preset <preset> \
-        --all CALB --all RML
+        --project Paper_1    # or --study STUDY, or --all DIR for loose configs
 
-Read the verdict column. COMPLETED and RUNNING/QUEUED need no action.
+Read the verdict column. COMPLETED and RUNNING/QUEUED don't need action.
 DEAD means no job is driving the replicate; report the `last:` line
 verbatim. For `action: resubmit`, run the `polyzymd submit` command from
 the footer (with the scheduler module loaded and from the config's
