@@ -1,10 +1,41 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/joelaforet/polyzymd/schemas/manifest-1.schema.json",
-  "title": "PolyzyMD study manifest",
-  "description": "manifest.json written by polyzymd study freeze: every file of a frozen study by size and SHA-256, the software versions, each condition's resolved config and replicates, and the warnings of the freeze. See docs/source/how_to/study_freeze.md.",
+  "title": "PolyzyMD study or project manifest",
+  "description": "manifest.json written by polyzymd study freeze or polyzymd project freeze: every file of a frozen deposit by size and SHA-256, the software versions, each condition's resolved config and replicates, and the warnings of the freeze. See docs/source/how_to/study_freeze.md.",
   "type": "object",
-  "required": ["schema", "created", "versions", "equilibration", "stride", "conditions", "analyses", "files", "warnings"],
+  "required": ["schema", "created", "versions", "analyses", "files", "warnings"],
+  "allOf": [
+    {
+      "if": {"properties": {"schema": {"const": "polyzymd-study-manifest/1"}}},
+      "then": {
+        "required": ["equilibration", "stride", "conditions"],
+        "properties": {
+          "conditions": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "required": ["config", "replicates"],
+              "properties": {
+                "config": {"type": "string"},
+                "config_hash": {"type": "string"},
+                "engine": {"type": "string"},
+                "resolved_config": {"type": "object"},
+                "restraints": {"type": "array", "items": {"type": "object"}},
+                "replicates": {"type": "object", "additionalProperties": {"$ref": "#/$defs/replicate"}}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"schema": {"const": "polyzymd-project-manifest/1"}}},
+      "then": {
+        "required": ["project_file", "studies", "conditions"]
+      }
+    }
+  ],
   "$defs": {
     "file": {
       "type": "object",
@@ -33,30 +64,18 @@
     }
   },
   "properties": {
-    "schema": {"const": "polyzymd-study-manifest/1"},
+    "schema": {"enum": ["polyzymd-study-manifest/1", "polyzymd-project-manifest/1"]},
     "created": {"type": "string", "format": "date-time"},
     "tag": {"type": ["string", "null"]},
     "git": {"type": "object"},
     "study_file": {"$ref": "#/$defs/file"},
+    "project_file": {"type": "object", "required": ["path", "sha256"]},
     "versions": {"type": "object", "required": ["polyzymd"], "additionalProperties": {"type": ["string", "null"]}},
     "equilibration": {"type": "string"},
     "stride": {"type": "integer", "minimum": 1},
     "metadata": {"type": "object"},
-    "conditions": {
-      "type": "object",
-      "additionalProperties": {
-        "type": "object",
-        "required": ["config", "replicates"],
-        "properties": {
-          "config": {"type": "string"},
-          "config_hash": {"type": "string"},
-          "engine": {"type": "string"},
-          "resolved_config": {"type": "object"},
-          "restraints": {"type": "array", "items": {"type": "object"}},
-          "replicates": {"type": "object", "additionalProperties": {"$ref": "#/$defs/replicate"}}
-        }
-      }
-    },
+    "studies": {"type": "object"},
+    "conditions": {"type": "object"},
     "analyses": {"type": "object"},
     "trajectory_deposits": {"type": "array"},
     "files": {"type": "object", "additionalProperties": {"$ref": "#/$defs/file"}},

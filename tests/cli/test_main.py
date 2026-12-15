@@ -3565,3 +3565,70 @@ def test_known_library_notices_are_silenced_and_others_are_not(caplog) -> None:
         pint.warning("Redefining '[electric_potential]' (<class 'X'>)")
         pint.warning("Redefining '[length]' (<class 'X'>)")
     assert [r.getMessage() for r in caplog.records] == ["Redefining '[length]' (<class 'X'>)"]
+
+
+def test_validate_reports_grafted_polymer_chains(tmp_path: Path) -> None:
+    """`polyzymd validate` reports grafted polymer chains alone and alongside soluble chains."""
+    cfg_path = tmp_path / "graft.yaml"
+    cfg_path.write_text("name: graft\n", encoding="utf-8")
+
+    graft_mod = SimpleNamespace(attach=SimpleNamespace(type="polymer"))
+    base_stage = SimpleNamespace(
+        name="eq",
+        temperature=300.0,
+        duration=0.002,
+        resolved_duration=0.002,
+        ensemble=SimpleNamespace(value="NVT"),
+        is_temperature_ramping=False,
+        temperature_start=None,
+        temperature_end=None,
+    )
+    base_phases = SimpleNamespace(
+        equilibration_stages=[base_stage],
+        total_equilibration_duration=0.002,
+        production=SimpleNamespace(
+            duration=0.004, resolved_duration=0.004, ensemble=SimpleNamespace(value="NPT")
+        ),
+    )
+
+    def _make_cfg(with_soluble: bool) -> SimpleNamespace:
+        polymers = (
+            SimpleNamespace(
+                enabled=True,
+                type_prefix="SBMA",
+                count=2,
+                length=5,
+                monomers=[SimpleNamespace(label="A", probability=1.0)],
+            )
+            if with_soluble
+            else None
+        )
+        return SimpleNamespace(
+            name="graft_test",
+            engine="openmm",
+            enzyme=SimpleNamespace(name="trpcage", modifications=[graft_mod]),
+            substrate=None,
+            polymers=polymers,
+            solvent=SimpleNamespace(co_solvents=[]),
+            thermodynamics=SimpleNamespace(temperature=300.0, pressure=1.0),
+            simulation_phases=base_phases,
+            restraints=[],
+            require_buildable=lambda: None,
+        )
+
+    runner = CliRunner()
+    for with_soluble, expected in (
+        (False, "1 covalently grafted chain(s) (no soluble chains)"),
+        (True, "Grafted: 1 covalently attached chain(s)"),
+    ):
+        with (
+            patch(
+                "polyzymd.config.schema.SimulationConfig.from_yaml",
+                return_value=_make_cfg(with_soluble),
+            ),
+            patch("polyzymd.cli.main._emit_reference_warnings"),
+            patch("polyzymd.cli.main._emit_protocol_warnings"),
+        ):
+            result = runner.invoke(cli, ["validate", "-c", str(cfg_path)])
+        assert result.exit_code == 0, result.output
+        assert expected in result.output

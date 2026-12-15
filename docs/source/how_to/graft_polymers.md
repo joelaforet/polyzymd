@@ -9,8 +9,9 @@ monomers as the soluble chains of {doc}`dynamic_polymers`.
 ## Step 1: Define the monomers once
 
 A grafted chain takes its monomers and caps from a `type: polymer` solute of
-the same config (it must be dynamic). If the system has no soluble chains,
-list `monomers` and `end_groups` in the fragment instead.
+the same config (it must be dynamic; `monomers_from` matches that solute's
+`name` or `type_prefix`). If the system doesn't have soluble chains, list
+`monomers` and `end_groups` in the fragment instead.
 
 ## Step 2: Choose the sequence
 
@@ -24,7 +25,10 @@ sequence: {fixed: {7: NHS}}
 ```
 
 `sequence` also takes `mode: block` (runs such as `[{H: 1}, {SBMA: 5},
-{NHS: 1}, {SBMA: 5}, {H: 1}]`, the caps included) or `mode: explicit` (every position listed). A monomer used only
+{NHS: 1}, {SBMA: 5}, {H: 1}]`, the caps included) or `mode: explicit` (every
+position listed). Each monomer's `label` must be a single character (for
+example `"A"` or `"N"`), while `sequence` accepts either that single-character
+`label` or the monomer's `name` (such as `SBMA` or `NHS`). A monomer used only
 at pinned positions may have probability 0.
 
 ## Step 3: Attach the chain

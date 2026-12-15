@@ -4360,12 +4360,24 @@ def validate(config: str, plans: bool, output_format: str) -> None:
         else:
             colored_echo("  Substrate: None (apo simulation)")
 
+        grafted_polymers = sum(
+            1
+            for mod in getattr(sim_config.enzyme, "modifications", None) or ()
+            if getattr(mod, "attach", None) is not None
+            and getattr(mod.attach, "type", None) == "polymer"
+        )
         if sim_config.polymers and sim_config.polymers.enabled:
             colored_echo(f"  Polymers: {sim_config.polymers.type_prefix}")
             colored_echo(f"    Count: {sim_config.polymers.count}")
             colored_echo(f"    Length: {sim_config.polymers.length}")
             for m in sim_config.polymers.monomers:
                 colored_echo(f"    Monomer {m.label}: {m.probability * 100:.1f}%")
+            if grafted_polymers:
+                colored_echo(f"    Grafted: {grafted_polymers} covalently attached chain(s)")
+        elif grafted_polymers:
+            colored_echo(
+                f"  Polymers: {grafted_polymers} covalently grafted chain(s) (no soluble chains)"
+            )
         else:
             colored_echo("  Polymers: Disabled")
         cosolvents = [cosolvent.name for cosolvent in sim_config.solvent.co_solvents]
