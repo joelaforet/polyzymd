@@ -743,7 +743,16 @@ class Study:
 
         if folder is not None:
             return self._with_factors(read_results(Path(folder).expanduser()))
-        default = self.results_dir(run)
+        try:
+            default = self.results_dir(run)
+        except ProtocolError:
+            ad_hoc = self.protocol.root / "results" / run if self.protocol is not None else None
+            if ad_hoc is not None and (
+                (ad_hoc / "report.json").is_file() or (ad_hoc / "polyzymd_results").is_dir()
+            ):
+                default = ad_hoc
+            else:
+                raise
         try:
             return self._with_factors(read_results(default))
         except ProtocolError as exc:
