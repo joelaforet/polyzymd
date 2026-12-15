@@ -67,23 +67,25 @@ a CPU, an AMD GPU, another cluster, or a new driver, see
 (scope-and-limitations)=
 ## Scope and limitations
 
-PolyzyMD 1.3 builds explicit-solvent systems around one protein and runs plain
+PolyzyMD 1.4 builds explicit-solvent systems around one protein and runs plain
 molecular dynamics of them on OpenMM or GROMACS. Check that your study fits
 before you start.
 
-**What it builds.** One protein from a PDB file, with at most one small
-molecule (a ligand), one polymer entry (any number of chains of one or more
-monomers), and any number of co-solvents. The solvent is TIP3P water with NaCl
-ions, in a cubic or rhombic dodecahedral box. See
+**What it builds.** One protein from a PDB file (including optional covalent
+modifications such as mutations, glycans, small-molecule attachments, or grafted
+polymers), with at most one free small molecule (a ligand), one free polymer
+population (any number of chains of one or more monomers), and any number of
+co-solvents. The solvent is TIP3P or OPC3 water with NaCl ions, in a cubic,
+rhombic dodecahedral, or rectangular box. See
 {doc}`../reference/configuration`.
 
-**Force fields and charges.** Only OpenFF SMIRNOFF force fields (`.offxml`
-files), applied through OpenFF Interchange, such as the OpenFF port of Amber
-ff14SB for the protein and Sage for everything else. Each solute names one
-file, and every molecule except the protein uses the file of the solvent.
-Charges come from the force field's library (protein), files PolyzyMD ships
-(`preset`), NAGL, AM1-BCC, or Espaloma. PolyzyMD reads no AMBER, CHARMM, or
-GROMACS topologies as input.
+**Force fields and charges.** OpenFF SMIRNOFF force fields (`.offxml` files),
+applied through OpenFF Interchange, such as the OpenFF port of Amber ff14SB for
+the protein and Sage for everything else, plus optional GLYCAM06j (`.xml`) for
+glycans and OpenFF Rosemary for whole-protein NAGL parameterization. Every free
+non-protein solute shares the solvent force field. Charges come from the force
+field's library (protein), files PolyzyMD ships (`preset`), NAGL, AM1-BCC, or
+Espaloma. PolyzyMD doesn't read AMBER, CHARMM, or GROMACS topologies as input.
 
 **Dynamics.** NVT and NPT stages with Langevin dynamics on both engines.
 OpenMM uses a Monte Carlo barostat; GROMACS, which has none, runs stochastic
@@ -104,8 +106,8 @@ no block averaging, bootstrap, or jackknife. See
 {doc}`../explanation/analysis_statistics_best_practices`.
 
 **Out of scope.** Enhanced sampling, free-energy calculations, membranes,
-non-OpenFF force fields, water models other than TIP3P, salts other than NaCl,
-and bitwise-reproducible reruns.
+neat polymer-only boxes without a protein, water models other than TIP3P and
+OPC3, salts other than NaCl, and bitwise-reproducible reruns.
 
 (shipped-examples)=
 ## Shipped examples
@@ -115,10 +117,11 @@ and bitwise-reproducible reruns.
 
 The `examples/` folder of the PolyzyMD repository holds one small system for
 each thing PolyzyMD builds: a protein in water, a protein with polymer chains,
-a protein in a co-solvent, and a protein with a ligand and a distance
-restraint. Each example runs end to end on a laptop in a few minutes, with
-the same five commands as {doc}`quickstart`. Use them to see what PolyzyMD
-does before you set up your own system, or as a starting config.
+a protein in a co-solvent, a protein with a ligand and a distance restraint,
+and covalently modified proteins (glycosylation and acylation). Each example
+runs end to end on a laptop in a few minutes, with the same five commands as
+{doc}`quickstart`. Use them to see what PolyzyMD does before you set up your
+own system, or as a starting config.
 
 | Example | What it shows | Engine | Time on a laptop | Explained in |
 |---|---|---|---|---|
@@ -156,8 +159,10 @@ goes into `paper/runs/trpcage/sbma/`. To analyze it, list the analyses in
 :::{admonition} Environment setup
 :class: tip
 
-Run the commands in the `build` environment (`pixi shell -e build` in the
-clone). The shipped configs use the OpenMM CPU platform, so they need no GPU.
+Run setup, build, and CPU examples in the `build` environment (`pixi shell -e build`
+in the clone). Most shipped configs use the OpenMM CPU platform and don't need a GPU.
+The `modified_proteins/` configs default to `platform: "CUDA"` (run them in a
+`sim-cuda-*` environment, or set `platform: "CPU"` to run in `build`).
 The GROMACS configs need `gmx` on `PATH`.
 :::
 

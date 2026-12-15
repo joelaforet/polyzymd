@@ -279,10 +279,10 @@ def require_inputs(config: Any) -> None:
                 "fix: give a PDB file of the prepared protein (polyzymd clean-pdb writes one)."
             )
 
-    from rdkit import Chem
-
     substrate = config.substrate
     if substrate is not None:
+        from rdkit import Chem
+
         sdf = Path(substrate.sdf_path)
         if not sdf.is_file():
             raise ValueError(
@@ -313,6 +313,8 @@ def require_inputs(config: Any) -> None:
             continue
         what = f"co-solvent {cosolvent.name!r}"
         smiles, _, _ = split_counter_ions(cosolvent.smiles, cosolvent.name)
+        from rdkit import Chem
+
         molecule = Chem.MolFromSmiles(smiles)
         if molecule is None:
             raise ValueError(

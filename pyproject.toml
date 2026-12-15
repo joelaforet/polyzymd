@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "polyzymd"
 version = "1.4.0b1"
-description = "Molecular dynamics simulation toolkit for enzyme-polymer systems"
+description = "Molecular dynamics simulation toolkit for polymer-protein systems"
 readme = "README.md"
 license = "MIT"
 authors = [
@@ -13,6 +13,7 @@ authors = [
 ]
 keywords = [
     "molecular-dynamics",
+    "protein",
     "enzyme",
     "polymer",
     "openmm",

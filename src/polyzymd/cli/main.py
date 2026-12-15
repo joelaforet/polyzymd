@@ -116,11 +116,11 @@ def suppress_openff_logs() -> None:
     This function sets OpenFF-related loggers to WARNING level to suppress
     these messages while still showing important warnings and errors.
     """
-    # Suppress OpenFF Interchange logs (e.g., "Preset charges applied to atom index X")
+    # Suppress OpenFF Interchange, Toolkit, Pablo, and NAGL INFO logs
     logging.getLogger("openff.interchange").setLevel(logging.WARNING)
-
-    # Suppress OpenFF Toolkit logs
     logging.getLogger("openff.toolkit").setLevel(logging.WARNING)
+    logging.getLogger("openff.pablo").setLevel(logging.WARNING)
+    logging.getLogger("openff.nagl").setLevel(logging.WARNING)
 
     # Suppress root logger INFO messages from OpenFF (e.g., "Key collision" messages)
     # These come from OpenFF but are logged to root logger
@@ -185,6 +185,8 @@ def enable_openff_logs() -> None:
     """
     logging.getLogger("openff.interchange").setLevel(logging.INFO)
     logging.getLogger("openff.toolkit").setLevel(logging.INFO)
+    logging.getLogger("openff.pablo").setLevel(logging.INFO)
+    logging.getLogger("openff.nagl").setLevel(logging.INFO)
 
     # Remove OpenFF filter from root logger
     root_logger = logging.getLogger()

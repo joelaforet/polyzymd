@@ -18,20 +18,30 @@ from typing import Any
 #: Folders and files of a study whose changes are outputs, not inputs, of an analysis.
 OUTPUTS = ("results/", "data.local.yaml", "logs/", "deposit/")
 
+#: Files written by ``study freeze`` / ``project freeze`` alongside ``deposit/``.
+FREEZE_OUTPUTS = (
+    "manifest.json",
+    ".zenodo.json",
+    "CITATION.cff",
+    "md_checklist.yaml",
+    "system_summary.csv",
+)
+
 
 def is_output(path: str) -> bool:
     """Return whether ``path`` is an analysis output or machine file, at any depth.
 
-    ``results/``, ``logs/`` and ``deposit/`` folders and ``data.local.yaml``
-    count wherever they are, so a project's ``<study>/results/`` is an output too.
-    So do compiled Python (``__pycache__/``, ``*.pyc``), one machine's job
-    and log folders (``slurm/``, ``slurm_logs/``), the simulations in
-    ``runs/`` and the polymer fragments in ``.polymer_cache/``, which are never
-    inputs.
+    ``results/``, ``logs/``, and ``deposit/`` folders, ``data.local.yaml``, and
+    freeze-generated metadata files count wherever they are, so a project's
+    ``<study>/results/`` is an output too. So do compiled Python
+    (``__pycache__/``, ``*.pyc``), one machine's job and log folders
+    (``slurm/``, ``slurm_logs/``), the simulations in ``runs/``, and the polymer
+    fragments in ``.polymer_cache/``, which are not inputs.
     """
     parts = Path(path).parts
     return bool(parts) and (
         parts[-1] == "data.local.yaml"
+        or parts[-1] in FREEZE_OUTPUTS
         or parts[-1].endswith(".pyc")
         or any(f"{part}/" in OUTPUTS for part in parts[:-1])
         or any(

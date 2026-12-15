@@ -175,9 +175,10 @@ the backbone stereocenter its own label, with the same `residue_name`:
 ```
 
 Each repeat unit then draws its configuration independently: equal
-probabilities give an atactic chain, and one label with probability 1 an
-isotactic chain. A syndiotactic chain (strictly alternating) cannot be drawn
-this way; build those chains yourself and give them in `cached` mode.
+probabilities give an atactic chain, and one label with probability 1 gives an
+isotactic chain. To build a strictly alternating (syndiotactic) chain in dynamic
+mode, specify the sequence with `sequence: {mode: explicit}` (see the
+configuration reference), or provide pre-built chains in `cached` mode.
 
 :::{warning}
 A repeat unit written without its stereocenter gets one configuration from the
@@ -192,9 +193,10 @@ The same holds for a double bond: written with `/` and `\` (for example
 them (`[*]C=C(C)C(=O)OC`), the builder picks one. Each chain's SDF records the
 configuration of every stereocenter and double bond as built.
 
-Each chain is drawn monomer by monomer, so the build makes random (statistical)
-copolymers. To simulate block copolymers, build the chains yourself and give
-them in `cached` mode, or open an issue on GitHub so we can add them.
+By default, each chain is drawn monomer by monomer to make random
+(statistical) copolymers. To build block copolymers or pin specific monomer
+positions in dynamic mode, add a `sequence:` block (`mode: block` or
+`mode: explicit`; see the configuration reference and {doc}`graft_polymers`).
 
 ## Build and run the system
 
