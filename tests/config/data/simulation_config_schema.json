@@ -1265,17 +1265,17 @@
     },
     "MinimizationConfig": {
       "additionalProperties": false,
-      "description": "Energy-minimisation settings.\n\nAttributes:\n    freeze_solute: Hold every protein and substrate atom fixed during\n        minimisation so that only solvent and polymers relax. The prepared\n        structure therefore enters equilibration with its coordinates\n        unchanged (solute RMSD to the input structure is zero), and no\n        packing artefact can be \"accommodated\" by protein deformation.\n    max_iterations: Maximum minimiser iterations; 0 (the default) runs\n        until OpenMM's minimiser converges. A capped run that stops above\n        ``tolerance``, or any run that leaves a bond torn, is continued to\n        convergence once, and the run fails if a bond is still torn.\n    tolerance: Energy tolerance in kJ/mol/nm.",
+      "description": "Energy-minimization settings.\n\nAttributes:\n    freeze_solute: Hold every protein and substrate atom fixed during\n        minimization so that only solvent and polymers relax. The prepared\n        structure therefore enters equilibration with its coordinates\n        unchanged (solute RMSD to the input structure is zero), and no\n        packing artifact can be \"accommodated\" by protein deformation.\n    max_iterations: Maximum minimizer iterations; 0 (the default) runs\n        until OpenMM's minimizer converges. A capped run that stops above\n        ``tolerance``, or any run that leaves a bond torn, is continued to\n        convergence once, and the run fails if a bond is still torn.\n    tolerance: Energy tolerance in kJ/mol/nm.",
       "properties": {
         "freeze_solute": {
           "default": true,
-          "description": "Freeze protein and substrate atoms during minimisation",
+          "description": "Freeze protein and substrate atoms during minimization",
           "title": "Freeze Solute",
           "type": "boolean"
         },
         "max_iterations": {
           "default": 0,
-          "description": "Maximum minimiser iterations (0 = until convergence)",
+          "description": "Maximum minimizer iterations (0 = until convergence)",
           "minimum": 0,
           "title": "Max Iterations",
           "type": "integer"
@@ -1451,7 +1451,7 @@
     },
     "MonomerSpec": {
       "additionalProperties": false,
-      "description": "Specification for a single monomer type in a co-polymer.\n\nFor dynamic generation, ``smiles`` is the repeat unit as it is in the chain,\nwith ``*`` on the two atoms that bond to the neighbouring repeat units:\n``[*]CC([*])(C)C(=O)OC`` for methyl methacrylate. The first ``*`` bonds\ntoward the head of the chain, the second toward its tail.\n\nAttributes:\n    label: Single character label for this monomer (e.g., \"A\", \"B\")\n    probability: Probability of selecting this monomer (0-1)\n    name: Optional full name (e.g., \"SBMA\", \"EGPMA\")\n    smiles: Star-sited repeat-unit SMILES (required for dynamic generation)\n    residue_name: 3-character PDB residue name (auto-generated if not provided)",
+      "description": "Specification for a single monomer type in a co-polymer.\n\nFor dynamic generation, ``smiles`` is the repeat unit as it is in the chain,\nwith ``*`` on the two atoms that bond to the neighboring repeat units:\n``[*]CC([*])(C)C(=O)OC`` for methyl methacrylate. The first ``*`` bonds\ntoward the head of the chain, the second toward its tail.\n\nAttributes:\n    label: Single character label for this monomer (e.g., \"A\", \"B\")\n    probability: Probability of selecting this monomer (0-1)\n    name: Optional full name (e.g., \"SBMA\", \"EGPMA\")\n    smiles: Star-sited repeat-unit SMILES (required for dynamic generation)\n    residue_name: 3-character PDB residue name (auto-generated if not provided)",
       "properties": {
         "label": {
           "description": "Monomer label",
@@ -1775,7 +1775,7 @@
     },
     "PolymerPackingConfig": {
       "additionalProperties": false,
-      "description": "Settings for packing polymers around the solute.\n\nControls the PACKMOL behavior when packing polymers around the\nprotein-ligand complex.\n\nAttributes:\n    padding: Room reserved for the polymer chains around the solute, in\n        nanometers.  It is added to ``solvent.box.padding`` when the\n        periodic cell is computed (before packing, from the protein +\n        substrate alone) and is the padding of the confinement sphere.\n    tolerance: Minimum molecular spacing for PACKMOL in Angstrom.\n    movebadrandom: When ``True``, pass the ``movebadrandom`` keyword to\n        PACKMOL.  This places badly-packed molecules at random positions\n        in the box rather than near well-packed neighbours, which\n        improves convergence for dense or heterogeneous systems (many\n        unique chain types).  Has no effect when only a single chain\n        type is present.  Default is ``False`` (PACKMOL default\n        behaviour is preserved).\n    confine_to_sphere: When ``True`` (default), chains are packed inside a\n        sphere centred on the solute with radius\n        ``0.5 * |solute bbox diagonal| + padding``, in addition to the\n        periodic brick.  Without it the chains spread into the corners of\n        the brick and drift away from the protein.\n    nloop: Maximum PACKMOL GENCAN loops per molecule type (default 200).\n\nExample:\n    >>> PolymerPackingConfig(padding=2.5, movebadrandom=True)",
+      "description": "Settings for packing polymers around the solute.\n\nControls the PACKMOL behavior when packing polymers around the\nprotein-ligand complex.\n\nAttributes:\n    padding: Room reserved for the polymer chains around the solute, in\n        nanometers.  It is added to ``solvent.box.padding`` when the\n        periodic cell is computed (before packing, from the protein +\n        substrate alone) and is the padding of the confinement sphere.\n    tolerance: Minimum molecular spacing for PACKMOL in Angstrom.\n    movebadrandom: When ``True``, pass the ``movebadrandom`` keyword to\n        PACKMOL.  This places badly-packed molecules at random positions\n        in the box rather than near well-packed neighbors, which\n        improves convergence for dense or heterogeneous systems (many\n        unique chain types).  Has no effect when only a single chain\n        type is present.  Default is ``False`` (PACKMOL default\n        behavior is preserved).\n    confine_to_sphere: When ``True`` (default), chains are packed inside a\n        sphere centered on the solute with radius\n        ``0.5 * |solute bbox diagonal| + padding``, in addition to the\n        periodic brick.  Without it the chains spread into the corners of\n        the brick and drift away from the protein.\n    nloop: Maximum PACKMOL GENCAN loops per molecule type (default 200).\n\nExample:\n    >>> PolymerPackingConfig(padding=2.5, movebadrandom=True)",
       "properties": {
         "confine_to_sphere": {
           "default": true,
@@ -2402,7 +2402,7 @@
     },
     "SimulationPhasesConfig": {
       "additionalProperties": false,
-      "description": "Configuration for all simulation phases.\n\nAttributes:\n    minimization: Energy-minimisation settings (runtime only, see below)\n    equilibration_stages: Multi-stage equilibration protocol\n    production: Production phase settings",
+      "description": "Configuration for all simulation phases.\n\nAttributes:\n    minimization: Energy-minimization settings (runtime only, see below)\n    equilibration_stages: Multi-stage equilibration protocol\n    production: Production phase settings",
       "properties": {
         "equilibration_stages": {
           "anyOf": [
@@ -2422,7 +2422,7 @@
         },
         "minimization": {
           "$ref": "#/$defs/MinimizationConfig",
-          "description": "Energy-minimisation settings (does not affect the built system)"
+          "description": "Energy-minimization settings (does not affect the built system)"
         },
         "production": {
           "$ref": "#/$defs/SimulationPhaseConfig",
