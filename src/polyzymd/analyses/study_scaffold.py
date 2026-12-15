@@ -168,14 +168,13 @@ REUSE_NOTE = (
 
 #: The header of a copied config that keeps the absolute scratch_directory of the original.
 KEPT_NOTE = (
-    "scratch_directory is kept from {config}: the runs go there, into the same "
-    "run folders as those of {config}"
+    "scratch_directory kept from {config}; runs write to the same scratch folder as {config}"
 )
 
 #: The header of a new condition copied with --from whose original sets an absolute scratch_directory.
 OWN_NOTE = (
-    "scratch_directory is a folder of this condition's own, in the scratch storage of "
-    "the {config} it was copied from, so the two never share run folders"
+    "scratch_directory set to a separate folder beside {config} "
+    "so the two conditions do not overwrite each other"
 )
 
 

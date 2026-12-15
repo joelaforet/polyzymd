@@ -254,7 +254,7 @@ def test_config_keeps_an_absolute_scratch_directory_and_the_comments(tmp_path: P
     assert _output(copy)[1] == "/scratch/me/sims"
     text = copy.read_text()
     assert "# Protocol rationale: why this run is set up so.\n" in text
-    assert "scratch_directory is kept from config.yaml" in text
+    assert "scratch_directory kept from config.yaml" in text
     assert yaml.safe_load(text)["solutes"][0]["pdb_path"] == "structures/test.pdb"
     assert not (created.root / "data.local.yaml").exists()
 
@@ -281,7 +281,7 @@ def test_from_puts_its_runs_in_a_scratch_folder_of_its_own(tmp_path: Path) -> No
 
     assert _output(first)[1] == "$SCRATCH_ROOT/sims/lipa/sbma_50"
     assert _output(second)[1] == "$SCRATCH_ROOT/sims/lipa/sbma_75"  # not nested in sbma_50
-    assert "scratch_directory is a folder of this condition" in first.read_text()
+    assert "scratch_directory set to a separate folder beside" in first.read_text()
     assert "# Protocol rationale" in second.read_text()
     factors = load_study_file(project / "lipa").factors
     assert factors["SBMA 50"] == factors["SBMA 75"] == {"sbma_fraction": 0.0}
