@@ -2,10 +2,10 @@
 
 A {term}`study` folder holds a set of conditions that you compare with each
 other. All its conditions share one residue numbering, one set of reference
-structures and regions, one equilibration window and one control. The folder
+structures and regions, one equilibration window, and one control. The folder
 holds the config of each condition, the analysis protocol, your analysis and
 figure code, and the stored results. You can version it,
-share it and publish it. To write `study.yaml` and run the analyses, see
+share it, and publish it. To write `study.yaml` and run the analyses, see
 {doc}`study_yaml`. For the reasons behind the layout, see
 {doc}`../explanation/study_folders`.
 
@@ -55,11 +55,13 @@ For each `--condition`, `study init` does these steps:
 2. It copies each input file that the config names (the protein PDB, a
    substrate SDF, polymer building blocks) to `conditions/<name>/structures/`.
    The paths in the copied config are relative.
-3. It removes the machine paths from the copied config. `projects_directory`
-   becomes `runs/<name>/` of the study, given relative to the config, and
-   `scratch_directory` becomes `null`. So new runs of the copy go into
-   `runs/`, which git ignores. These paths are not part of the
-   {term}`config hash`, so stored results still match.
+3. It sets where the copy writes its runs. `projects_directory` becomes
+   `runs/<name>/` of the study, given relative to the config. An absolute
+   `scratch_directory`, such as `/scratch/alpine/$USER/sims`, is kept, so new
+   runs of the copy go to the same scratch storage. A relative or missing
+   `scratch_directory` becomes `null`, and new runs go into `runs/`, which
+   git ignores. These paths are not part of the {term}`config hash`, so
+   stored results still match. The comments of the config are kept.
 4. If the original `scratch_directory` holds runs of the config, it writes
    that folder to `data.local.yaml`. The analyses then read those runs.
 
@@ -84,8 +86,14 @@ polyzymd study add-condition "SBMA 100%" --config sims/SBMA100/config.yaml --stu
 ```
 
 `add-condition --from` copies the config of another condition of the study,
-with the input files it names. It sets `name:` in the copy to the new
-condition's folder name. Then change what differs. `--config` copies
+with the input files it names, and its `factors` in `study.yaml`. It sets
+`name:` in the copy to the new condition's folder name. Then change what
+differs. The copy gets runs of its own: when the other condition sets an
+absolute `scratch_directory`, the copy's runs go into a folder of their own
+there, `<scratch>/<study>/<name>/`, so the two conditions never share run
+folders. When the other condition's own folder already ends in
+`<study>/<its name>/`, as a copy made with `--from` does, the new folder goes
+beside it instead of inside it. `--config` copies
 the config and its inputs as `study init` does. All three forms add one line
 under `conditions:` in `study.yaml`. The rest of the file, with its comments,
 does not change. Each prints where the new runs go.
@@ -106,12 +114,13 @@ does not change. Each prints where the new runs go.
 | `data.example.yaml` | How to write `data.local.yaml` |
 | `data.local.yaml` | Where this machine keeps the simulations. Git ignores it |
 | `runs/` | The runs of the condition configs that set no `scratch_directory`. Git ignores it |
-| `.gitignore` | Leaves out `data.local.yaml`, `runs/`, caches and SLURM logs |
+| `.gitignore` | Leaves out `data.local.yaml`, `runs/`, caches, and SLURM logs |
 
 `study init` also makes the folder a git repository with one commit. Use
 `--no-git` to skip git. To use a different license, replace a LICENSE file.
 `--holder NAME` sets the copyright holder. The default is your
-`git config user.name`.
+`git config user.name`. Put a name with spaces in quotes:
+`--holder "Joseph R. Laforet Jr."`.
 
 ## Say where the trajectories are
 
@@ -155,7 +164,7 @@ projects and scratch directories. Stored records name each trajectory file
 relative to the folder that holds the replicate folders.
 
 Stored records identify each trajectory and topology file by its SHA-256 and
-size. So moved, copied or downloaded data reuses every stored result. At a
+size. So moved, copied, or downloaded data reuses every stored result. At a
 new location, the first analysis reads each file once to hash it. This takes
 about one second per gigabyte. It is not necessary when the hashes of the
 replicate are recorded.
@@ -213,8 +222,8 @@ warning: the study has uncommitted changes (study.yaml); the report records them
 PolyzyMD reuses stored results by content, never by commit. So a commit never
 causes a recomputation. Before you freeze, PolyzyMD commits only once, in
 `study init`. After that, you decide what to commit. `polyzymd study check` prints the commit and
-each uncommitted input. Its last line counts what publishing still needs;
-`polyzymd study check --publish` lists it.
+each uncommitted input. The last line counts remaining publishing gaps;
+`polyzymd study check --publish` lists them.
 
 Commit every input before you publish. `polyzymd study freeze` stops while an
 input is not committed; see {doc}`study_freeze`.

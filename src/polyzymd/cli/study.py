@@ -18,7 +18,7 @@ PROJECT_GAPS = "polyzymd.project_gaps"
 
 
 def publishing_summary(count: int, command: str) -> str:
-    """Return the line that ends a check without --publish: how many publishing gaps it hides."""
+    """Return the summary line showing how many publishing gaps remain."""
     return f"publishing: {count} gap{'' if count == 1 else 's'} (polyzymd {command} --publish)"
 
 
@@ -142,9 +142,9 @@ def check_command(path: Path, production: bool = False, publish: bool = False) -
     one line per condition, saying where its runs were found, one per
     analysis run, saying whether it has stored results, and the git state of
     the inputs. With --production, each condition line also gives how long
-    its replicates were simulated. What publishing still needs is one count
-    on the last line; --publish lists each gap, the freeze step and the
-    citation.
+    its replicates were simulated. The last line prints a count of remaining
+    publishing gaps. Pass --publish to list each gap, the freeze step, and
+    the citation.
     Exits 2 when the file or a condition's config cannot be read; missing
     runs are reported but are not errors, so a study folder without its
     trajectories still checks.
@@ -335,7 +335,7 @@ def check_command(path: Path, production: bool = False, publish: bool = False) -
     if not in_project:
         click.echo(describe(git_state(project.root if project is not None else protocol.root)))
     if not (in_project and protocol.metadata == project.metadata):
-        # A study's own metadata, differing from its project's, is its study.yaml's.
+        # A study only reports its own metadata gaps when it overrides project.yaml.
         own = project is None or protocol.metadata != project.metadata
         owner = "study.yaml" if own else "project.yaml"
         metadata_gaps = metadata_gaps_of(protocol.metadata, owner)
@@ -587,7 +587,7 @@ def init_command(
     holder: str | None,
     no_git: bool,
 ) -> None:
-    """Create a study folder at DIRECTORY, ready to version, analyse and publish.
+    """Create a study folder at DIRECTORY, ready to version, analyze and publish.
 
     Writes study.yaml, conditions/, structures/, analyses/, figures/,
     results/, environment/, a README, LICENSE-data (CC-BY-4.0) and
@@ -653,7 +653,7 @@ def init_command(
             else "warning: git could not commit; run git init and commit yourself"
         )
     if equilibration is None:
-        click.echo("note: set equilibration in study.yaml before analysing")
+        click.echo("note: set equilibration in study.yaml before analyzing")
     click.echo(f"next: polyzymd study check {created.root}")
 
 
@@ -870,7 +870,10 @@ def add_condition_command(
     --config, when the config's scratch_directory holds its runs, that
     folder is written to data.local.yaml, and the copy keeps its runs there:
     a condition of another study copied this way reuses that condition's
-    runs, which are not run again.
+    runs, which are not run again. Otherwise --config keeps an absolute
+    scratch_directory as written. --from gets runs of its own, in a folder
+    of its own in the other condition's scratch storage when that condition
+    sets an absolute scratch_directory, and copies its factors.
 
     \b
     Examples:
@@ -894,12 +897,19 @@ def add_condition_command(
             click.echo(f"fix: {' '.join(exc.hint.split())}", err=True)
         sys.exit(EXIT_STUDY_ERROR)
     click.echo(f"condition {label}: {path}, listed in study.yaml")
+    copy = yaml.safe_load(path.read_text()) or {}
     if source is not None:
-        name = (yaml.safe_load(path.read_text()) or {}).get("name")
         click.echo(
-            f"name: set to {name!r} in the copy; change description: and the settings "
-            f"in which {label} differs from {source}"
+            f"name: set to {copy.get('name')!r} in the copy; change description: and the "
+            f"settings in which {label} differs from {source}"
         )
+        study = yaml.safe_load(find_study_file(study_path).read_text()) or {}
+        entry = (study.get("conditions") or {}).get(label)
+        factors = entry.get("factors") if isinstance(entry, dict) else None
+        if factors:
+            shown = ", ".join(f"{key}: {value}" for key, value in factors.items())
+            click.echo(f"factors: copied from {source} ({shown}); change the ones that differ")
+    scratch = (copy.get("output") or {}).get("scratch_directory")
     root = find_study_file(study_path).parent
     data = root / DATA_FILE
     where = (yaml.safe_load(data.read_text()) or {}).get(label) if data.is_file() else None
@@ -908,6 +918,16 @@ def add_condition_command(
         click.echo(
             f"runs: the copy reuses the runs in {where}; nothing is run again, and new "
             "replicates of either config go there too"
+        )
+    elif scratch and source is not None:
+        click.echo(
+            f"runs: new replicates go into {scratch}, a folder of their own in the scratch "
+            f"storage of {source}, so the two conditions never share run folders"
+        )
+    elif scratch and config is not None:
+        click.echo(
+            f"runs: new replicates go into {scratch}, the scratch_directory kept from the "
+            "config; replicates run with either config share those run folders"
         )
     else:
         runs = os.path.relpath(runs_folder(root, label))

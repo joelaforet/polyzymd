@@ -17,7 +17,7 @@ the coordinates as built, before any simulation; water and ions in front of
 the chains and the protein are cut away.
 ```
 
-For the keys that both modes share, such as `monomers`, `length`, `count` and
+For the keys that both modes share, such as `monomers`, `length`, `count`, and
 `packing`, see {doc}`polymers`.
 
 :::{admonition} Environment setup
@@ -42,8 +42,8 @@ Alternatively, prefix each command with `pixi run -e build`.
 ## Write the monomers as star-sited SMILES
 
 Give each monomer as its **repeat unit**, as it is in the chain, with `*` on
-the two atoms that bond to the neighbouring repeat units. For a vinyl,
-acrylate or methacrylate monomer these are the two carbons of the C=C double
+the two atoms that bond to the neighboring repeat units. For a vinyl,
+acrylate, or methacrylate monomer these are the two carbons of the C=C double
 bond, which is a single bond in the chain:
 
 | Monomer | SMILES as sold (PubChem) | Repeat unit |
@@ -76,22 +76,19 @@ probabilities of each end sum to 1. A fixed cap is one option with probability
 with a `residue_name` is its own residue; a cap without one joins the residue
 of the repeat unit it caps.
 
-`length` counts the two ends: `length: 5` is a head cap, three repeat units and
+`length` counts the two ends: `length: 5` is a head cap, three repeat units, and
 a tail cap. This holds for every cap, a hydrogen included, so `length` is at
 least 3.
 
 ### Chain ends that keep the monomer's double bond
 
-Before 1.3.0, PolyzyMD built dynamic chains with ATRP reaction templates.
-Those chains, such as the SBMA-EGMA 5-mers of studies made with those
-releases, are three polymerized repeat units with a whole monomer at each end
-that kept its C=C double bond, bonded to the chain through its CH2 carbon (now
-`=CH-`), and each end's monomer was drawn with the monomer probabilities. This
-is a modelling choice: it stands for a termination step that restores the
-double bond. A real ATRP chain ends in an initiator fragment and a halide. In
-star-sited SMILES the end form of a methacrylate is `[*]C=C(C)C(=O)OR`, and
-the entry below builds those 5-mers. EGMA is methoxy tetra(ethylene glycol)
-methacrylate.
+As an alternative to hydrogen, methyl, or initiator/halide end groups, a
+chain end can be a whole monomer that retains its C=C double bond, bonded to
+the chain through its CH2 carbon (now `=CH-`), modeling a termination step
+that restores the double bond. In star-sited SMILES the end form of a
+methacrylate is `[*]C=C(C)C(=O)OR`. The entry below builds SBMA-EGMA 5-mers
+(three repeat units plus two monomer ends), where EGMA is methoxy
+tetra(ethylene glycol) methacrylate.
 
 ## Write the polymer entry
 
@@ -147,8 +144,8 @@ For hydrogen caps on both ends, write:
 | `end_groups` | `head` and `tail`, each a list of caps with `label`, `smiles` (exactly one `*`), `probability`, and optionally `name` and `residue_name`. Each end's probabilities sum to 1. Required. |
 | `length` | Monomers per chain, the two ends included; at least 3. |
 | `name` | The monomer name, used in log messages and the cache metadata. Optional; the `label` is used without it. Names must differ between monomers. |
-| `residue_name` | The 3-character residue name of the monomer in the topology. Optional. If you leave it out, PolyzyMD makes one from `name`. It must not be an amino-acid, nucleic-acid, water or ion name, and it must differ between monomers, except between stereoisomers of one monomer (see {ref}`tacticity`). |
-| `charges` | The partial-charge method for the chains: `{method: nagl, model: ...}`, `{method: am1bcc}` or `{method: espaloma}`. `preset` is for `cached` mode only. |
+| `residue_name` | The 3-character residue name of the monomer in the topology. Optional. If you leave it out, PolyzyMD makes one from `name`. It must not be an amino-acid, nucleic-acid, water, or ion name, and it must differ between monomers, except between stereoisomers of one monomer (see {ref}`tacticity`). |
+| `charges` | The partial-charge method for the chains: `{method: nagl, model: ...}`, `{method: am1bcc}`, or `{method: espaloma}`. `preset` is for `cached` mode only. |
 | `max_retries` | The number of builds tried, each with new monomer conformers, before a chain with a pierced ring or overlapping atoms is refused (default 10). |
 | `cache_directory` | The folder of the generated chains (default `.polymer_cache`, relative to the config). |
 
@@ -162,14 +159,14 @@ For every other key of the config, see {doc}`../reference/configuration`.
 (tacticity)=
 ## Set the tacticity
 
-A stereocentre written in the repeat unit's SMILES is kept in the chain. `@`
+A stereocenter written in the repeat unit's SMILES is kept in the chain. `@`
 and `@@` fix the configuration of the backbone carbon relative to its
-neighbours as written, so two units with the same SMILES have the same
+neighbors as written, so two units with the same SMILES have the same
 relative configuration (a meso dyad) and two with opposite marks the opposite
 (a racemo dyad). The CIP label (R or S) of a carbon in the chain can differ
 from that of the unit, because it depends on the chain around it; tacticity is
 about relative configuration only. To control it, give each configuration of
-the backbone stereocentre its own label, with the same `residue_name`:
+the backbone stereocenter its own label, with the same `residue_name`:
 
 ```yaml
     monomers:
@@ -183,7 +180,7 @@ isotactic chain. A syndiotactic chain (strictly alternating) cannot be drawn
 this way; build those chains yourself and give them in `cached` mode.
 
 :::{warning}
-A repeat unit written without its stereocentre gets one configuration from the
+A repeat unit written without its stereocenter gets one configuration from the
 builder: within one chain every unit of that monomer has the same
 configuration, but two monomers, or the same monomer in two chains, can differ.
 The tacticity of such chains is not controlled; give stereo letters to control
@@ -193,7 +190,7 @@ it.
 The same holds for a double bond: written with `/` and `\` (for example
 `[*]/C=C(/C)C(=O)OC`, the Z end), its configuration is kept; written without
 them (`[*]C=C(C)C(=O)OC`), the builder picks one. Each chain's SDF records the
-configuration of every stereocentre and double bond as built.
+configuration of every stereocenter and double bond as built.
 
 Each chain is drawn monomer by monomer, so the build makes random (statistical)
 copolymers. To simulate block copolymers, build the chains yourself and give
@@ -230,11 +227,11 @@ them in `cached` mode, or open an issue on GitHub so we can add them.
 
 For each chain, the build does these steps:
 
-1. It draws the chain's head cap, `length - 2` repeat units and its tail cap
+1. It draws the chain's head cap, `length - 2` repeat units, and its tail cap
    from their probabilities. The replicate number seeds the draw, unless you
    set `random_seed`. A `sequence` block can pin positions or lay out blocks
    instead (see the configuration reference). The sequence is the head cap's label, the repeat units'
-   labels and the tail cap's label, read from head to tail, so `AAB...` and
+   labels, and the tail cap's label, read from head to tail, so `AAB...` and
    `BAA...` are different chains.
 2. It joins the units: each bond between two units replaces the `*` of both.
    Repeat units join head to tail: the second `*` of one unit bonds to the
@@ -251,18 +248,18 @@ For each chain, the build does these steps:
    `<type_prefix>_seq=<sequence>_<length>-mer_charged.sdf` in
    `cache_directory`, with a `.metadata.json` file beside it. This is the name
    that `cached` mode reads, so a later config can set
-   `generation_mode: cached`, `sdf_directory` to this folder and
+   `generation_mode: cached`, `sdf_directory` to this folder, and
    `charges: {method: preset}`; cached mode then checks the config's monomer
    SMILES and caps, if it gives them, against that metadata.
 
 Each repeat unit is one residue named by its `residue_name`; a cap is its own
 residue when it has a `residue_name`. The chain SDF records the configuration
-of every stereocentre and double bond as built; a build whose relaxation would
+of every stereocenter and double bond as built; a build whose relaxation would
 change one is refused and built again.
 
 The next build with the same monomers loads the chains from
 `cache_directory`. It builds a chain again if the metadata does not match the
-config, for example after you change a SMILES, a cap, the charges or the
+config, for example after you change a SMILES, a cap, the charges, or the
 mBuild version.
 
 The build record (`build_provenance.json` and `.md`) names the mBuild version

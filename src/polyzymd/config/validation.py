@@ -364,9 +364,7 @@ def require_inputs(config: Any) -> None:
     if polymers is not None and polymers.enabled:
         _require_cached_chemistry(config, polymers)
 
-    from openff.toolkit.typing.engines.smirnoff.forcefield import get_available_force_fields
-
-    available = set(get_available_force_fields())
+    available = installed_force_field_names()
     named = [(f"solute {s.name!r}", s.force_field) for s in config.solutes]
     named.append(("solvent", config.solvent.force_field))
     for what, files in named:
@@ -529,6 +527,24 @@ def _require_one_change_per_atom(config: Any, solute: Any) -> None:
         seen[key] = item["entry"]
 
 
+def installed_force_field_names() -> set[str]:
+    """Return the names of the ``.offxml`` files OpenFF's ``ForceField`` finds by name.
+
+    This is the lookup of ``openff.toolkit``'s ``get_available_force_fields``:
+    every directory that an ``openforcefield.smirnoff_forcefield_directory``
+    entry point returns, searched for ``.offxml`` files. It reads the entry
+    points directly, because importing the toolkit loads PyTorch and makes
+    ``polyzymd validate`` take seconds longer.
+    """
+    from importlib.metadata import entry_points
+
+    names: set[str] = set()
+    for entry_point in entry_points().select(group="openforcefield.smirnoff_forcefield_directory"):
+        for directory in entry_point.load()():
+            names.update(path.name for path in Path(directory).rglob("*.offxml"))
+    return names
+
+
 def _require_cached_chemistry(config: Any, polymers: Any) -> None:
     """Raise ``ValueError`` when cached chains were built from other SMILES or caps.
 
@@ -632,7 +648,7 @@ def _require_restraint_atom_names(config: Any, solute: Any, molecule: Any) -> No
     The built system names the atoms of a small molecule from an SDF without
     atom names ``C1x``, ``C2x``, ... (:func:`small_molecule_atom_names`), so
     ``name C1`` matches nothing and the build would fail only after solvation
-    and parameterisation. Only selections whose every ``name`` value is
+    and parameterization. Only selections whose every ``name`` value is
     missing are refused; any other selection is left to the build.
     """
     available = small_molecule_atom_names(molecule)

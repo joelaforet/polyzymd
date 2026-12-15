@@ -40,11 +40,11 @@ acceptors from the covalent bonds of the force field. For the rule and the
 files it reads, see {doc}`../reference/analysis_hydrogen_bonds_verification`.
 
 ```{important}
-Keep these files beside the trajectory in any copy of a run you analyse, such
+Keep these files beside the trajectory in any copy of a run you analyze, such
 as a copy thinned to fewer frames: `<segment>_system.xml` for OpenMM, and
 `prod.tpr` with `<prefix>.top` and its `.itp` files for GROMACS. Without them
 the protein has no bonds, and the analysis stops with an error naming the
-files. A run without them can still be analysed by giving `donors`,
+files. A run without them can still be analyzed by giving `donors`,
 `hydrogens` and `acceptors` as selections, which pairs each hydrogen with a
 donor within 1.2 Å instead of by bonds.
 ```
@@ -52,7 +52,7 @@ donor within 1.2 Å instead of by bonds.
 ## From the command line
 
 In a {term}`study`, give the study folder. The study names the conditions,
-the control and the equilibration window. The results go to
+the control, and the equilibration window. The results go to
 `<study>/results/hydrogen_bonds/`:
 
 ```bash
@@ -71,7 +71,7 @@ The first `-c` is the control. The analysis measures the summaries of
 `--set summaries=...`, by default `protein_polymer`, the hydrogen bonds
 between the protein (chain A) and the polymer (chain C). By default the report shows
 `protein_polymer_mean_hbonds`: for each replicate, the mean number of hydrogen
-bonds per frame. The replicate values are summarised per condition, and every
+bonds per frame. The replicate values are summarized per condition, and every
 other condition is compared with the control by Welch's t test with the
 Benjamini-Hochberg correction.
 A replicate where a summary's second group matches no atoms, such as every
@@ -126,7 +126,7 @@ Settings, passed with `--set`:
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `groups` | `{protein: null, polymer: null}` | Names and MDAnalysis selections of the groups. A null selection selects the atoms of the role the group is named after: `protein` (chain A), `ligand` (chain B) or `polymer` (chain C). The report records the selection used |
+| `groups` | `{protein: null, polymer: null}` | Names and MDAnalysis selections of the groups. A null selection selects the atoms of the role the group is named after: `protein` (chain A), `ligand` (chain B), or `polymer` (chain C). The report records the selection used |
 | `summaries` | `{protein_polymer: {between: [protein, polymer]}}` | Names of the summaries, each `between: [a, b]` or `within: a` |
 | `d_a_cutoff` | `3.5` | Largest donor-acceptor distance, in Å; 3.0 is also common |
 | `d_h_a_angle_cutoff` | `150` | Smallest donor-hydrogen-acceptor angle, in degrees |

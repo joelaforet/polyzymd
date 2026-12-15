@@ -234,6 +234,8 @@ class TestProjectInit:
             + ["--no-git"],
         )
         assert result.exit_code == 0, result.output
+        assert f"1. cd {tmp_path / 'P'}" in result.output
+        assert "--new --study lipa363" in result.output and "└── study.yaml" in result.output
         text = (tmp_path / "P" / "project.yaml").read_text()
         assert "studies:" in text and "  lipa363: lipa363\n  rml333: rml333" in text
         assert "title: TODO" in text and "polyzymd:" not in text
@@ -333,7 +335,11 @@ class TestReusedConditions:
 
         assert self._copy(project, "Half 2", "--from", "Half").exit_code == 0
         copy = SimulationConfig.from_yaml(project / "rml/conditions/half_2/config.yaml")
-        assert copy.output.scratch_directory is None and copy.discover_replicate_dirs() == []
+        # Half writes to <data>/rml/half. The copy gets its own sibling folder
+        # (<data>/rml/half_2) so it never shares Half's run directories.
+        half = SimulationConfig.from_yaml(project / "rml/conditions/half/config.yaml")
+        assert copy.output.scratch_directory == half.output.scratch_directory.parent / "half_2"
+        assert half.discover_replicate_dirs() and copy.discover_replicate_dirs() == []
 
     def test_study_check_warns_when_configs_sharing_runs_differ(self, project: Path) -> None:
         assert (
