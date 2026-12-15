@@ -473,3 +473,40 @@ def test_the_build_record_summarizes_protein_modifications_for_people() -> None:
     assert "| 2 | attach | A:N5 | glycan | glycam_G42666HT.pdb | N-glycosylation |" in text
     assert "Segments: PROT 300 atoms, G001 55 atoms" in text
     assert text.count("PROT") < 5
+
+
+def test_validate_build_bundle_allows_openmm_platform_change(tmp_path, passing_audit):
+    """A CPU build validates after switching openmm.platform to CUDA, while physics changes fail."""
+    from polyzymd.config.schema import OpenMMEngineConfig
+
+    class _PlatformConfig:
+        def __init__(self, *, platform="CPU", precision="mixed", device_index=None, temp=300.0):
+            self.openmm = OpenMMEngineConfig(
+                platform=platform, precision=precision, device_index=device_index
+            )
+            self.temp = temp
+
+        def model_copy(self, *, update=None):
+            openmm = (update or {}).get("openmm", self.openmm)
+            return _PlatformConfig(
+                platform=openmm.platform,
+                precision=openmm.precision,
+                device_index=openmm.device_index,
+                temp=self.temp,
+            )
+
+        def model_dump(self, mode="json"):
+            return {"openmm": self.openmm.model_dump(mode=mode), "temp": self.temp}
+
+    topology, system, positions = _tiny_openmm_bundle()
+    cpu_cfg = _PlatformConfig(platform="CPU")
+    publish_build_bundle(tmp_path, topology, system, positions, cpu_cfg)
+
+    # Switching from CPU to CUDA (and changing precision or device) must pass both bundle and audit gates.
+    cuda_cfg = _PlatformConfig(platform="CUDA", precision="single", device_index="0")
+    validate_build_bundle(tmp_path, cuda_cfg)
+
+    # Changing a physics setting alongside the platform switch must still be refused.
+    hot_cuda_cfg = _PlatformConfig(platform="CUDA", temp=350.0)
+    with pytest.raises(ArtifactIntegrityError, match="Configuration does not match"):
+        validate_build_bundle(tmp_path, hot_cuda_cfg)

@@ -529,6 +529,18 @@ GROMACS uses the site module or container that the config's `gromacs:` block
 names. For CPU and GPU settings, MPI, constraints, and recovery, see
 {doc}`run_gromacs`.
 
+## Known limitations
+
+- **Preemption during job start-up.** Self-resubmitting chains install their
+  signal handler just before dynamics starts. If a preemptable partition kills
+  a job during environment setup or start-up checks, the job can exit without
+  queuing its successor. Run `polyzymd status` and `polyzymd recover --submit`
+  to restart any stalled chain.
+- **Edits to job scripts on disk.** SLURM caches a copy of the submitted script
+  in its spool directory. Editing `job_scripts/run_rep<N>.sh` does not affect a
+  chain that is already queued or running; cancel the chain and submit again to
+  pick up script changes.
+
 ## Common fixes
 
 ### `pixi: command not found`
