@@ -808,8 +808,28 @@ class SystemBuilder:
             target.potentials = {
                 key: value for key, value in target.potentials.items() if key in used
             }
-            source_name = constraints_source if name == "Constraints" else self._protein_ff
-            LOGGER.info(f"  {name}: {len(source.key_map)} protein terms from {source_name}")
+            if name == "Constraints":
+                # The small-molecule force field says which bonds are rigid for
+                # ff14SB, while Rosemary has its own Constraints handler.
+                to_hydrogen = all(
+                    any(reference.topology.atom(i).atomic_number == 1 for i in key.atom_indices)
+                    for key in source.key_map
+                )
+                bonds = "bonds to hydrogen" if to_hydrogen else "bonds"
+                if constraints_source == f"{self._protein_ff} Constraints":
+                    LOGGER.info(
+                        f"  Constraints: {len(source.key_map)} protein {bonds} held at fixed "
+                        f"length ({self._protein_ff})"
+                    )
+                else:
+                    LOGGER.info(
+                        f"  Constraints: {len(source.key_map)} protein {bonds} held at fixed "
+                        f"length (which bonds: {self._sm_ff}; lengths: {self._protein_ff})"
+                    )
+            else:
+                LOGGER.info(
+                    f"  {name}: {len(source.key_map)} protein terms from {self._protein_ff}"
+                )
 
         LOGGER.info(f"  Protein force field applied in {time.perf_counter() - t0:.1f}s")
 
@@ -1120,9 +1140,7 @@ class SystemBuilder:
 
             components = self.components()
             attachments = {segid for c in components for segid in c.segments}
-            write_pdb_segids(
-                path, atom_segids(components, topology.n_atoms), separate=attachments
-            )
+            write_pdb_segids(path, atom_segids(components, topology.n_atoms), separate=attachments)
         LOGGER.info(f"Saved topology to {path}")
 
     def build_from_config(
@@ -1153,7 +1171,10 @@ class SystemBuilder:
             ValueError: If the config names something the build cannot make
                 correctly (see ``SimulationConfig.require_buildable``).
         """
+        from polyzymd.utils.charging import ensure_nagl_cache_dir
+
         config.require_buildable()
+        ensure_nagl_cache_dir()
         self._working_dir = Path(working_dir) if working_dir else None
         self._solute_handles = {
             solute.type: (solute.name, solute.segid) for solute in getattr(config, "solutes", [])
@@ -1307,7 +1328,7 @@ class SystemBuilder:
             )
 
         # 5. Solvate.  With a precomputed cell the packed topology is already
-        # framed in the brick, so the solvent builder must not re-centre it.
+        # framed in the brick, so the solvent builder must not re-center it.
         LOGGER.info("Solvating system")
         self._solvent_builder.solvate_from_config(
             self._combined_topology,
@@ -1409,7 +1430,7 @@ class SystemBuilder:
         """Rotate the fixed solutes onto their principal axes for a rectangular box.
 
         Every fixed solute (protein, attachments, substrate) turns together
-        about the centre of mass of the atoms that define the rotation, so their
+        about the center of mass of the atoms that define the rotation, so their
         relative geometry and every restraint distance are unchanged. The
         rotation comes from the mass-weighted heavy atoms of the protein
         segment and the other fixed solutes; a modified protein's attachment

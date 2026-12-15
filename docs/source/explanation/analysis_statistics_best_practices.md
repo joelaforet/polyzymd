@@ -57,7 +57,7 @@ described using the statistical inefficiency $g$:
 
 $$N_{\mathrm{eff}} = \frac{N}{g}$$
 
-PolyzyMD estimates $g$ by summing the normalised autocorrelation function over
+PolyzyMD estimates $g$ by summing the normalized autocorrelation function over
 positive lags,
 
 $$g = 1 + 2 \sum_{t \geq 1} C(t) \left(1 - \frac{t}{N}\right),$$
@@ -187,8 +187,8 @@ This is preferred when the replicates are:
 - long enough to sample the relevant states for each observable.
 
 In PolyzyMD, the replicates of a condition differ in what their seeds set:
-Packmol's placement of the solvent, ions and polymer chains, the drawn polymer
-sequences (unless `random_seed` fixes them) and the thermostat noise. They
+Packmol's placement of the solvent, ions, and polymer chains, the drawn polymer
+sequences (unless `random_seed` fixes them), and the thermostat noise. They
 share the rest of their start: every replicate begins from the same protein
 structure, and a polymer sequence drawn in two replicates starts from the same
 chain conformation. Their spread therefore measures sampling from those
@@ -239,7 +239,7 @@ error in every table rather than the standard error alone.
 ### Why a single replicate has no uncertainty at all
 
 With one replicate there is nothing to take a spread over. PolyzyMD writes
-`null` for the SEM, the standard deviation and both confidence limits, and
+`null` for the SEM, the standard deviation, and both confidence limits, and
 prints `na` in the text report (for example `sem na  ci95 na`), rather than
 writing `0.0`. A zero
 would claim a measurement with no uncertainty, which is the opposite of what a
@@ -248,7 +248,7 @@ single run supports.
 ### What PolyzyMD does not yet estimate
 
 The interval above is the only one the package computes. There is no block
-averaging, no bootstrap and no jackknife. Fractions and occupancies are given
+averaging, no bootstrap, and no jackknife. Fractions and occupancies are given
 the same symmetric interval as unbounded quantities, so near 0 or 1 a limit can
 fall outside the physical range; read those limits as an indication of spread
 rather than a bound. Within-replicate correlation times are reported as
@@ -279,24 +279,24 @@ knowledge.
 
 ## Compare conditions over comparable windows
 
-The replicate mean of a per-frame quantity summarises the window it was
+The replicate mean of a per-frame quantity summarizes the window it was
 taken over. When one condition was simulated, or is available on this
 machine, for 450 ns and another for 40 ns, their means describe different
 times: a structure that drifts late, such as an active site that opens after
 100 ns, appears only in the longer runs, and the difference looks like an
 effect of the condition. PolyzyMD warns in every report that compares
-conditions whose analysed production ends more than 10% apart, names each
+conditions whose analyzed production ends more than 10% apart, names each
 condition's span, and suggests a common window:
 
 ```
-warning: the conditions were analysed up to different times (No polymer 456.4 ns; SBMA 50% 38.4 ns); a difference may come from simulated time rather than the condition. Compare over a common window with until 38.4ns (--until, or until: in study.yaml)
+warning: the conditions were analyzed up to different times (No polymer 456.4 ns; SBMA 50% 38.4 ns); a difference may come from simulated time rather than the condition. Compare over a common window with until 38.4ns (--until, or until: in study.yaml)
 ```
 
 `until` leaves out production after that time for every condition, so the
 comparison is over the same simulated time; alternatively, extend the short
 runs. Say which you did in the methods. The warning does not change any
 value. A replicate whose `progress.json` records production segments that
-are missing from disk is reported too, because its analysed production is
+are missing from disk is reported too, because its analyzed production is
 shorter than what was simulated. `polyzymd study check` prints each
 condition's production length before you choose an equilibration window.
 

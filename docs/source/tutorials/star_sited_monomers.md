@@ -2,18 +2,18 @@
 
 Dynamic polymers are built from **star-sited SMILES**. Each monomer is given as
 its repeat unit, as it is in the chain, with `*` on the two atoms that bond to
-the neighbouring repeat units. Each chain end gets a cap with one `*`.
+the neighboring repeat units. Each chain end gets a cap with one `*`.
 
 | What | Example | `*` sites |
 |---|---|---|
 | Methyl methacrylate (MMA), as sold | `C=C(C)C(=O)OC` | none |
 | MMA repeat unit | `[*]CC([*])(C)C(=O)OC` | 2 |
-| MMA as a chain end that kept its C=C (the chain ends PolyzyMD built before 1.3.0) | `[*]C=C(C)C(=O)OC` | 1 |
+| MMA as a chain end that retains its C=C | `[*]C=C(C)C(=O)OC` | 1 |
 | Hydrogen cap | `[*][H]` | 1 |
 | Methyl cap | `[*]C` | 1 |
 
 The first `*` bonds toward the head of the chain, the second toward the tail.
-For a vinyl, acrylate or methacrylate monomer, the two linking atoms are the
+For a vinyl, acrylate, or methacrylate monomer, the two linking atoms are the
 carbons of the C=C double bond, which is a single bond in the chain.
 
 ```{figure} ../_static/renders/star_sites.webp
@@ -36,12 +36,12 @@ their C=C.
 for writing these SMILES. It:
 
 1. draws the monomer SMILES you paste (SBMA by default), with every atom
-   labelled by its index;
+   labeled by its index;
 2. lists the C=C double bonds, the usual polymerizable bond;
 3. puts `*` on the two atoms you name, redraws the repeat unit, and prints the
    star-sited SMILES;
-4. writes the chain-end form of your monomer (the monomer with one `*` and
-   its C=C kept, as at the ends of the chains PolyzyMD built before 1.3.0) and prints a
+4. writes the unsaturated chain-end form of your monomer (with one `*` and
+   its C=C retained) and prints a
    `type: polymer` entry to paste into your config;
 5. builds one short chain with the PolyzyMD builder (optional).
 

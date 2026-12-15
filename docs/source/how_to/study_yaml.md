@@ -2,9 +2,9 @@
 
 A {term}`study` is a set of conditions that you compare with each other.
 All its conditions share one analysis frame: the same residue numbering,
-reference structures, named regions, equilibration window and control.
+reference structures, named regions, equilibration window, and control.
 `study.yaml` holds the analysis protocol of the study: the conditions, the
-equilibration window and the settings of each analysis. The simulation of
+equilibration window, and the settings of each analysis. The simulation of
 each condition stays in its own `config.yaml`.
 
 Use `study.yaml` when you analyze a study again and again, or when someone
@@ -59,6 +59,7 @@ analyses:
 | `conditions` | Required. Condition label to `config.yaml`. The first condition is the control. Each label is also a folder name, so two labels that differ only in case or punctuation (`SBMA 50`, `SBMA 50%`) are an error. Analysis reads a config anywhere, but `polyzymd study freeze` refuses one outside the study folder (or its project folder); `polyzymd study add-condition --config` copies one in |
 | `stride`, `replicates` | Optional. The same as `--stride` and `--replicates`. `analyze` deletes the stored results of a replicate that `replicates` does not list and the run did not use |
 | `until` | Optional. The end of a common analysis window, such as `38ns`, the same as `--until`. See {ref}`study-until` |
+| `include_running` | Optional, `true` or `false` (default). Read production segments still being written, the same as `--include-running`. See {ref}`study-include-running` |
 | `analyses` | Run name to settings. Each entry is one {term}`run`. The settings are the keys that `--set` takes. `analysis:` names the shipped analysis when the run name is not its name |
 | `comparison` | Optional. `within:` names the factor, or a list of factors, whose values form each stratum, such as `temperature_K`. Each condition is then compared with the control of its stratum, not with the first condition. `control:` gives the control's factor values, such as `{polymer: none}`; without it, the control of a stratum is the condition whose other factors equal those of the first condition. See {ref}`study-comparison` |
 | `metadata` | Publishing metadata for `polyzymd study freeze`; see {doc}`study_freeze` |
@@ -89,7 +90,7 @@ comparison:
   A different first condition can change the control, and then makes the
   stored reports stale for `polyzymd study freeze`.
 - When the control of a stratum has no values, for example no polymer atoms
-  for a polymer analysis, the conditions of that stratum are summarised and
+  for a polymer analysis, the conditions of that stratum are summarized and
   not compared, with a warning. The other strata are compared.
 - `--label` with conditions of several strata must include the control of
   each; PolyzyMD names the controls to add.
@@ -151,6 +152,7 @@ polyzymd analyze --study my_study                 # every run, in order
 | Option with `--study` | Effect |
 |---|---|
 | `--eq`, `--stride`, `--until`, `--replicates`, `--output-dir` | Override `study.yaml` for this command |
+| `--include-running` | Read production segments still being written, for this command |
 | `--set KEY=VALUE` | Overrides one setting of the run |
 | `--label LABEL` | Analyzes only that condition. Repeatable. The command prints the report but does not save it as the `report.json` of the run |
 | `--run NAME` | Selects the {term}`result` to report, when the analysis reports several |
@@ -186,7 +188,7 @@ simulated time, not from the condition. For example, a structure that drifts
 late shows only in the longer simulations. The report then warns:
 
 ```
-warning: the conditions were analysed up to different times (No polymer 456.4 ns; SBMA 50% 38.4 ns); a difference may come from simulated time rather than the condition. Compare over a common window with until 38.4ns (--until, or until: in study.yaml)
+warning: the conditions were analyzed up to different times (No polymer 456.4 ns; SBMA 50% 38.4 ns); a difference may come from simulated time rather than the condition. Compare over a common window with until 38.4ns (--until, or until: in study.yaml)
 ```
 
 - `until: 38ns` in `study.yaml`, or `--until 38ns`, removes the production
@@ -197,9 +199,40 @@ warning: the conditions were analysed up to different times (No polymer 456.4 ns
   PolyzyMD finds that time once, over all conditions, and records it in each
   result.
 
+(study-include-running)=
+### Look at simulations while they run
+
+A production segment that `progress.json` records as running is still being
+written. By default `analyze` leaves it out, so a stored result never depends
+on where the last write stopped. A replicate whose only production segment is
+still running then has no frames to read: it is left out of its condition, the
+report lists it under `excluded_replicates`, and the report is `partial`.
+Replicates you name with `replicates:` or `--replicates` are kept, so such a
+replicate is then an error rather than a gap. When
+every replicate of a condition is in that state, `analyze` stops and says so.
+
+To look at the simulations while they run, read the frames written so far:
+
+```bash
+polyzymd analyze --study my_study --include-running
+```
+
+or set `include_running: true` in `study.yaml` while the runs are going, and
+remove it when they finish. Such a report says:
+
+```
+warning: provisional: frames of production segments still being written were read (--include-running); the values change as the simulations continue
+```
+
+Its results are stored apart from those of finished segments, and each record
+says `include_running`. They are measured again when the trajectories have
+grown, so run the same command again to update them. Use
+`--until` to compare conditions that have run for different times, and
+analyze again without `--include-running` for the numbers you report.
+
 ### Give one analysis its own window
 
-An analysis entry can set its own `equilibration:`, `until:` and `stride:`.
+An analysis entry can set its own `equilibration:`, `until:`, and `stride:`.
 Use a stride for an analysis that costs too much to run on every frame.
 
 Use a separate window, for example, for a system that still changes at the
@@ -228,7 +261,7 @@ segments.
 ## Run your own function
 
 First check whether a shipped analysis measures your quantity.
-`polyzymd analyze --list` prints each shipped analysis, what it measures and
+`polyzymd analyze --list` prints each shipped analysis, what it measures, and
 its settings with their defaults. For example, `contacts` with
 `method: occlusion` is the buried-surface definition of a contact. A shipped
 analysis is verified and documented, and its settings go straight into an
@@ -236,7 +269,7 @@ entry of `study.yaml`.
 
 To run your own function, write it in a Python file of the study and list it
 in `study.yaml`. It then runs like a shipped analysis, with stored records,
-statistics, a report and figures:
+statistics, a report, and figures:
 
 ```python
 # my_study/analyses/lid.py
@@ -323,11 +356,11 @@ recomputes the results at the next analysis:
   `analyses/data/reference_distances.csv`. Put each data file that a
   function reads there.
 
-No other file counts. Notes, figures, PDFs or a copied trajectory in
+No other file counts. Notes, figures, PDFs, or a copied trajectory in
 `analyses/` change no result, and PolyzyMD reads none of them. The analysis
 log names the files that it leaves out, so a data file outside `data/` is
 easy to find. Hidden folders (`.git`, `.pixi`, `.venv`), `results/`,
-`logs/`, `deposit/`, `conditions/`, `figures/`, job folders and the folders
+`logs/`, `deposit/`, `conditions/`, `figures/`, job folders, and the folders
 of other studies never count.
 
 A function file beside `study.yaml` or `project.yaml` depends only on the
@@ -366,7 +399,7 @@ that `polyzymd analyze --output-dir` wrote elsewhere, use
 and `study freeze` see only `results/`.
 
 `results.table` has the columns `name`, `condition`, `replicate`, `part`,
-`label`, `frame`, `time_ns`, `value` and `unit`:
+`label`, `frame`, `time_ns`, `value`, and `unit`:
 
 - A per-frame series fills `frame` and `time_ns`. The table then has one row
   per frame.
@@ -375,7 +408,7 @@ and `study freeze` see only `results/`.
   components, fills `part`.
 
 `study.replicate_table(run)` has one row per replicate, quantity (`name`),
-part and label. Every test of the report uses these values.
+part, and label. Every test of the report uses these values.
 
 `study.settings("contacts_4A")` returns the settings of a run. When the
 trajectories are present, the conditions load as usual
@@ -390,7 +423,7 @@ trajectories are present, the conditions load as usual
 | The conditions | `study.conditions`, `for condition in study`, `study["SBMA 50%"]` |
 | The replicates of a condition | `study["SBMA 50%"].replicates`. Each has `.index`, `.frames`, `.times`, `.universe()` |
 | The stored results of a run | `study.results("rg")` (`.table`, `.report`, `.warnings`) |
-| One row per replicate | `study.replicate_table("rg")`: one row per replicate, quantity (`name`), part and label |
+| One row per replicate | `study.replicate_table("rg")`: one row per replicate, quantity (`name`), part, and label |
 | The settings of a run | `study.settings("rg")` |
 | A file of the study, from a relative path in its settings | `study.path(study.settings("rmsf")["reference_file"])`. `study.root` is the folder |
 | The Python code of the study, as the analyses import it | `study.module("interface")` for `analyses/interface.py` (also looked up in the project folder) |
