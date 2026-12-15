@@ -20,6 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Keep every failed node across SLURM routing retries.** `FAILED_NODES` is exported across self-resubmissions so excluded nodes accumulate instead of resetting.
 - NAGL charging no longer fails with `No such file or directory: .../OPENFF_NAGL_MODELS` when the user cache folder does not exist yet (a fresh or redirected home on macOS, where it is `~/Library/Caches`, or an `XDG_CACHE_HOME` that was never created on Linux). openff-nagl-models makes its download cache before it looks up even an installed model, and makes only the last folder; PolyzyMD now creates the whole path before a build and before NAGL charges a molecule.
 - `polyzymd study add-condition --config` keeps an absolute `scratch_directory` of the copied config, so new runs go to scratch storage, not into the project's `runs/` folder. `--from` gives the new condition a folder of its own in that scratch storage, `<scratch>/<study>/<condition>/`, so it never shares run folders with the condition it copies, and it copies that condition's `factors` in `study.yaml`. The printed message and the copied config's header now say where the runs go.
+- `polyzymd study check`, `polyzymd analyze --study`, `freeze`, and the project commands no
+  longer stop with `OSError: [Errno 36] File name too long` when a setting, such as a
+  selection with a large `region <name>` in it, is longer than a file name may be. Such a
+  setting is treated as text, not as a file.
 
 ## [1.4.0b1] - 2026-10-30
 
