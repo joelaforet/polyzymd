@@ -1144,7 +1144,7 @@ then `== project` with the git line, once. The last line,
 `publishing: <n> gaps (polyzymd project check --publish)`, counts the
 publishing gaps of the project and all its studies. `--publish` lists them
 instead, as `study check --publish` does, with the citation once at the end.
-A study's metadata gaps are its own only when the study has its own metadata.
+A study only reports its own metadata gaps when it overrides the project's metadata.
 `--production` adds each condition's production length to each study's
 lines, as `study check --production` does. It reads every run's trajectory.
 Exits 2 when the project file or a study cannot be read.

@@ -296,8 +296,9 @@ polyzymd analyze --project Paper_1                # every analysis of every stud
 polyzymd analyze rmsf --study Paper_1/lipa363     # one study
 ```
 
-`project check` reads no trajectory. Its last line counts the publishing gaps
-of the project and its studies; `--publish` lists them. `study check --production` reads the
+`project check` doesn't read any trajectories. Its last line counts the
+publishing gaps of the project and its studies; `--publish` lists them.
+`study check --production` reads the
 trajectory headers, and gives the simulated time of each condition. Use it to
 choose the equilibration window.
 
