@@ -126,3 +126,51 @@ def test_the_upload_guide_of_a_project_names_the_project_file_and_command(
     text = freeze_project(project).guide.read_text()
     assert "project.yaml" in text and "polyzymd project freeze" in text
     assert "study.yaml" not in text and "study freeze" not in text
+
+
+def test_manifest_schema_validates_study_and_project_manifests() -> None:
+    """manifest-1.schema.json accepts both study and project manifests."""
+    import pytest
+
+    from polyzymd.analyses.study_freeze import MANIFEST_SCHEMA_FILE
+
+    jsonschema = pytest.importorskip("jsonschema")
+    schema_path = (
+        Path(__file__).resolve().parents[2]
+        / "src"
+        / "polyzymd"
+        / "analyses"
+        / "schemas"
+        / MANIFEST_SCHEMA_FILE
+    )
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+
+    study_manifest = {
+        "schema": "polyzymd-study-manifest/1",
+        "created": "2026-12-15T00:00:00+00:00",
+        "versions": {"polyzymd": "1.4.0"},
+        "equilibration": "0ns",
+        "stride": 1,
+        "conditions": {"Water": {"config": "conditions/water/config.yaml", "replicates": {}}},
+        "analyses": {},
+        "files": {},
+        "warnings": [],
+    }
+    project_manifest = {
+        "schema": "polyzymd-project-manifest/1",
+        "created": "2026-12-15T00:00:00+00:00",
+        "project_file": {"path": "project.yaml", "sha256": "a" * 64},
+        "versions": {"polyzymd": "1.4.0"},
+        "studies": {"trpcage": "trpcage/manifest.json"},
+        "conditions": {"trpcage/Water": {"folder": "trpcage"}},
+        "analyses": {},
+        "files": {},
+        "warnings": [],
+    }
+    jsonschema.validate(study_manifest, schema)
+    jsonschema.validate(project_manifest, schema)
+
+    bad_project = dict(project_manifest)
+    bad_project.pop("studies")
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(bad_project, schema)
