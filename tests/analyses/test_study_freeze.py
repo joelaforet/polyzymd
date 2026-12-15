@@ -999,11 +999,15 @@ def test_versions_come_from_the_pixi_environment_that_runs_freeze(
     (workspace / "pixi.lock").write_text("version: 6\n")
     monkeypatch.setattr(sys, "prefix", str(prefix))
     monkeypatch.setattr(numpy, "__version__", "0.0.0")
-    versions = freeze(study).manifest["versions"]
+    frozen = freeze(study)
+    versions = frozen.manifest["versions"]
     assert versions["numpy"] == "9.9.1"
     assert versions["openmm"] == get_openmm_version()
     assert versions["pixi.lock"] == hashlib.sha256(b"version: 6\n").hexdigest()
-    assert "not deposited" in versions["pixi.lock_file"]
+    assert versions["pixi.lock_file"] == "environment/pixi.lock (deposited from workspace)"
+    deposited_lock = frozen.deposit / "study" / "environment" / "pixi.lock"
+    assert deposited_lock.is_file()
+    assert deposited_lock.read_text() == "version: 6\n"
 
 
 def test_a_non_ascii_file_name_is_deposited(study: Path) -> None:
