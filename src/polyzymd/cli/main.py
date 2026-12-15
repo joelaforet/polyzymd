@@ -3115,7 +3115,7 @@ def _run_segment_locked(
 def _retire_hardkilled_segment(segment_dir: Path) -> Path:
     """Rename a hard-killed segment directory out of the way.
 
-    The scanner only recognises ``production_N``, so the renamed directory
+    The scanner only recognizes ``production_N``, so the renamed directory
     no longer participates in progress reconciliation while its trajectory
     data stays on disk for inspection or salvage.
 
@@ -3329,7 +3329,7 @@ def _run_initial_segment(
     phases = sim_config.simulation_phases
     eq_duration = phases.total_equilibration_duration
     colored_echo(f"Running staged equilibration: {eq_duration:.3f} ns...", phase="simulation")
-    eq_result = runner.run_equilibration(temperature=temperature, config=phases)
+    eq_result = runner.run_equilibration(temperature=temperature, config=phases, pressure=pressure)
 
     # Save equilibration progress so a resubmitted job knows eq is done
     from polyzymd.simulation.progress import load_progress as _load_progress
@@ -3672,7 +3672,7 @@ def write_stop_file(working_dir: Path, config_path: str, replicate: int) -> Path
 @click.option(
     "--dry-run",
     is_flag=True,
-    help="Report what would be stopped without writing files or cancelling jobs",
+    help="Report what would be stopped without writing files or canceling jobs",
 )
 def cancel(
     config: str,
@@ -3774,7 +3774,7 @@ def cancel(
             )
             continue
 
-        # The marker is written *before* cancelling, so a successor that is
+        # The marker is written *before* canceling, so a successor that is
         # queued while scancel runs still sees it and exits without work.
         write_stop_file(working_dir, config_path, replicate)
         colored_echo(f"Replicate {replicate}: wrote {marker}", phase="simulation")
@@ -3790,10 +3790,10 @@ def cancel(
             )
             continue
 
-        cancelled = cancel_slurm_jobs(job_ids)
-        if cancelled:
+        canceled = cancel_slurm_jobs(job_ids)
+        if canceled:
             colored_echo(
-                f"Replicate {replicate}: cancelled job(s) {', '.join(cancelled)}",
+                f"Replicate {replicate}: canceled job(s) {', '.join(canceled)}",
                 phase="simulation",
             )
         elif job_ids:
@@ -4188,7 +4188,9 @@ def _status_table(config: str) -> None:
     click.echo()
 
 
-def _print_modification_plans(sim_config: "SimulationConfig", base_dir: Path, output_format: str) -> None:
+def _print_modification_plans(
+    sim_config: "SimulationConfig", base_dir: Path, output_format: str
+) -> None:
     """Apply each modified protein's blocks to its PDB and print one row per modification."""
     import json
 
@@ -4252,9 +4254,7 @@ def validate(config: str, plans: bool, output_format: str) -> None:
     warn_if_wrong_pixi_env("validate", "build")
 
     if output_format == "agent" and not plans:
-        raise click.UsageError(
-            "--format agent prints the modification plans; use it with --plans."
-        )
+        raise click.UsageError("--format agent prints the modification plans; use it with --plans.")
     agent = plans and output_format == "agent"
     if not agent:
         colored_echo(f"Validating configuration: {config}")
