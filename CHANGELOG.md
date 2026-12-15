@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `polyzymd status --study STUDY` and `polyzymd status --project PROJECT` report the replicates of every condition of a study or of a project's studies. Each takes the YAML file or its folder, and finds the runs where `study check` does, including the folders `data.local.yaml` gives. They are the way to monitor a study; `--all` still searches a directory for loose configs.
+- `polyzymd status --study STUDY` and `polyzymd status --project PROJECT` report the replicates of every condition in a study or project. Each option accepts the YAML file or its folder and locates runs the same way `study check` does, including overrides in `data.local.yaml`. Use these flags to monitor studies and projects; `--all` still searches a directory for loose configs.
 
 ## [1.4.0b1] - 2026-10-30
 

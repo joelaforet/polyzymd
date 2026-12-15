@@ -3948,11 +3948,11 @@ def status(
 def _study_condition_configs(
     studies: tuple[str, ...], projects: tuple[str, ...]
 ) -> dict[str, Path | None]:
-    """Return the config of each condition of ``studies`` and the studies of ``projects``.
+    """Return a map from each condition's config path to its optional data directory.
 
-    Each config maps to the folder data.local.yaml gives for its condition,
-    or None when the config's own scratch directory holds its runs. A study
-    or project file that cannot be read exits 2 with the error and its fix.
+    Each value is the override folder from ``data.local.yaml``, or ``None`` when
+    the config's ``scratch_directory`` holds its runs. Exits 2 with the error
+    and fix hint if a study or project file cannot be read.
     """
     if not (studies or projects):
         return {}

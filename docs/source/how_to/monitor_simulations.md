@@ -50,8 +50,8 @@ checkpoint. The full verdict table is in {ref}`cli-status`.
 
 ## Check a study or a project
 
-To monitor a study, give its `study.yaml` or its folder to `--study`. To
-monitor every study of a project, give `project.yaml` or its folder to
+To monitor a study, pass its `study.yaml` or folder to `--study`. To
+monitor every study in a project, pass `project.yaml` or its folder to
 `--project`:
 
 ```bash
@@ -59,11 +59,10 @@ pixi run -e build polyzymd status --format agent --study Paper_1/lipa363 --prese
 pixi run -e build polyzymd status --format agent --project Paper_1 --unfinished
 ```
 
-Each condition that `study.yaml` lists gets one block. PolyzyMD looks for its
-runs where `polyzymd study check` finds them: in the folder that
-`data.local.yaml` gives for the condition, or else in the config's
-`scratch_directory`. Both options are repeatable and combine with `-c` and
-`--all`.
+Each condition listed in `study.yaml` gets one block. PolyzyMD looks for its
+runs in the folder set in `data.local.yaml`, or otherwise in the config's
+`scratch_directory` (matching `polyzymd study check`). Both options are
+repeatable and combine with `-c` and `--all`.
 
 ## Check a whole campaign
 
@@ -154,7 +153,7 @@ or ETA, run this first and answer from its output:
     pixi run -e build polyzymd status --format agent --preset <preset> \
         --project Paper_1    # or --study STUDY, or --all DIR for loose configs
 
-Read the verdict column. COMPLETED and RUNNING/QUEUED need no action.
+Read the verdict column. COMPLETED and RUNNING/QUEUED don't need action.
 DEAD means no job is driving the replicate; report the `last:` line
 verbatim. For `action: resubmit`, run the `polyzymd submit` command from
 the footer (with the scheduler module loaded and from the config's
