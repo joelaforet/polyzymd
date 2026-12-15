@@ -335,7 +335,11 @@ class TestReusedConditions:
 
         assert self._copy(project, "Half 2", "--from", "Half").exit_code == 0
         copy = SimulationConfig.from_yaml(project / "rml/conditions/half_2/config.yaml")
-        assert copy.output.scratch_directory is None and copy.discover_replicate_dirs() == []
+        # Half writes to <data>/rml/half. The copy gets its own sibling folder
+        # (<data>/rml/half_2) so it never shares Half's run directories.
+        half = SimulationConfig.from_yaml(project / "rml/conditions/half/config.yaml")
+        assert copy.output.scratch_directory == half.output.scratch_directory.parent / "half_2"
+        assert half.discover_replicate_dirs() and copy.discover_replicate_dirs() == []
 
     def test_study_check_warns_when_configs_sharing_runs_differ(self, project: Path) -> None:
         assert (
@@ -783,8 +787,8 @@ class TestFigureLayerFriction:
             study.module("nothing")
 
     def test_a_study_of_a_project_points_at_project_freeze(self, project: Path) -> None:
-        result = CliRunner().invoke(cli, ["study", "check", str(project / "lipa")])
-        assert "run polyzymd project freeze" in result.output
+        command = ["study", "check", str(project / "lipa"), "--publish"]
+        assert "run polyzymd project freeze" in CliRunner().invoke(cli, command).output
 
     def test_citation_names_preferred_citation_only_with_a_paper(self) -> None:
         from polyzymd.analyses.study_metadata import check_metadata, citation_cff

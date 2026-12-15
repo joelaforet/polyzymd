@@ -106,7 +106,7 @@ def require_audited_build(
         raise AuditGateError(
             f"{path} records a {record.get('engine')} build, not {engine}.\n{rebuild}"
         )
-    if record.get("config_hash") not in (config_hash(config), _absolute_path_config_hash(config)):
+    if not _config_matches_hash(record.get("config_hash"), config):
         raise AuditGateError(
             f"The config changed since {path} was written, so its audit no longer applies.\n"
             + rebuild
@@ -598,7 +598,8 @@ def validate_build_bundle(
     except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as exc:
         raise ArtifactIntegrityError(f"Invalid build record {manifest_path}: {exc}") from exc
     # Builds written before the portable hash recorded the absolute-path hash.
-    if expected_config not in (config_hash(config), _absolute_path_config_hash(config)):
+    # Switching OpenMM platform, precision, or device does not change the built system.
+    if not _config_matches_hash(expected_config, config):
         raise ArtifactIntegrityError(
             f"Configuration does not match {manifest_path}: expected {expected_config}, "
             f"got {config_hash(config)}"
@@ -864,6 +865,16 @@ def platform_variants(config: Any) -> list[Any]:
         for device in devices
         if (platform, precision, device) != current
     ]
+
+
+def _config_matches_hash(expected: str | None, config: Any) -> bool:
+    """Return True if ``expected`` matches ``config`` or an OpenMM platform variant of it."""
+    if expected is None:
+        return False
+    for candidate in (config, *platform_variants(config)):
+        if expected in (config_hash(candidate), _absolute_path_config_hash(candidate)):
+            return True
+    return False
 
 
 def build_matches_config(working_dir: Path, config: Any, replicate: int) -> bool | None:
