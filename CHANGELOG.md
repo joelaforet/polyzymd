@@ -29,6 +29,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   selection with a large `region <name>` in it, is longer than a file name may be. Such a
   setting is treated as text, not as a file.
 
+### Added
+
+- `polyzymd status --study STUDY` and `polyzymd status --project PROJECT` report the replicates of every condition in a study or project. Each option accepts the YAML file or its folder and locates runs the same way `study check` does, including overrides in `data.local.yaml`. Use these flags to monitor studies and projects; `--all` still searches a directory for loose configs.
+
 ## [1.4.0b1] - 2026-10-30
 
 The AIChE beta of 1.4: covalent protein modification (mutations, protonation
