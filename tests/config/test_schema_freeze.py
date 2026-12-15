@@ -29,7 +29,12 @@ def test_schema_matches_frozen_snapshot() -> None:
 
 
 def test_schema_top_level_contract() -> None:
-    """Exported JSON Schema declares Draft 2020-12 and forbids unknown top-level keys."""
+    """Exported JSON Schema declares the Pydantic v2 dialect and forbids unknown keys.
+
+    Draft 2020-12 is the current latest finalized JSON Schema specification and
+    the dialect emitted by Pydantic v2 (using ``$defs``). Declaring ``$schema``
+    lets IDE YAML plugins and validators select the right parser.
+    """
     schema = simulation_config_json_schema()
     assert schema["$schema"] == "https://json-schema.org/draft/2020-12/schema"
     assert schema["$id"].endswith("simulation-config-1.schema.json")

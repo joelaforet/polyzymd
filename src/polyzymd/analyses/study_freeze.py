@@ -35,6 +35,7 @@ from __future__ import annotations
 import csv
 import gzip
 import json
+import logging
 import os
 import shutil
 import subprocess
@@ -46,6 +47,7 @@ from typing import Any
 
 from polyzymd.analyses.exceptions import ProtocolError
 from polyzymd.simulation.artifact_integrity import build_record_path
+from polyzymd.utils.paths import names_existing
 
 DEPOSIT = "deposit"
 MANIFEST = "manifest.json"
@@ -100,7 +102,7 @@ def _git(root: Path, *arguments: str) -> str | None:
     return result.stdout if result.returncode == 0 else None
 
 
-def _versions(root: Path) -> dict[str, str | None]:
+def _versions(root: Path, *, deposit_lock: bool = True) -> dict[str, str | None]:
     """Return the versions of PolyzyMD, Python and the main packages, and the lock file's hash.
 
     OpenMM's is its full version, as replicate records give it. A package
@@ -131,6 +133,8 @@ def _versions(root: Path) -> dict[str, str | None]:
         "openmm",
         "openff.toolkit",
         "openff.interchange",
+        "openff.nagl",
+        "openff.nagl_models",
     ):
         versions[module] = package_version(module)
     versions["openmm"] = get_openmm_version()
@@ -140,7 +144,9 @@ def _versions(root: Path) -> dict[str, str | None]:
     if not lock.is_file() and workspace:
         lock = workspace / "pixi.lock"
         versions["pixi.lock_file"] = (
-            "pixi.lock of the pixi workspace that ran freeze (not deposited)"
+            "environment/pixi.lock (deposited from workspace)"
+            if deposit_lock
+            else "../environment/pixi.lock (deposited at project level)"
         )
     if not lock.is_file():
         lock, versions["pixi.lock_file"] = None, None
@@ -430,7 +436,7 @@ def _named_files(value: Any) -> dict[str, str]:
     elif isinstance(value, list):
         for item in value:
             files.update(_named_files(item))
-    elif isinstance(value, str) and len(value) < 4096 and Path(value).is_file():
+    elif isinstance(value, str) and names_existing(value, file=True):
         files[Path(value).name] = hashlib.sha256(Path(value).read_bytes()).hexdigest()
     return files
 
@@ -1691,6 +1697,19 @@ def _drop_tag(
     (root / MANIFEST).write_text(json.dumps(manifest, indent=1) + "\n")
 
 
+def _workspace_pixi_lock(root: Path) -> Path | None:
+    """Return the running workspace's ``pixi.lock`` when ``root`` does not have one."""
+    from polyzymd.utils.version import pixi_workspace
+
+    if (root / "environment" / "pixi.lock").is_file():
+        return None
+    workspace = pixi_workspace()
+    if workspace is None:
+        return None
+    lock = workspace / "pixi.lock"
+    return lock if lock.is_file() else None
+
+
 def _copy_frozen_folder(
     root: Path,
     deposit: Path,
@@ -1739,6 +1758,17 @@ def _copy_frozen_folder(
             deposited = without_machine_paths(text, (root / config).parent, root)
             if deposited != text:
                 copied.write_bytes(deposited.encode())
+    deposited_lock = copy / "environment" / "pixi.lock"
+    if not deposited_lock.is_file():
+        workspace_lock = _workspace_pixi_lock(root)
+        if workspace_lock is not None:
+            deposited_lock.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(workspace_lock, deposited_lock)
+            logging.getLogger(__name__).info(
+                "Deposited workspace pixi.lock to %s for environment reproduction "
+                "(recorded in manifest.json).",
+                deposited_lock,
+            )
 
 
 def _finish_deposit(
@@ -1896,7 +1926,7 @@ def freeze(
             "inputs_uncommitted": state["inputs_uncommitted"] if state else None,
         },
         "study_file": {"path": STUDY_FILE, **hashes(protocol.path)},
-        "versions": _versions(root),
+        "versions": _versions(root, deposit_lock=publish),
         "equilibration": protocol.equilibration,
         "stride": protocol.stride,
         "metadata": meta,
@@ -1954,6 +1984,10 @@ def freeze(
     for name in (CHECKLIST, SUMMARY, *((CITATION, ZENODO) if publish else ())):
         if (root / name).is_file():
             manifest["files"][name] = hashes(root / name)
+    if publish:
+        workspace_lock = _workspace_pixi_lock(root)
+        if workspace_lock is not None:
+            manifest["files"]["environment/pixi.lock"] = hashes(workspace_lock)
     (root / MANIFEST).write_text(json.dumps(manifest, indent=1) + "\n")
     if not publish:
         return FreezeResult(root, None, None, deposit, manifest, warnings)

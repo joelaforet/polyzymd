@@ -106,7 +106,7 @@ def require_audited_build(
         raise AuditGateError(
             f"{path} records a {record.get('engine')} build, not {engine}.\n{rebuild}"
         )
-    if record.get("config_hash") not in (config_hash(config), _absolute_path_config_hash(config)):
+    if not _config_matches_hash(record.get("config_hash"), config):
         raise AuditGateError(
             f"The config changed since {path} was written, so its audit no longer applies.\n"
             + rebuild
@@ -385,6 +385,72 @@ def _modifications_markdown(modifications: dict[str, Any]) -> list[str]:
     return lines
 
 
+_OPENMM_NONBONDED_METHODS = {
+    0: "NoCutoff",
+    1: "CutoffNonPeriodic",
+    2: "CutoffPeriodic",
+    3: "Ewald",
+    4: "PME",
+    5: "LJPME",
+}
+
+_GROMACS_NONBONDED_KEYS = (
+    "cutoff-scheme",
+    "coulombtype",
+    "rcoulomb",
+    "vdwtype",
+    "vdw-modifier",
+    "rvdw-switch",
+    "rvdw",
+    "dispcorr",
+    "fourierspacing",
+    "pme-order",
+    "ewald-rtol",
+)
+
+
+def extract_openmm_nonbonded_settings(system: Any) -> dict[str, Any]:
+    """Return the nonbonded and PME settings actually applied to an OpenMM System."""
+    try:
+        import openmm
+        from openmm import unit
+    except ImportError:
+        return {}
+    for index in range(system.getNumForces()):
+        force = system.getForce(index)
+        if isinstance(force, openmm.NonbondedForce):
+            method = int(force.getNonbondedMethod())
+            return {
+                "nonbonded_method": _OPENMM_NONBONDED_METHODS.get(method, str(method)),
+                "cutoff_nm": float(force.getCutoffDistance().value_in_unit(unit.nanometer)),
+                "use_switching_function": bool(force.getUseSwitchingFunction()),
+                "switching_distance_nm": float(
+                    force.getSwitchingDistance().value_in_unit(unit.nanometer)
+                ),
+                "ewald_error_tolerance": float(force.getEwaldErrorTolerance()),
+                "use_dispersion_correction": bool(force.getUseDispersionCorrection()),
+                "reaction_field_dielectric": float(force.getReactionFieldDielectric()),
+            }
+    return {}
+
+
+def extract_gromacs_nonbonded_settings(mdp_path: Path) -> dict[str, str]:
+    """Return the nonbonded and PME settings written in a GROMACS ``.mdp`` file."""
+    if not mdp_path.is_file():
+        return {}
+    settings: dict[str, str] = {}
+    wanted = set(_GROMACS_NONBONDED_KEYS)
+    for raw_line in mdp_path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.split(";", 1)[0].strip()
+        if "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        normalized = key.strip().lower().replace("_", "-")
+        if normalized in wanted:
+            settings[normalized] = value.strip()
+    return settings
+
+
 def write_gromacs_build_manifest(
     replicate_dir: Path,
     gromacs_dir: Path,
@@ -428,8 +494,13 @@ def write_gromacs_build_manifest(
         components,
         config,
     )
+    merged_provenance = dict(provenance or {})
+    if "applied_nonbonded" not in merged_provenance:
+        nonbonded = extract_gromacs_nonbonded_settings(gromacs_dir / "prod.mdp")
+        if nonbonded:
+            merged_provenance["applied_nonbonded"] = nonbonded
     manifest = _manifest(
-        config, particle_count, None, provenance, artifacts, "gromacs", components, report
+        config, particle_count, None, merged_provenance, artifacts, "gromacs", components, report
     )
     # The Markdown first, the JSON last: the JSON is the record readers trust.
     _atomic_write(
@@ -511,11 +582,16 @@ def publish_build_bundle(
             components,
             config,
         )
+        merged_provenance = dict(provenance or {})
+        if "applied_nonbonded" not in merged_provenance:
+            nonbonded = extract_openmm_nonbonded_settings(system)
+            if nonbonded:
+                merged_provenance["applied_nonbonded"] = nonbonded
         manifest = _manifest(
             config,
             system.getNumParticles(),
             version.full_version,
-            provenance,
+            merged_provenance,
             {name: staging / name for name in written},
             "openmm",
             components,
@@ -598,7 +674,8 @@ def validate_build_bundle(
     except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as exc:
         raise ArtifactIntegrityError(f"Invalid build record {manifest_path}: {exc}") from exc
     # Builds written before the portable hash recorded the absolute-path hash.
-    if expected_config not in (config_hash(config), _absolute_path_config_hash(config)):
+    # Switching OpenMM platform, precision, or device does not change the built system.
+    if not _config_matches_hash(expected_config, config):
         raise ArtifactIntegrityError(
             f"Configuration does not match {manifest_path}: expected {expected_config}, "
             f"got {config_hash(config)}"
@@ -864,6 +941,16 @@ def platform_variants(config: Any) -> list[Any]:
         for device in devices
         if (platform, precision, device) != current
     ]
+
+
+def _config_matches_hash(expected: str | None, config: Any) -> bool:
+    """Return True if ``expected`` matches ``config`` or an OpenMM platform variant of it."""
+    if expected is None:
+        return False
+    for candidate in (config, *platform_variants(config)):
+        if expected in (config_hash(candidate), _absolute_path_config_hash(candidate)):
+            return True
+    return False
 
 
 def build_matches_config(working_dir: Path, config: Any, replicate: int) -> bool | None:

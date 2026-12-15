@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+import functools
 import os
+import re
+import shutil
 import socket
+import subprocess
 import sys
 from importlib.metadata import PackageNotFoundError
 from pathlib import Path
@@ -65,17 +69,63 @@ def package_version(module: str) -> str | None:
     return version
 
 
-def build_versions() -> dict[str, str | None]:
-    """Return the versions of the OpenFF packages that parameterize a system, for either engine.
+@functools.lru_cache(maxsize=1)
+def get_packmol_version() -> str | None:
+    """Return the installed Packmol version string, or ``None`` when unavailable."""
+    binary = shutil.which("packmol")
+    if binary is None:
+        return None
+    try:
+        completed = subprocess.run(
+            [binary],
+            input="\n",
+            text=True,
+            capture_output=True,
+            timeout=5,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    output = f"{completed.stdout}\n{completed.stderr}"
+    match = re.search(r"Version\s+([0-9][^\s,;]*)", output, re.IGNORECASE)
+    return match.group(1) if match else None
 
-    ``openff_toolkit_version``, ``openff_interchange_version`` and
-    ``openff_forcefields_version`` (:func:`package_version`), as
-    ``build_provenance.json`` records them.
+
+@functools.lru_cache(maxsize=1)
+def get_gromacs_version() -> str | None:
+    """Return the installed GROMACS version string, or ``None`` when unavailable."""
+    binary = shutil.which("gmx") or shutil.which("gmx_mpi")
+    if binary is None:
+        return None
+    try:
+        completed = subprocess.run(
+            [binary, "--version"],
+            text=True,
+            capture_output=True,
+            timeout=5,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    output = f"{completed.stdout}\n{completed.stderr}"
+    match = re.search(r"GROMACS version:\s*([^\s]+)", output)
+    return match.group(1) if match else None
+
+
+def build_versions() -> dict[str, str | None]:
+    """Return the versions of the build and parameterization tools, for either engine.
+
+    Records OpenFF Toolkit, Interchange, forcefields, NAGL, NAGL models,
+    Packmol, and GROMACS versions in ``build_provenance.json``.
     """
     return {
         "openff_toolkit_version": package_version("openff.toolkit"),
         "openff_interchange_version": package_version("openff.interchange"),
         "openff_forcefields_version": package_version("openforcefields"),
+        "openff_nagl_version": package_version("openff.nagl"),
+        "openff_nagl_models_version": package_version("openff.nagl_models"),
+        "packmol_version": get_packmol_version(),
+        "gromacs_version": get_gromacs_version(),
     }
 
 
