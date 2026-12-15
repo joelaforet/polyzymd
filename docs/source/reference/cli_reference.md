@@ -1133,7 +1133,7 @@ Commands on a project folder: the studies of one paper; see
 ### polyzymd project check
 
 ```bash
-polyzymd project check [PATH] [--production]
+polyzymd project check [PATH] [--production] [--publish]
 ```
 
 Reads `project.yaml` (`PATH` is the file or its folder, by default the
@@ -1141,8 +1141,11 @@ current directory) and each study's `study.yaml` without loading any
 trajectory. Prints `analysis <run>: studies <labels>` for each project
 analysis, `stats <function>: up to date|stale: ...|not run` when it names a
 plan, then `== study <label>` and the `polyzymd study check` of each study,
-then `== project` with the git line and the project's metadata line, once.
-A study's metadata line is printed only when the study has its own metadata.
+then `== project` with the git line, once. The last line,
+`publishing: <n> gaps (polyzymd project check --publish)`, counts the
+publishing gaps of the project and all its studies. `--publish` lists them
+instead, as `study check --publish` does, with the citation once at the end.
+A study only reports its own metadata gaps when it overrides the project's metadata.
 `--production` adds each condition's production length to each study's
 lines, as `study check --production` does. It reads every run's trajectory.
 Exits 2 when the project file or a study cannot be read.
@@ -1198,12 +1201,13 @@ Commands on a study folder; see {doc}`../how_to/study_yaml` and
 ### polyzymd study check
 
 ```bash
-polyzymd study check [PATH] [--production]
+polyzymd study check [PATH] [--production] [--publish]
 ```
 
 `--production` adds each condition's production length, read from every run's
 trajectory headers and segments (minutes for long restarted chains); without
-it no trajectory is read.
+it no trajectory is read. `--publish` lists the publishing gaps, the freeze
+step and the citation, which the default output counts on its last line.
 
 Reads `study.yaml` (`PATH` is the file or its folder, by default the current
 directory) without loading any trajectory, and prints:
@@ -1217,9 +1221,15 @@ directory) without loading any trajectory, and prints:
 | condition | `control\|condition <label>: replicates <numbers> under <directory> (from data.local.yaml\|config)`, with `; production <ns>` (a range when the replicates differ) under `--production`, or `no replicates found under <directory> ...` |
 | analysis | `analysis <run>: <settings>; stored results in <folder>[ with its report]`, or `no stored results`; for the study's own function, `analysis <run> (<file>:<function>, <kind>)`, after importing it |
 | git | `git: commit <sha>; inputs committed`, `git: commit <sha>; <n> uncommitted inputs: <first five paths> and <m> more`, or `git: not a repository` |
-| metadata | `metadata (<file>): complete`, or `metadata (<file>): <n> gaps for publishing: <gap>; <gap> ...` |
-| publish | `publish: follow <study>/deposit/UPLOAD.md` after a freeze, or `publish: when the analyses are final, run polyzymd study freeze` |
 | reproduce | In a downloaded frozen study (a `manifest.json` but no `deposit/`): how to point it at the trajectories and rerun or redraw |
+| publishing | `publishing: <n> gaps (polyzymd study check --publish)`, the last line without `--publish` |
+
+With `--publish`, the `publishing` line is replaced by:
+
+| Line | Fields |
+|---|---|
+| gap | `publishing gap: <gap>`, one per missing metadata field (`(<file>)` names study.yaml or project.yaml), condition config outside the study (freeze refuses it), or input file outside the study |
+| publish | `publish: follow <study>/deposit/UPLOAD.md` after a freeze, or `publish: when the analyses are final, run polyzymd study freeze` |
 | citation | `cite: <how to cite PolyzyMD>` |
 
 `analyze` and the `study` commands print only reports and warnings on the
@@ -1265,8 +1275,11 @@ Adds a condition to an existing study, in `conditions/<label>/`:
   placeholder files.
 - `--from OTHER_LABEL` copies the config of that condition of the study, with
   the input files it names, to make another condition: the copy gets runs of
-  its own. The copy's `name:` is set to the new condition's folder name, as
-  `--new` sets it, and the command prints it.
+  its own. When that condition sets an absolute `scratch_directory`, the
+  copy's runs go into `<scratch>/<study>/<label>/` there, so the two never
+  share run folders. The copy's `name:` is set to the new condition's folder
+  name, as `--new` sets it, and the condition's `factors` in `study.yaml` are
+  copied too; the command prints both.
 - `--config CONFIG` copies `CONFIG`, with the input files it names, as
   `study init --condition` does. When the config's `scratch_directory` holds
   runs of the config, that folder is written to `data.local.yaml` and printed
@@ -1276,9 +1289,10 @@ Adds a condition to an existing study, in `conditions/<label>/`:
   another study's condition analyzes that condition's runs in this study,
   without running them again (see {doc}`../how_to/reuse_condition`).
   `study check` warns when two conditions read the same runs but their
-  configs differ.
+  configs differ. When the config has no runs yet, an absolute
+  `scratch_directory` is kept as written, and the command prints it.
 
-Otherwise, the new config writes its runs into `runs/<study>/<label>/` of the project,
+Otherwise (a relative or missing `scratch_directory`), the new config writes its runs into `runs/<study>/<label>/` of the project,
 or into `runs/<label>/` of a study in no project. Git ignores `runs/`, and
 freeze never publishes it. The command prints this as a warning, because
 trajectories can use a lot of disk space: on a cluster, set
