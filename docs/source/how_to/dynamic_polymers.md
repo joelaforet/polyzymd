@@ -82,16 +82,13 @@ least 3.
 
 ### Chain ends that keep the monomer's double bond
 
-Before 1.3.0, PolyzyMD built dynamic chains with ATRP reaction templates.
-Those chains, such as the SBMA-EGMA 5-mers of studies made with those
-releases, are three polymerized repeat units with a whole monomer at each end
-that kept its C=C double bond, bonded to the chain through its CH2 carbon (now
-`=CH-`), and each end's monomer was drawn with the monomer probabilities. This
-is a modeling choice: it stands for a termination step that restores the
-double bond. A real ATRP chain ends in an initiator fragment and a halide. In
-star-sited SMILES the end form of a methacrylate is `[*]C=C(C)C(=O)OR`, and
-the entry below builds those 5-mers. EGMA is methoxy tetra(ethylene glycol)
-methacrylate.
+As an alternative to hydrogen, methyl, or initiator/halide end groups, a
+chain end can be a whole monomer that retains its C=C double bond, bonded to
+the chain through its CH2 carbon (now `=CH-`), modeling a termination step
+that restores the double bond. In star-sited SMILES the end form of a
+methacrylate is `[*]C=C(C)C(=O)OR`. The entry below builds SBMA-EGMA 5-mers
+(three repeat units plus two monomer ends), where EGMA is methoxy
+tetra(ethylene glycol) methacrylate.
 
 ## Write the polymer entry
 

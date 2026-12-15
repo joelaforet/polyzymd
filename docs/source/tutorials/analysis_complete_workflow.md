@@ -116,7 +116,7 @@ solutes:
 The entry asks for two chains of five SBMA monomers. `dynamic` builds each
 chain with mBuild from the repeat unit of the monomer: its SMILES has `*` on
 the two carbons that bond to the neighboring units. `end_groups` puts an
-SBMA unit that kept its C=C double bond at each end, as in the chains PolyzyMD built before 1.3.0,
+SBMA unit that retains its C=C double bond at each end,
 so a 5-mer is an end, three repeat units, and an end. `residue_name: SBM` names the
 monomers in the topology.
 `force_field` is the same file as `solvent.force_field`. `charges` charges
