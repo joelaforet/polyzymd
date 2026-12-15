@@ -111,11 +111,16 @@ guards.
 ## Step 6: Run
 
 The config runs 100 ps of NVT and 100 ps of NPT on an NVIDIA GPU
-(`openmm: platform: CUDA`). On a computer without one, set `platform: "CPU"`.
+(`openmm: platform: CUDA`). Run it from a CUDA simulation environment
+(`sim-cuda-12-4` or `sim-cuda-12-6`, matching your driver; see
+{doc}`../get_started/installation`):
 
 ```bash
-polyzymd run -c config_glycan.yaml
+pixi run -e sim-cuda-12-6 polyzymd run -c config_glycan.yaml
 ```
+
+On a computer without a GPU, set `platform: "CPU"` in `config_glycan.yaml`
+and run `polyzymd run -c config_glycan.yaml` in the `build` environment.
 
 The run starts from the audited build and checks that the system it runs is
 the one the audit passed (`production_0/production_0_system_check.json`,

@@ -98,8 +98,8 @@ class Replicate:
                 raise ProtocolError(
                     f"Cannot remove the equilibration window {self.condition.equilibration!r} "
                     f"from {self!r}: {exc}",
-                    hint="Pass a shorter equilibration, or leave the replicate out with "
-                    "replicates=[...].",
+                    hint="Pass a shorter equilibration (for example --eq 0ns), or exclude the "
+                    "replicate (--replicates / replicates=[...]).",
                 ) from exc
         return self._window
 

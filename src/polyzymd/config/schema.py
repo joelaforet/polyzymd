@@ -387,6 +387,40 @@ def is_rosemary(force_field: Sequence[str | Path]) -> bool:
     return any(Path(str(name)).name.startswith(ROSEMARY_PREFIXES) for name in force_field)
 
 
+@functools.lru_cache(maxsize=1)
+def _smirnoff_forcefield_directories() -> tuple[Path, ...]:
+    """Return installed SMIRNOFF force-field directories without importing OpenFF."""
+    import importlib.metadata
+
+    directories: list[Path] = []
+    for entry_point in importlib.metadata.entry_points(
+        group="openforcefield.smirnoff_forcefield_directory"
+    ):
+        try:
+            loaded_dirs = entry_point.load()()
+        except Exception:
+            continue
+        for directory in loaded_dirs:
+            path = Path(directory)
+            if path.is_dir():
+                directories.append(path)
+    return tuple(directories)
+
+
+def _resolve_offxml_path(name: str) -> Path | None:
+    """Resolve a force-field name or path to an ``.offxml`` file on disk, if possible."""
+    candidate = Path(name)
+    if candidate.is_file():
+        return candidate
+    names = (name,) if name.endswith(".offxml") else (name, f"{name}.offxml")
+    for directory in _smirnoff_forcefield_directories():
+        for filename in names:
+            path = directory / filename
+            if path.is_file():
+                return path
+    return None
+
+
 @functools.lru_cache(maxsize=32)
 def protein_charge_handlers(force_field: tuple[str, ...]) -> tuple[str | None, bool]:
     """Read how ``force_field`` would charge a protein, from the files' content.
@@ -396,6 +430,29 @@ def protein_charge_handlers(force_field: tuple[str, ...]) -> tuple[str | None, b
     charges of more than one atom (residue templates, as ff14SB has; monatomic
     ion charges do not count).
     """
+    import xml.etree.ElementTree as ET
+
+    resolved = [_resolve_offxml_path(name) for name in force_field]
+    if resolved and all(path is not None for path in resolved):
+        try:
+            nagl_model: str | None = None
+            library = False
+            for path in resolved:
+                assert path is not None
+                root = ET.parse(path).getroot()
+                nagl = root.find("NAGLCharges")
+                if nagl is not None:
+                    nagl_model = nagl.attrib.get("model_file")
+                lib = root.find("LibraryCharges")
+                if lib is not None and not library:
+                    for child in lib:
+                        if sum(1 for key in child.attrib if key.startswith("charge")) > 1:
+                            library = True
+                            break
+            return nagl_model, library
+        except ET.ParseError:
+            pass
+
     from openff.toolkit import ForceField
 
     loaded = ForceField(*force_field)

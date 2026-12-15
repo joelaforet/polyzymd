@@ -38,6 +38,10 @@ polyzymd --help
 For a GPU or a SLURM cluster, see
 [Installation](https://polyzymd.readthedocs.io/en/latest/get_started/installation.html).
 
+> **Why pixi instead of pip?** PolyzyMD depends on native C++, Fortran, and CUDA
+> packages from conda-forge (OpenMM, OpenFF, PyTorch, Packmol, RDKit, and GROMACS).
+> Do not install v1.4 via `pip install polyzymd` (PyPI hosts only legacy `1.2.1`).
+
 ## How it works
 
 1. **Prepare** a clean PDB, and the SMILES of your monomers.

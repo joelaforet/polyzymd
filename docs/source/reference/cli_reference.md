@@ -87,6 +87,8 @@ polyzymd validate -c <path>
 | Option | Short | Required | Description |
 |--------|-------|----------|-------------|
 | `--config` | `-c` | Yes | Path to YAML configuration file |
+| `--plans` | | No | Print the site modification plan for modified proteins |
+| `--format` | | No | Output format: `text` (default) or `agent` |
 
 ### What It Checks
 
@@ -99,7 +101,7 @@ polyzymd validate -c <path>
   on OpenMM, `samples` above the MD steps, unset `$VAR` in paths (errors)
 - Monomer probabilities sum to 1.0
 - Valid enum values (water model, ensemble, etc.)
-- Co-solvent specification (mole_fraction XOR concentration)
+- Co-solvent specification (`mole_fraction`, `concentration`, or `count`, mutually exclusive)
 - Equilibration temperatures (warning): a constant-temperature stage, or a
   ramp's `temperature_end` in the last stage, that differs from
   `thermodynamics.temperature`. Production runs at

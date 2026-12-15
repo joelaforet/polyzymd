@@ -32,7 +32,7 @@ polyzymd analyze --project paper
 ```
 
 The run goes into `paper/runs/trpcage/urea_2_m/`. To compare with water, add
-`../quickstart/config.yaml` to the same study first, as the `Water`
+`quickstart/config.yaml` to the same study first, as the `Water`
 condition: the first condition of a study is its control.
 
 To make it a real run, lengthen production `duration` (ns) and the

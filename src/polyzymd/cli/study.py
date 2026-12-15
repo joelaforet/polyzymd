@@ -887,8 +887,11 @@ def add_condition_command(
     else:
         runs = os.path.relpath(runs_folder(root, label))
         click.echo(f"warning: {RUNS_WARNING.format(runs=runs)}")
+    check_target = ""
+    if root.resolve() != Path.cwd().resolve():
+        check_target = f" {os.path.relpath(root)}"
     click.echo(
         "next: "
         + ("fill in the config, check it with polyzymd validate, " if new else "")
-        + "commit, and run polyzymd study check"
+        + f"commit, and run polyzymd study check{check_target}"
     )

@@ -11,7 +11,7 @@ set of its type (glycan, polymer, generic, noncanonical):
   site-creating change (the input residue, or the canonical residue a
   mutation made), so it matches its neighbors. These charges come from the
   declared protein force field run on that residue, never from another
-  copy of the force field (Joe, 2026-10-30). A force field that charges
+  copy of the force field. A force field that charges
   proteins with NAGL (OpenFF Rosemary) has no library charges and
   parameterizes the whole protein instead (:func:`parameterize_whole`).
 - Site atoms (the side chain from CB outward plus everything attached) take
@@ -22,14 +22,14 @@ set of its type (glycan, polymer, generic, noncanonical):
   amine, a neutral N-terminus, a protonated C-terminus) puts that atom and
   its hydrogens into the site; at the C-terminus the whole carboxyl and CA.
 - A terminus changed by protonation alone (a neutral N-terminus, a protonated
-  C-terminus) is refused in 1.4 (Joe, 2026-10-28); cap a truncated chain with
+  C-terminus) is refused in v1.4; cap a truncated chain with
   ACE or NME instead.
 - When a site touches a terminal residue's terminus (an N-terminal label, a
   C-terminal amide), that
   residue's untouched atoms, and the backbone charges of its site target,
   take the protein force field's main-chain template for the residue (ASN,
   not NASN or CASN): the reference caps that terminus with ACE or NME, as
-  Amber does (Joe, 2026-10-28). An untouched terminus keeps its terminal
+  Amber does. An untouched terminus keeps its terminal
   template.
 - A bonded term belongs to the protein only when all its atoms are outside
   every site; a term touching a site atom takes that site's force field
@@ -49,9 +49,9 @@ canonical mutations and protonation changes to an ff14SB variant (LYN, ASH,
 identical in the reference and the modified protein, and each site residue
 keeps the residue it had before the changes that made it a site.
 
-Status: this ff14SB + Sage/NAGL site method is interim. It stays until a
-benchmark against OpenFF Rosemary (issue #307) decides whether it is still
-needed. The capped-model machinery belongs to this method.
+This hybrid ff14SB plus Sage/NAGL site parameterization method is the
+default for ff14SB-based proteins in v1.4. Whole-protein parameterization with
+OpenFF Rosemary is supported separately via :func:`parameterize_whole`.
 """
 
 from __future__ import annotations

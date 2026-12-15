@@ -6,9 +6,12 @@ By the end of this guide, you will have a pixi-managed environment where
 `polyzymd --help` and `polyzymd info` run successfully.
 
 ```{note}
-PolyzyMD's simulation stack depends on packages distributed through
-conda-forge. [pixi](https://pixi.sh) handles that solver stack for you, so you
-do not need conda or mamba installed separately.
+Why pixi instead of pip? PolyzyMD depends on native C++, Fortran, and CUDA
+packages from conda-forge (OpenMM, OpenFF Toolkit, Interchange, NAGL, PyTorch,
+Packmol, RDKit, and GROMACS). Installing with `pip install polyzymd` does not
+install this compiled simulation stack and only pulls legacy release `1.2.1`
+from PyPI. [pixi](https://pixi.sh) solves and locks the full stack for you, so
+you do not need conda or mamba installed separately.
 ```
 
 ## Before You Start
@@ -26,7 +29,7 @@ Linux, on a cluster, or on this machine.
 
 ```{note}
 AmberTools/AM1-BCC support in PolyzyMD's pixi workflow is Linux-focused.
-AmberTools is not part of the default v1.3 NumPy 2 build/analysis/test solve,
+AmberTools is not part of the default NumPy 2 build/analysis/test solve,
 and it is not expected to be available in all macOS solves. Use the recommended
 NAGL/OpenFF charging path or provide pre-charged molecules. If you need
 AmberTools/AM1-BCC, please open an issue so a dedicated environment can be

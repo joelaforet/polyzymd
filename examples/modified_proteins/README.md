@@ -13,16 +13,21 @@ the first one.
 
 ## Run
 
-In the `build` environment, from a copy of this folder:
+Validate and build in the `build` environment, from a copy of this folder:
 
 ```bash
 polyzymd validate -c config_glycan.yaml --plans   # one row per site
 polyzymd build -c config_glycan.yaml               # about 1 min
-polyzymd run -c config_glycan.yaml                 # 200 ps
 ```
 
 The configs run on an NVIDIA GPU (`openmm: platform: CUDA`), about 1 minute
-on an RTX 5070 Ti laptop GPU. Set `platform: "CPU"` on a computer without one.
+on an RTX 5070 Ti laptop GPU. Run `polyzymd run` from a CUDA environment
+(`sim-cuda-12-4` or `sim-cuda-12-6`, matching your driver), or set
+`platform: "CPU"` to run in `build`:
+
+```bash
+pixi run -e sim-cuda-12-6 polyzymd run -c config_glycan.yaml   # 200 ps on GPU
+```
 
 ## Files
 
