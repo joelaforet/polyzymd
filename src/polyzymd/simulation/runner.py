@@ -41,6 +41,25 @@ else:
 
 LOGGER = logging.getLogger(__name__)
 
+
+def _require_npt_pressure(stages: List[Any], pressure: float | None) -> None:
+    """Raise ``ValueError`` if an NPT stage in ``stages`` has no pressure to run at.
+
+    NVT stages run no barostat and need no pressure, so ``None`` is valid when
+    no stage is NPT. PolyzyMD never assumes a pressure for an NPT stage.
+    """
+    from polyzymd.config.schema import Ensemble
+
+    if pressure is not None:
+        return
+    npt = [stage.name for stage in stages if stage.ensemble == Ensemble.NPT]
+    if npt:
+        raise ValueError(
+            f"NPT equilibration stage(s) {', '.join(npt)} need a pressure "
+            "(thermodynamics.pressure), but none was given"
+        )
+
+
 # Phase types
 PhaseType = Literal["equilibration", "production"]
 
@@ -438,8 +457,8 @@ class SimulationRunner:
         """Return a copy of the System in which *frozen_indices* cannot move.
 
         The frozen set is the solute *heavy* atoms; solute hydrogens stay mobile so
-        that the minimiser can pull them onto the force field's X-H constraint
-        lengths.  OpenMM's minimiser leaves massless particles exactly where they
+        that the minimizer can pull them onto the force field's X-H constraint
+        lengths.  OpenMM's minimizer leaves massless particles exactly where they
         are, but it refuses to build a Context for any constraint that involves a
         massless particle ("A constraint cannot involve a massless particle"), so a
         heavy--hydrogen constraint cannot simply be carried over into the copy.
@@ -447,7 +466,7 @@ class SimulationRunner:
         field emits no harmonic term for a constrained bond, so an unconstrained
         hydrogen has nothing holding it to its parent atom.  Each frozen--mobile
         constraint is therefore replaced by a stiff harmonic bond at the constraint
-        distance, which reproduces the constraint to within the minimiser's
+        distance, which reproduces the constraint to within the minimizer's
         tolerance; :meth:`minimize` then verifies the real System's constraints and
         applies them exactly if any residual remains.  Constraints whose two
         particles are both frozen are removed (they are satisfied trivially because
@@ -476,14 +495,15 @@ class SimulationRunner:
                 replaced += 1
         if replaced:
             frozen_system.addForce(surrogate)
-        LOGGER.info(
-            "Frozen %d solute heavy atoms for minimization "
-            "(%d frozen-frozen constraints dropped, %d frozen-mobile constraints "
-            "replaced by harmonic surrogates in the copy)",
-            len(frozen),
-            removed,
-            replaced,
-        )
+        LOGGER.info("%d solute heavy atoms are fixed for minimization.", len(frozen))
+        if replaced:
+            LOGGER.info(
+                "%d bonds between those atoms and mobile hydrogen are constrained to be "
+                "stiff springs at the intended bond length.",
+                replaced,
+            )
+        if removed:
+            LOGGER.info("%d constraints between two fixed atoms are removed.", removed)
         return frozen_system
 
     @staticmethod
@@ -781,7 +801,7 @@ class SimulationRunner:
                 prepared heavy-atom structure then enters equilibration with its
                 coordinates unchanged; the method verifies this and raises if any
                 frozen atom moved.  Solute hydrogens are deliberately left mobile
-                so the minimiser can place them on the force field's X-H
+                so the minimizer can place them on the force field's X-H
                 constraint lengths instead of keeping the input PDB's.
 
         Returns:
@@ -895,7 +915,7 @@ class SimulationRunner:
 
         LOGGER.info(f"Minimization complete: E = {energy:.2f} kJ/mol")
         if is_interrupted():
-            # A signal that arrived after minimization finished is honoured only
+            # A signal that arrived after minimization finished is honored only
             # now, after the result is saved, so the next job does not redo it.
             raise GracefulExit(get_interrupt_signal())
 
@@ -920,7 +940,7 @@ class SimulationRunner:
         hydrogen_displacement: float | None = None
         selection = self._get_platform()
         if frozen_indices:
-            # Minimise on a copy in which the solute heavy atoms are massless (hence
+            # Minimize on a copy in which the solute heavy atoms are massless (hence
             # fixed), then hand the relaxed solvent/polymer/hydrogen coordinates to
             # the real System.
             frozen_system = self._frozen_copy_of_system(frozen_indices)
@@ -1027,6 +1047,7 @@ class SimulationRunner:
         self,
         temperature: float,
         config: "SimulationPhasesConfig",
+        pressure: float | None = None,
     ) -> Dict[str, Any]:
         """Run equilibration phase.
 
@@ -1037,6 +1058,10 @@ class SimulationRunner:
         Args:
             temperature: Temperature in Kelvin
             config: SimulationPhasesConfig containing equilibration stages
+            pressure: Pressure in atmospheres for NPT stages (the config's
+                ``thermodynamics.pressure``). ``None`` is allowed when every
+                stage is NVT; an NPT stage without a pressure raises
+                ``ValueError`` before any stage runs.
 
         Returns:
             Dictionary with equilibration results
@@ -1072,6 +1097,7 @@ class SimulationRunner:
             stages=config.equilibration_stages,
             atom_group_resolver=resolver,
             target_temperature=temperature,
+            pressure=pressure,
         )
 
     def run_equilibration_stage(
@@ -1084,6 +1110,7 @@ class SimulationRunner:
         default_friction: float = 1.0,
         resume_from_step: int = 0,
         resume_temperature: float | None = None,
+        pressure: float | None = None,
     ) -> Dict[str, Any]:
         """Run a single equilibration stage with optional position restraints.
 
@@ -1106,6 +1133,10 @@ class SimulationRunner:
             resume_temperature: Current temperature when resuming a temperature-ramping
                 stage. Only used when ``resume_from_step > 0`` and the stage uses
                 temperature ramping.
+            pressure: Pressure in atmospheres for an NPT stage (the config's
+                ``thermodynamics.pressure``). An NVT stage runs no barostat and
+                ignores it, so it may be ``None``; an NPT stage without one
+                raises ``ValueError``.
 
         Returns:
             Dictionary with stage results
@@ -1142,8 +1173,8 @@ class SimulationRunner:
         # Handle ensemble - add/remove barostat
         barostat_freq = None
         if stage.ensemble == Ensemble.NPT:
+            _require_npt_pressure([stage], pressure)
             self._remove_barostat()
-            pressure = 1.0  # Default pressure for NPT stages
             barostat_freq = stage.barostat_frequency if stage.barostat_frequency else 25
             start_temp = stage.get_start_temperature()
             self._add_barostat(
@@ -1486,6 +1517,7 @@ class SimulationRunner:
             "stage_index": stage_index,
             "stage_name": stage.name,
             "ensemble": stage.ensemble.value,
+            "pressure_atm": pressure if stage.ensemble == Ensemble.NPT else None,
             "duration_ns": stage.resolved_duration,
             "total_steps": total_steps,
             "temperature_start_K": stage.get_start_temperature(),
@@ -1723,6 +1755,7 @@ class SimulationRunner:
         stages: List["EquilibrationStageConfig"],
         atom_group_resolver: "AtomGroupResolver",
         target_temperature: float,
+        pressure: float | None = None,
     ) -> Dict[str, Any]:
         """Run complete multi-stage equilibration protocol.
 
@@ -1741,10 +1774,15 @@ class SimulationRunner:
             stages: List of EquilibrationStageConfig objects
             atom_group_resolver: Resolver for predefined atom group names
             target_temperature: Final target temperature (for logging)
+            pressure: Pressure in atmospheres for NPT stages (the config's
+                ``thermodynamics.pressure``), passed to every stage. ``None``
+                is allowed when every stage is NVT; an NPT stage without a
+                pressure raises ``ValueError`` before any stage runs.
 
         Returns:
             Dictionary with all stage results and summary
         """
+        _require_npt_pressure(stages, pressure)
         import shutil
 
         LOGGER.info(f"Starting multi-stage equilibration with {len(stages)} stages")
@@ -1822,6 +1860,7 @@ class SimulationRunner:
                     stage_index=i,
                     resume_from_step=resume_step,
                     resume_temperature=resume_temp,
+                    pressure=pressure,
                 )
                 results["stages"].append(stage_result)
                 results["total_duration_ns"] += stage.resolved_duration
@@ -1841,6 +1880,7 @@ class SimulationRunner:
                 reference_positions=reference_positions,
                 atom_group_resolver=atom_group_resolver,
                 stage_index=i,
+                pressure=pressure,
             )
             results["stages"].append(stage_result)
             results["total_duration_ns"] += stage.resolved_duration
@@ -2024,7 +2064,7 @@ class SimulationRunner:
         # Periodic checkpoint reporter — ensures a .chk file is written every
         # report_interval steps.  Without this, segment 0 has NO checkpoint on
         # disk until the very end, so a hard kill (SIGKILL / OOM / node failure)
-        # would lose all progress.  Matches the behaviour already present in
+        # would lose all progress.  Matches the behavior already present in
         # continuation.py for segments >= 1.
         prod_chk_path = phase_dir / f"{phase_name}_checkpoint.chk"
         self._simulation.reporters.append(CheckpointReporter(str(prod_chk_path), report_interval))
