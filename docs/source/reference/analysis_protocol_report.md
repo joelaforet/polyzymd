@@ -12,11 +12,11 @@ reads back exactly what `model_dump_json()` wrote.
 | `analysis` | `str` | Canonical analysis name, for example `rg`. |
 | `status` | `str` | `complete`, or `partial` when a condition could not be measured or compared and the report covers the others. |
 | `problems` | `list[str]` | For a partial report, each condition left out, or the comparison that failed, with its error. Empty for a complete report. `polyzymd study check`, `study freeze`, and `project freeze` name them. |
-| `trends` | `list[TrendReport]` | For a run from a study whose conditions declare factors: one slope test per factor whose levels are all numbers or numbers written as text (untestable then). Empty otherwise. |
+| `trends` | `list[TrendReport]` | For a run from a study whose conditions declare factors, one slope test per factor whose levels are all numbers or numbers written as text (untestable then). Empty otherwise. |
 | `protocol_version` | `str` | Version of the report protocol, `"2"` for every report of the study API. With `analysis` it identifies the code that defined the metric; it changes when the meaning, unit, or estimator of a reported metric changes. |
 | `metric` | `str` | Name of the reported values, for example `mean_rg`. |
 | `unit` | `str \| None` | Unit of `metric`, for example `A` or `%`. `None` marks a dimensionless metric, such as a fraction. |
-| `run` | `str \| None` | Selected result when the analysis reports several: for sasa each context's total and per-residue SASA; for distances each pair's mean distance (`<label>`) and fraction below threshold; for hydrogen_bonds each summary's counts, lifetimes, per-residue and per-pair occupancies; for rmsf and rmsd_per_residue the core, region, and plain-mean values and the per-residue profiles. `None` when the analysis reports one result. |
+| `run` | `str \| None` | Selected result when the analysis reports several. For sasa, each context's total and per-residue SASA; for distances, each pair's mean distance (`<label>`) and fraction below threshold; for hydrogen_bonds, each summary's counts, lifetimes, and per-residue and per-pair occupancies; for rmsf and rmsd_per_residue, the core, region, and plain-mean values and the per-residue profiles. `None` when the analysis reports one result. |
 | `all_metrics` | `list[str]` | Other metric names of the result, `metric` first. Empty in the reports of the shipped analyses, which name each result in `all_runs` instead. |
 | `all_runs` | `list[str]` | Every result the analysis measured, the reported one first. Empty when it measures one. Select another with `--run LABEL`. |
 | `equilibration` | `str` | Equilibration window discarded from the start of every replicate, for example `10ns`. Applied uniformly to every replicate of every condition; a study's analysis entry may set its own. |
@@ -24,14 +24,14 @@ reads back exactly what `model_dump_json()` wrote.
 | `frames_per_replicate` | `dict[str, int \| list[int] \| None]` | Production frames each replicate of a condition contributed after the equilibration window and stride, keyed by condition label, one number per replicate in replicate order. |
 | `conditions` | `list[ConditionReport]` | One entry per condition, in the order the configs were given; for a labeled result such as a per-residue profile, one entry per condition and label. |
 | `pairwise` | `list[PairwiseReport]` | One entry per comparison of the primary metric, or per comparison and label for a labeled result. Empty for a single condition. |
-| `warnings` | `list[str]` | Sampling and interval warnings: conditions with one replicate or the same value in every replicate, intervals that cross the bounds of a bounded quantity, untestable comparisons, and pymbar equilibration diagnostics. |
+| `warnings` | `list[str]` | Sampling and interval warnings, including conditions with one replicate or the same value in every replicate, intervals that cross the bounds of a bounded quantity, untestable comparisons, and pymbar equilibration diagnostics. |
 | `provenance` | `ProtocolProvenance` | Versions, config hashes, and output paths. |
 | `verdict` | `list[str]` | One sentence per pairwise comparison, or one sentence describing the single condition. |
 
 `ProtocolReport.to_agent_text()` renders the report as plain text with no
 borders and no blank lines, one line for each condition, comparison, warning,
 and verdict. No line is dropped, however many conditions the report holds.
-For a labeled result the comparisons are summarized instead: one line per
+For a labeled result the comparisons are summarized instead. One line per
 compared condition gives the number of labels, the number tested, the family
 size, and how many labels are significantly lower and higher, followed by lines
 listing each significant label. A final `note:` line says how many per-label
@@ -52,9 +52,9 @@ rows the JSON form holds; every one of them is kept there.
 | `replicates` | `list[int]` | The replicate number of each entry of `replicate_values`. |
 | `statistical_inefficiency` | `list[float]` | For a value reduced from a per-frame series, the pymbar statistical inefficiency of each replicate's series. Empty otherwise. |
 | `n_effective` | `list[float]` | The effective sample size of each replicate's series, alongside `statistical_inefficiency`. |
-| `eq_detected_frame` | `list[int]` | Start of the equilibrated region that pymbar `detect_equilibration` finds in each checked replicate's production series, as a production frame index from 0. A diagnostic: it changes no value. |
+| `eq_detected_frame` | `list[int]` | Start of the equilibrated region that pymbar `detect_equilibration` finds in each checked replicate's production series, as a production frame index from 0. This is a diagnostic and does not change any value. |
 | `eq_detected_ns` | `list[float]` | The same start as simulation time in ns. |
-| `no_partner` | `str \| None` | The partner selection that matched no atoms in this condition, such as `polymer_selection` in a control without polymer, with the replicates. Its values are 0 by construction, so no comparison with it is tested, and a trend leaves it out. If the selection matches no atoms in even one replicate, the whole condition has no partner, and its other replicates are not compared either. Left out of the JSON otherwise. |
+| `no_partner` | `str \| None` | The partner selection that matched no atoms in this condition, such as `polymer_selection` in a control without polymer, with the replicates. Its values are 0 by construction, so no comparison with it is tested, and a trend leaves it out. If the selection matches no atoms in even one replicate, the whole condition does not have a partner, and its other replicates are not compared either. Left out of the JSON otherwise. |
 
 ## PairwiseReport
 
@@ -70,13 +70,13 @@ rows the JSON form holds; every one of them is kept there.
 | `p_adjusted` | `float \| None` | Benjamini-Hochberg adjusted p value. `None` for a row that was not tested. |
 | `test` | `str` | `welch_t` (the default of `polyzymd analyze` and `compare()`) or `student_t`. |
 | `correction` | `str` | `BH` (Benjamini-Hochberg). |
-| `family_size` | `int \| None` | Number of tests in the Benjamini-Hochberg family this row was corrected in: the conditions compared with their control for this one outcome, over every stratum, or for a labeled result every tested label of every compared condition. `None` for a row that was not tested. Printed as `family <m>` on the comparison line. |
-| `cohens_d` | `float \| None` | Standardized mean difference, the difference of the means over the pooled standard deviation, oriented like `delta`: positive means `b` is larger. `None` when a condition has fewer than three replicate values. |
+| `family_size` | `int \| None` | Number of tests in the Benjamini-Hochberg family this row was corrected in, covering the conditions compared with their control for this one outcome, over every stratum, or for a labeled result every tested label of every compared condition. `None` for a row that was not tested. Printed as `family <m>` on the comparison line. |
+| `cohens_d` | `float \| None` | Standardized mean difference, the difference of the means over the pooled standard deviation, oriented like `delta`, so positive means `b` is larger. `None` when a condition has fewer than three replicate values. |
 | `hedges_g` | `float \| None` | `cohens_d` with the Hedges small-sample correction, oriented like `cohens_d`. `None` when a condition has fewer than three replicate values. |
 | `direction` | `str` | `increased` or `decreased` for a significant row, `not testable` for a row that was not tested, otherwise `no significant change`. |
-| `significant` | `bool \| None` | Whether `p_adjusted` is at most 0.05. `None` (`null` in JSON) when `testable` is `False`: no test decided it either way. |
-| `testable` | `bool` | `False` when a condition has fewer than three replicates, or both conditions have the same value in every replicate, which makes the test undefined rather than non-significant, or when a condition has no partner (see `no_partner`). |
-| `reason` | `str \| None` | Why the row is not testable when a condition has no partner. Left out of the JSON otherwise. |
+| `significant` | `bool \| None` | Whether `p_adjusted` is at most 0.05. `None` (`null` in JSON) when `testable` is `False`, because no test decided it either way. |
+| `testable` | `bool` | `False` when a condition has fewer than three replicates, or both conditions have the same value in every replicate, which makes the test undefined rather than non-significant, or when a condition does not have a partner (see `no_partner`). |
+| `reason` | `str \| None` | Why the row is not testable when a condition does not have a partner. Left out of the JSON otherwise. |
 
 ## TrendReport
 
@@ -100,10 +100,10 @@ rows the JSON form holds; every one of them is kept there.
 |---|---|---|
 | `polyzymd_version` | `str` | Version of the package that ran the protocol. |
 | `mdanalysis_version` | `str \| None` | Installed MDAnalysis version, `None` when it cannot be determined. |
-| `config_hashes` | `dict[str, str]` | `polyzymd.analyses.identity.compute_config_hash` of each simulation config, keyed by condition label: the first 16 hex characters of the SHA-256 of the config fields that locate and describe its trajectories. |
-| `settings_fingerprint` | `str \| None` | `None`: no shipped analysis sets it. |
-| `settings` | `dict` | Settings a study-API analysis ran with. For rmsf and rmsd_per_residue: every setting, the resolved `reference_mode`, and under `residues` the residue IDs of the core and of each region. Empty for other analyses. |
-| `study` | `dict \| None` | Set for a run from a study file: `path` and `sha256` of `study.yaml`; the `run`; the `settings` it was given (from the file and `--set`), with paths inside the study or project written relative to the study and any other path as its file name; the `selections` of a study's own function; the condition `factors` its trend tests used; the `comparison` block, when `study.yaml` has one; for a study of a project, `project` with the `path`, study `label`, and `sha256` of `project.yaml`; and `git`, with the `commit` of the study folder (of the project folder for a study of a project), its `uncommitted` files and `inputs_uncommitted`, those outside `results/`, `logs/`, `deposit/`, and `data.local.yaml`; `git` is `None` outside a repository. A rerun whose report differs from the saved `report.json` only in that `commit` keeps the saved file. |
+| `config_hashes` | `dict[str, str]` | `polyzymd.analyses.identity.compute_config_hash` of each simulation config, keyed by condition label, as the first 16 hex characters of the SHA-256 of the config fields that locate and describe its trajectories. |
+| `settings_fingerprint` | `str \| None` | `None`, because no shipped analysis sets it. |
+| `settings` | `dict` | Settings a study-API analysis ran with. For rmsf and rmsd_per_residue, this includes every setting, the resolved `reference_mode`, and under `residues` the residue IDs of the core and of each region. Empty for other analyses. |
+| `study` | `dict \| None` | Set for a run from a study file, containing `path` and `sha256` of `study.yaml`; the `run`; the `settings` it was given (from the file and `--set`), with paths inside the study or project written relative to the study and any other path as its file name; the `selections` of a study's own function; the condition `factors` its trend tests used; the `comparison` block, when `study.yaml` has one; for a study of a project, `project` with the `path`, study `label`, and `sha256` of `project.yaml`; and `git`, with the `commit` of the study folder (of the project folder for a study of a project), its `uncommitted` files and `inputs_uncommitted`, those outside `results/`, `logs/`, `deposit/`, and `data.local.yaml`; `git` is `None` outside a repository. A rerun whose report differs from the saved `report.json` only in that `commit` keeps the saved file. |
 | `output_paths` | `dict[str, str]` | `results` is the `polyzymd_results/<name>/` folder holding every replicate's stored values and record; `figures` is the directory holding the generated plots, absent with `--no-plots`. |
 
 ## Verdict vocabulary
@@ -116,11 +116,11 @@ branch on them without parsing the rest.
 | `larger` | `b` differs from `a` after correction and `delta` is positive |
 | `smaller` | `b` differs from `a` after correction and `delta` is negative |
 | `no significant difference` | the test ran and `p_adjusted` did not clear alpha |
-| `no test recorded` | the row has no multiplicity-corrected p value, so it describes a difference without deciding it |
+| `no test recorded` | the row does not have a multiplicity-corrected p value, so it describes a difference without deciding it |
 | `changed` | the difference is significant but the two means are equal at the stored precision |
-| `not testable` | a condition has fewer than three replicates (the sentence then starts `not testable (n < 3)` and gives both means), has no variance in either condition, or has no partner, so no test exists. A trend needs three replicates in every condition too |
+| `not testable` | a condition has fewer than three replicates (the sentence then starts `not testable (n < 3)` and gives both means), does not have variance in either condition, or does not have a partner, so no test exists. A trend needs three replicates in every condition too |
 
-A single-condition report has no comparison, and its one sentence states the
+A single-condition report does not have a comparison, and its one sentence states the
 label, the metric, the mean with its unit, the interval, and the replicate
 count.
 

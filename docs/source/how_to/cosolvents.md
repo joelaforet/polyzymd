@@ -11,9 +11,9 @@ GROMACS.
 :class: dark-light
 :alt: Trp-cage drawn as a gray cartoon in a box of water, shown as small light spheres, with urea molecules with green carbons and sodium and chloride ions as purple and yellow spheres.
 
-The shipped example `examples/cosolvent`: Trp-cage (gray) in 2 M urea (green
-carbons) and water, with Na⁺ (purple) and Cl⁻ (yellow). Water is drawn as its
-oxygens; the water and urea in front of the protein are cut away.
+The shipped example `examples/cosolvent` shows Trp-cage (gray) in 2 M urea
+(green carbons) and water, with Na⁺ (purple) and Cl⁻ (yellow). Water is drawn
+as its oxygens, and the water and urea in front of the protein are cut away.
 ```
 
 :::{admonition} Environment setup
@@ -62,7 +62,7 @@ Each co-solvent needs three things:
 | Key | What to write |
 |---|---|
 | `name` | A name from the built-in library, such as `urea`, `dmso`, `ethanol`, or `glycerol`, or your own name together with `smiles:` |
-| one amount | `mole_fraction` (0 to 1, replaces water), `concentration` (mol/L, added on top of the water), or `count` (molecules, added on top of the water). Give exactly one |
+| one amount | `mole_fraction` (0 to 1, replaces water), `concentration` (mol/L, added on top of the water), or `count` (molecules, added on top of the water). Specify exactly one |
 | `charges` | `{method: preset}` for a library co-solvent. For your own molecule, `{method: nagl, model: "openff-gnn-am1bcc-1.0.0.pt"}`, `{method: am1bcc}`, or `{method: espaloma}` |
 
 For example, 10 mol% DMSO and a molecule PolyzyMD does not ship:
@@ -117,8 +117,9 @@ co-solvent condition with the water control, as for a polymer condition.
 
 ## See also
 
-- {doc}`../tutorials/own_system`: a study with a water and a 2 M urea
-  condition, from setup to analysis.
-- {ref}`the shipped examples <shipped-examples>`: the shipped co-solvent example.
-- [Co-solvents](../reference/configuration.md#co-solvents) in the configuration reference: every key,
-  the library, and the formulas.
+- {doc}`../tutorials/own_system` for a study with water and 2 M urea
+  conditions, from setup to analysis.
+- {ref}`the shipped examples <shipped-examples>` for the shipped co-solvent
+  example.
+- [Co-solvents](../reference/configuration.md#co-solvents) in the configuration
+  reference for every key, the library, and the formulas.

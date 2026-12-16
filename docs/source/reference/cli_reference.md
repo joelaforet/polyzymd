@@ -2,7 +2,7 @@
 
 Complete reference for all PolyzyMD command-line interface commands.
 
-## Global Options
+## Global options
 
 All commands support these global options (placed **before** the subcommand name):
 
@@ -15,10 +15,10 @@ polyzymd --openff-logs <command>  # Show OpenFF toolkit logging
 polyzymd --no-color <command>     # Disable colored output
 ```
 
-Global options go *before* the subcommand: `polyzymd --no-color status -c
+Global options go *before* the subcommand, such as `polyzymd --no-color status -c
 config.yaml`, not `polyzymd status --no-color -c config.yaml`.
 
-### Colored Output
+### Colored output
 
 The color of an INFO or DEBUG log line shows which part of PolyzyMD wrote
 it. WARNING lines are always yellow and ERROR lines are always red. The
@@ -55,7 +55,7 @@ NO_COLOR=1 polyzymd build -c config.yaml   # any non-empty value (no-color.org)
 Some messages, such as "Build complete!" and error exits, use Click's green
 and red styles instead of the colors above.
 
-### Logging Behavior
+### Logging behavior
 
 By default, PolyzyMD suppresses verbose log messages from OpenFF Interchange and Toolkit libraries. These libraries generate per-atom INFO messages during system building (e.g., "Preset charges applied to atom index 8667" or "Key collision with different parameters"). For large systems with tens of thousands of atoms, this can produce millions of log lines.
 
@@ -90,20 +90,20 @@ polyzymd validate -c <path>
 | `--plans` | | No | Print the site modification plan for modified proteins |
 | `--format` | | No | Output format: `text` (default) or `agent` |
 
-### What It Checks
+### What it checks
 
-- YAML syntax validity: the file is a mapping and gives each key once
+- YAML syntax validity, checking that the file is a mapping and defines each key once
 - Required fields are present, numbers are finite and not `true`/`false`
 - The enzyme PDB has atoms, the substrate SDF holds the conformer, SMILES parse,
   and the charge method can charge each molecule (errors, exit 1)
 - Cached polymer SDFs are reported as warnings when missing; the star-sited SMILES of dynamic polymers are read and checked
-- Settings a new build would not run as written: `NVE`, Nose-Hoover, or Andersen
-  on OpenMM, `samples` above the MD steps, unset `$VAR` in paths (errors)
+- Settings a new build would not run as written, such as `NVE`, Nose-Hoover, or Andersen
+  on OpenMM, `samples` above the MD steps, or unset `$VAR` in paths (errors)
 - Monomer probabilities sum to 1.0
 - Valid enum values (water model, ensemble, etc.)
 - Co-solvent specification (`mole_fraction`, `concentration`, or `count`, mutually exclusive)
-- Equilibration temperatures (warning): a constant-temperature stage, or a
-  ramp's `temperature_end` in the last stage, that differs from
+- Equilibration temperatures (warning) when a constant-temperature stage, or a
+  ramp's `temperature_end` in the last stage, differs from
   `thermodynamics.temperature`. Production runs at
   `thermodynamics.temperature`. The summary marks each such stage.
 
@@ -184,24 +184,23 @@ polyzymd build -c config.yaml --dry-run
 polyzymd build -c config.yaml -r 1 --format gromacs
 ```
 
-### Output Files (OpenMM)
+### Output files (OpenMM)
 
 The build command creates:
-- `solvated_system.pdb` - Complete system with water and ions, for viewers
-- `system.prmtop` - Analysis topology with every atom, element, charge, and
-  bond; MDAnalysis reads it directly and it has no atom limit. It carries no
+- `solvated_system.pdb`, complete system with water and ions, for viewers
+- `system.prmtop`, analysis topology with every atom, element, charge, and
+  bond; MDAnalysis reads it directly and it does not have an atom limit. It does not carry
   restraint forces, which analyses do not read
-- `system.xml` - OpenMM serialized system with restraints
-- `build_provenance.json` - the build record: SHA-256 hashes of the files
+- `system.xml`, OpenMM serialized system with restraints
+- `build_provenance.json`, the build record with SHA-256 hashes of the files
   above, the build config hash, OpenMM and PolyzyMD versions, the PACKMOL seeds
   under `provenance`, a record of each component, and the physics audit with
   any accepted `modeling_exceptions`
-- `build_provenance.md` - the same record, for people to read
+- `build_provenance.md`, the same record, for people to read
 
-The record replaced `build_manifest.json` in 1.3.0. PolyzyMD still reads
-the old name in older run folders. If the physics audit fails, the build
+If the physics audit fails, the build
 writes `build_provenance.failed.json` and `build_provenance.failed.md` and
-keeps no other file. For the checks, see {doc}`physics_checks`. For why they
+does not keep any other file. For the checks, see {doc}`physics_checks`. For why they
 exist, see {doc}`../explanation/physics_audit`.
 
 PACKMOL is seeded with the replicate number, so replicates start from
@@ -209,27 +208,27 @@ independent coordinates. The build aborts with `SolvationClashError` if packed
 solvent or polymer atoms overlap the solute (see
 {doc}`../how_to/troubleshooting`).
 
-### Output Files (GROMACS)
+### Output files (GROMACS)
 
 With `--format gromacs`, the build command creates a build-only handoff in
 `<replicate folder>/gromacs/`. For `<prefix>` and `<stage>`, see
 {ref}`gromacs-output-files`. The core handoff files are:
 
-- `<prefix>.gro` - GROMACS coordinate file
-- `<prefix>.top` - GROMACS topology file
-- `*.itp` - Molecule parameter files (one per component)
+- `<prefix>.gro` (GROMACS coordinate file)
+- `<prefix>.top` (GROMACS topology file)
+- `*.itp` (molecule parameter files, one per component)
 - Position restraints (`#ifdef POSRES_PROTEIN`, etc.) appended into molecule `.itp` files
 
 PolyzyMD may also generate convenience defaults:
 
-- `em.mdp` - Energy minimization parameters
-- `eq_01_<stage>.mdp` - Equilibration stage parameters, one file per stage
-- `prod.mdp` - Production parameters
-- `run_*_gromacs.sh` - Convenience shell script
+- `em.mdp` (energy minimization parameters)
+- `eq_01_<stage>.mdp` (equilibration stage parameters, one file per stage)
+- `prod.mdp` (production parameters)
+- `run_*_gromacs.sh` (convenience shell script)
 
 Once production has run, the directory also holds `prod.tpr`, the compiled
 run input. Analyses read it in preference to the PDB or GRO, because it
-carries every atom, bond, mass, and charge and has no atom limit.
+carries every atom, bond, mass, and charge and does not have an atom limit.
 
 The `.mdp` files and run script are not required to continue outside PolyzyMD;
 you may replace them with your own GROMACS workflow. Use
@@ -329,21 +328,21 @@ A replicate whose production has started is not run from its start again:
 - OpenMM: `run` continues production from the saved state, as `run-segment`
   does in a SLURM chain. A complete replicate prints `already complete;
   nothing to do`. The build must still match the config, except for the
-  production duration and samples. Otherwise `run` refuses: restore the
+  production duration and samples. Otherwise `run` refuses; restore the
   config, or run the changed config in a new output directory.
 - GROMACS: a complete replicate prints `already complete; nothing to do`. A
   started production continues from `prod.cpt` with
   `gmx mdrun -cpi prod.cpt -append`, after the same audit checks as a new
   run. Without a checkpoint it is refused, and the message says how to run
   production again. A run that stopped before production runs again from
-  minimization, after the same audit checks as a new run. A build made before PolyzyMD 1.3.0 has no
-  audit record, so it must be built again.
+  minimization, after the same audit checks as a new run. A build without an
+  audit record must be rebuilt before running.
 
-A replicate that has no usable build stops before it writes anything when the
-environment cannot build (a `sim-cuda-*` environment has no RDKit or OpenFF).
+A replicate that does not have a usable build stops before it writes anything when the
+environment cannot build (a `sim-cuda-*` environment does not have RDKit or OpenFF).
 The message gives the `polyzymd build` command to run in `build`.
 
-### Exit Codes
+### Exit codes
 
 | Code | Meaning |
 |------|---------|
@@ -362,7 +361,7 @@ The message gives the `polyzymd build` command to run in `build`.
 - For OpenMM, use `polyzymd run` with `engine: openmm` in the config (or
   `--engine openmm`) to run on this machine, or `polyzymd submit` to submit self-resubmitting SLURM jobs
 
-### Output Files
+### Output files
 
 A GROMACS run writes its files to `<replicate folder>/gromacs/`. For the list
 of files, see {ref}`gromacs-output-files`.
@@ -373,12 +372,12 @@ of files, see {ref}`gromacs-output-files`.
 
 Submit self-resubmitting simulation jobs to SLURM for HPC execution.
 
-Each replicate gets one SLURM script that handles the simulation lifecycle:
-equilibration, production segments, interruption recovery, and resubmission.
+Each replicate gets one SLURM script that handles the simulation lifecycle,
+including equilibration, production segments, interruption recovery, and resubmission.
 See {doc}`../how_to/hpc_slurm` for details.
 
 `submit` does not build. Run `polyzymd build` for each replicate first, in a
-compute job. Before it writes any script, `submit` checks each replicate: an
+compute job. Before it writes any script, `submit` checks each replicate. An
 OpenMM build must match its `build_provenance.json` and the config, and a
 GROMACS build must have the `.top`, `.gro`, `em.mdp`, and `prod.mdp` files. A
 replicate that has not started also needs a current build record whose
@@ -401,17 +400,17 @@ polyzymd submit -c <path> -r 1-5 --preset aa100
 |--------|-------|----------|---------|-------------|
 | `--config` | `-c` | Yes | - | Path to YAML configuration file |
 | `--replicates` | `-r` | No | "1" | Replicate range (e.g., "1-5", "1,3,5") |
-| `--preset` | - | No | aa100 | SLURM partition preset; `generic-gpu` is a starting point for other clusters (partition `gpu`, no account or QoS): give your site's `--partition` and `--account` |
+| `--preset` | - | No | aa100 | SLURM partition preset; `generic-gpu` is a starting point for other clusters (partition `gpu`, no account or QoS); pass your site's `--partition` and `--account` |
 | `--engine` | - | No | from config or openmm | Simulation engine: `gromacs` or `openmm` |
 | `--email` | - | No | "" | Email for job notifications |
 | `--scratch-dir` | - | No | from config | Override scratch directory |
 | `--projects-dir` | - | No | from config | Override projects directory |
 | `--output-dir` | - | No | auto | Directory for job scripts |
-| `--time-limit` | - | No | from preset | Override SLURM time limit: minutes, M:SS, H:MM:SS, or D-H:MM:SS; other values are refused. OpenMM refuses 5 minutes or less: SLURM tells the job to stop 5 minutes before the limit. |
-| `--memory` | - | No | 3G | Override SLURM memory allocation; `""` writes no `--mem` line |
-| `--account` | - | No | from preset | Override SLURM account / allocation ID; `""` writes no `--account` line |
+| `--time-limit` | - | No | from preset | Override SLURM time limit (minutes, M:SS, H:MM:SS, or D-H:MM:SS); other values are refused. OpenMM refuses 5 minutes or less because SLURM tells the job to stop 5 minutes before the limit. |
+| `--memory` | - | No | 3G | Override SLURM memory allocation; `""` omits the `--mem` line |
+| `--account` | - | No | from preset | Override SLURM account / allocation ID; `""` omits the `--account` line |
 | `--partition` | - | No | from preset | Override SLURM partition |
-| `--qos` | - | No | from preset | Override SLURM QoS; `""` writes no `--qos` line |
+| `--qos` | - | No | from preset | Override SLURM QoS; `""` omits the `--qos` line |
 | `--gpu-type` | - | No | - | GPU type for GRES (e.g., "a100", "a40", "mi100") |
 | `--constraint` | - | No | - | SLURM `--constraint` for node features (e.g., "A40", "A40\|A100") |
 | `--nodelist` | - | No | - | SLURM `--nodelist` override (e.g., "gpu-node-001") |
@@ -440,7 +439,7 @@ refused, since its job would exit at its first check; `--dry-run` shows
 `submit_settings.json` in each replicate's run folder. `polyzymd recover --submit`
 and the resubmit commands of `polyzymd status --format agent` reuse them.
 
-### SLURM Presets
+### SLURM presets
 
 A preset sets the partition, QoS, account, and time limit of each job. For the
 values of each preset, see the preset table in {doc}`../how_to/hpc_slurm`.
@@ -478,7 +477,7 @@ polyzymd submit -c config.yaml -r 1-3 \
     --preset aa100
 ```
 
-### Self-Resubmitting Jobs
+### Self-resubmitting jobs
 
 The submit command creates one self-resubmitting SLURM script per replicate:
 
@@ -491,7 +490,7 @@ The submit command creates one self-resubmitting SLURM script per replicate:
   └─────────────────────────┘
 ```
 
-Each job is identical and idempotent — it scans the filesystem to determine
+Each job is identical and idempotent. It scans the filesystem to determine
 what work remains. See {doc}`../how_to/hpc_slurm` for details.
 
 ---
@@ -508,12 +507,12 @@ polyzymd cancel -c CONFIG [OPTIONS]
 `scancel` on its own does not stop a chain. SLURM sends `SIGTERM`,
 `run-segment` exits 99, and the job wrapper reads that as "interrupted, work
 remains" and queues a successor within seconds. `polyzymd cancel` writes a
-`STOP` marker into each replicate working directory first — the wrapper
+`STOP` marker into each replicate working directory first. The wrapper
 refuses to submit a successor while it exists, and a successor that is
-already queued exits before starting a segment — and then cancels the
+already queued exits before starting a segment. Then `cancel` cancels the
 queued and running jobs that work in that directory. A replicate whose
-working directory does not exist and that has no queued job has nothing to
-cancel: the command says so and writes nothing.
+working directory does not exist and that does not have a queued job has nothing to
+cancel. The command says so and writes nothing.
 
 ### Options
 
@@ -599,7 +598,7 @@ polyzymd run-segment -c CONFIG [OPTIONS]
 - Skips minimization/equilibration only after an atomic completed phase record
 - Restarts an incomplete phase when no synchronized recovery record is valid
 
-### Exit Codes
+### Exit codes
 
 | Code | Meaning |
 |------|---------|
@@ -612,7 +611,7 @@ polyzymd run-segment -c CONFIG [OPTIONS]
 - This command is called by the generated SLURM scripts, not typically by users directly
 - Progress is tracked in `progress.json` in the working directory
 - Lifecycle state is tracked in per-phase `phase.json` files; orphan binary
-  checkpoints never prove phase completion
+  checkpoints do not prove phase completion
 
 ---
 
@@ -633,12 +632,12 @@ polyzymd check-progress -c CONFIG [OPTIONS]
 | `--replicate` | `-r` | No | 1 | Replicate number |
 | `--scratch-dir` | - | No | from config | Override scratch directory |
 
-### Exit Codes
+### Exit codes
 
 | Code | Meaning |
 |------|---------|
-| 0 | Simulation complete — do NOT resubmit |
-| 1 | Work remains — resubmit |
+| 0 | Simulation complete, do not resubmit |
+| 1 | Work remains, resubmit |
 
 ### Example
 
@@ -689,7 +688,7 @@ polyzymd status -c config.yaml
 
 ### Agent format
 
-`--format agent` is designed for scripts and LLM agents: it answers "is
+`--format agent` is designed for scripts and LLM agents. It answers "is
 anything still driving this replicate?" and "when will it finish?" in as few
 characters as possible. It makes **one** `squeue -u $USER` call regardless of
 how many configs and replicates it covers, joins that with each replicate's
@@ -716,7 +715,7 @@ run4     0.0/1000ns    0%  NOT_STARTED  no job  last: Validation error: 354 poly
 polyzymd submit -c RML/noPoly_RML_water_333K/config.yaml -r 3 --preset blanca-shirts --exclude <preset nodes>,bgpu-curc1
 ```
 
-When two conditions share a run-folder name (a config copied with `study add-condition --from`), each header adds the condition's `name:` in brackets, for example `## trpcage_300K [sbma]`. Each system header ends with `done/total completed`, which answers "does every condition have enough finished replicates" without reading the rows. When a `DEAD` replicate's newest log holds no error line, as after a node failure or power loss, its `last:` field shows the SLURM end state from one `sacct` call, for example `slurm: NODE_FAIL exit 0:0`.
+When two conditions share a run-folder name (a config copied with `study add-condition --from`), each header adds the condition's `name:` in brackets, for example `## trpcage_300K [sbma]`. Each system header ends with `done/total completed`, which answers "does every condition have enough finished replicates" without reading the rows. When a `DEAD` replicate's newest log does not contain an error line, as after a node failure or power loss, its `last:` field shows the SLURM end state from one `sacct` call, for example `slurm: NODE_FAIL exit 0:0`.
 
 Verdict vocabulary (the fourth column) is fixed so callers can branch on it:
 
@@ -733,7 +732,7 @@ Verdict vocabulary (the fourth column) is fixed so callers can branch on it:
 | `NOT_FOUND` | Expected replicate directory is missing from scratch |
 | `CORRUPT` | `progress.json` exists but cannot be read (empty, truncated, or of the wrong shape). The `last:` field says why. `status` leaves the file as it is; fix or remove it by hand. |
 
-Each `DEAD` row ends with an action. `resubmit` means the cause leaves a valid checkpoint: a node failure, preemption, GPU fault, CUDA routing failure, a pixi environment that did not activate, a failed successor submission, or a duplicate chain whose twin has ended. `inspect` covers physics blow-ups, build refusals, a missing package, and anything unrecognized. The footer prints submit commands only for `resubmit` chains and lists `inspect` chains separately. A local run that a signal stopped after it saved its state is `INTERRUPTED`, not `DEAD`. A local run that failed records its error in `polyzymd_run_error.txt`, which the `last:` field shows. A chain that failed CUDA routing gets `--exclude` with the preset's excluded nodes and the nodes the job names, because `--exclude` replaces the preset's list (`<preset nodes>` in the example above stands for that list).
+Each `DEAD` row ends with an action. `resubmit` means the cause leaves a valid checkpoint, such as a node failure, preemption, GPU fault, CUDA routing failure, a pixi environment that did not activate, a failed successor submission, or a duplicate chain whose twin has ended. `inspect` covers physics blow-ups, build refusals, a missing package, and anything unrecognized. The footer prints submit commands only for `resubmit` chains and lists `inspect` chains separately. A local run that a signal stopped after it saved its state is `INTERRUPTED`, not `DEAD`. A local run that failed records its error in `polyzymd_run_error.txt`, which the `last:` field shows. A chain that failed CUDA routing gets `--exclude` with the preset's excluded nodes and the nodes the job names, because `--exclude` replaces the preset's list (`<preset nodes>` in the example above stands for that list).
 
 Throughput (`ns/d`) of OpenMM runs comes from segment file timestamps: the parameters JSON written at segment start and the state-data CSV written on every report. A running segment that has run for at least an hour sets the rate, since it reflects the GPU the chain is on now; otherwise the newest stopped segment does. GROMACS runs, and OpenMM runs without those files, use the times in `progress.json`. The ETA is remaining nanoseconds divided by that rate and is only printed for `RUNNING` and `QUEUED` replicates.
 
@@ -755,20 +754,20 @@ that case.
   1/4 need attention (recover with: polyzymd recover -c config.yaml -r <N> --submit)
 ```
 
-### Status Colors
+### Status colors
 
 | Status | Color | Meaning |
 |--------|-------|---------|
 | `completed` | Green | Production run finished |
 | `running` | Cyan | Currently executing |
-| `interrupted` | Amber | Stalled — needs `polyzymd recover` |
+| `interrupted` | Amber | Stalled; needs `polyzymd recover` |
 | `failed` | Red | Error occurred |
 | `not_started` | Gray | Directory exists but no progress data |
 | `not found` | Gray | Expected directory not on disk |
 
 ### Notes
 
-- This is a **read-only** command: it reads `progress.json` files and writes
+- This is a **read-only** command. It reads `progress.json` files and writes
   nothing. A run without `progress.json` is shown from a scan of its files
 - Replicate directories are auto-detected via the naming template in the config
 - The command is a one-shot snapshot (prints and exits)
@@ -807,8 +806,8 @@ replaces that one recorded value. A replicate without the record uses
 | `--email` | - | No | "" | Email for job notifications |
 | `--memory` | - | No | 3G | Override SLURM memory allocation (e.g. '4G', '8G') |
 | `--partition` | - | No | from preset | Override SLURM partition |
-| `--qos` | - | No | recorded or preset | Override SLURM QoS; `""` writes no `--qos` line |
-| `--account` | - | No | recorded or preset | Override SLURM account; `""` writes no `--account` line |
+| `--qos` | - | No | recorded or preset | Override SLURM QoS; `""` omits the `--qos` line |
+| `--account` | - | No | recorded or preset | Override SLURM account; `""` omits the `--account` line |
 | `--time-limit` | - | No | recorded or preset | Override SLURM time limit |
 | `--gpu-type` | - | No | recorded or preset | GPU type for GRES |
 | `--exclude` | - | No | recorded or preset | SLURM `--exclude` override; replaces the preset list |
@@ -838,7 +837,7 @@ polyzymd recover -c config.yaml -r 1 \
 polyzymd recover -c config.yaml -r 1 --submit --dry-run
 ```
 
-### Example Output (Status Only)
+### Example output (status only)
 
 ```
 Working directory: /scratch/user/sim/LipA_300K_run1
@@ -859,7 +858,7 @@ To resume, run:
 
 ### Notes
 
-- Without `--submit`, this is a read-only status report — useful for inspecting
+- Without `--submit`, this is a read-only status report, useful for inspecting
   simulation health across replicates
 - With `--submit`, generates a self-resubmitting SLURM job in
   `{working_dir}/recovery_scripts/` and submits it. The chain's own script in
@@ -868,7 +867,7 @@ To resume, run:
 - `recover` never writes `progress.json`; the recovery job's runner does
 - If `progress.json` cannot be read, `recover` (and `check-progress` in a
   running chain) stops with an error and leaves the file as it is
-- The recovery job is identical to a normal submission job — it uses `run-segment`
+- The recovery job is identical to a normal submission job. It uses `run-segment`
   to determine what work remains and continues from there
 
 ---
@@ -910,13 +909,13 @@ Display PolyzyMD installation and dependency information.
 polyzymd info
 ```
 
-### Example Output
+### Example output
 
 After a banner with the PolyzyMD logo:
 
 ```
 PolyzyMD - Molecular Dynamics of Proteins with Polymers, Ligands and Co-solvents
-Version: 1.3.0
+Version: 1.4.0
 
 Dependencies:
   OpenMM: <version>
@@ -931,7 +930,7 @@ Example configs: polyzymd/templates/examples/
 
 `packmol` and `gmx` show the executable found on `PATH`, or `NOT ON PATH`.
 
-### Use Cases
+### Use cases
 
 - Verify installation is complete
 - Check dependency versions for troubleshooting
@@ -979,17 +978,17 @@ as `gmx rmsf -od` reports. An unknown name is refused with the list of all of th
 | `--label TEXT` | No | Condition label, one per `-c` in the same order. Default: the name of the directory holding the config. |
 | `--list` | No | Print every shipped analysis, what it measures, and its settings with their defaults, then exit. |
 | `--run LABEL` | No | Run or pair label to report when the analysis measures one metric on several selections, for example one atom pair for distances. Default: the first one the analysis lists; the rest appear in `all_runs`. With `--study` or `--project`, a report shown with `--run` is printed and not saved; the stored `report.json` keeps the default result. |
-| `--set KEY=VALUE` | No | Top-level analysis setting. Repeatable. With `--study` or `--project`, a `--set` that changes the run's settings in the study file gives a one-off answer: it is printed, and nothing is stored in `<study>/results/<run>/`. To keep it, add a named analysis under `analyses:`, or give `--output-dir`. The value is read as YAML, so `--set threshold=3.0` gives a number and `--set groups='{protein: chainid A, polymer: chainid C}'` a mapping. A dotted key such as `groups.protein` is refused; give the whole top-level setting as a mapping instead. |
+| `--set KEY=VALUE` | No | Top-level analysis setting. Repeatable. With `--study` or `--project`, a `--set` that changes the run's settings in the study file gives a one-off answer. It is printed, and nothing is stored in `<study>/results/<run>/`. To keep it, add a named analysis under `analyses:`, or pass `--output-dir`. The value is read as YAML, so `--set threshold=3.0` gives a number and `--set groups='{protein: chainid A, polymer: chainid C}'` a mapping. A dotted key such as `groups.protein` is refused; pass the whole top-level setting as a mapping instead. |
 | `--format agent\|json` | No | `agent` (default) prints one line per condition and comparison; `json` prints the full `ProtocolReport`. |
 | `-o, --output PATH` | No | Also write the rendered output to this file. |
 | `--output-dir PATH` | No | Directory for `polyzymd_results/`, where the measured values are stored, and `figures/`. Default: the current directory. |
-| `--until TIME` | No | End of a common analysis window, for example `38ns`: production frames after it are left out for every condition, so conditions simulated for different lengths are compared over the same time. It is recorded with each stored result. A report comparing conditions whose analyzed production ends more than 10% apart warns and suggests it. |
+| `--until TIME` | No | End of a common analysis window, for example `38ns`. Production frames after it are left out for every condition, so conditions simulated for different lengths are compared over the same time. It is recorded with each stored result. A report comparing conditions whose analyzed production ends more than 10% apart warns and suggests it. |
 | `--include-running` | No | Read production segments that `progress.json` records as still running, to look at simulations while they run. The report warns that its values are provisional; the results are stored apart from those of finished segments. Without it, such segments are left out, and a replicate with no other segment is left out of the report and listed in `excluded_replicates`. Also `include_running: true` in `study.yaml`. |
 | `--stride N` | No | Measure every `N`-th production frame of every replicate, starting with the first after the window. Default `1`. The report header then shows `stride N`. |
 | `--recompute` | No | Recompute replicates instead of reusing cached results. |
 | `--no-plots` | No | Do not draw figures. By default rg, rmsd, rmsf, rmsd_per_residue, distances, sasa, secondary_structure, contacts, native_contacts, and hydrogen_bonds draw theirs to `<output-dir>/figures/<analysis>/`, and the folder is recorded under `output_paths.figures` in the JSON report. |
 | `--no-eq-check` | No | Skip the pymbar equilibration diagnostic, which rg, rmsd, native_contacts, distances, and the totals of sasa report for each replicate's per-frame series. Values and statistics are the same either way. |
-| `--submit` | No | Submit to SLURM instead of running here: one array task per condition and replicate, then a report job; see [SLURM submission](#cli-analyze-submit). |
+| `--submit` | No | Submit to SLURM instead of running here, with one array task per condition and replicate, then a report job; see [SLURM submission](#cli-analyze-submit). |
 | `--dry-run` | No | With `--submit`, or alone, write the SLURM scripts and print the two `sbatch` commands without submitting. |
 | `--preset NAME` | No | SLURM partition, QoS, and account of a cluster for `--submit`: `alpine-cpu`, `blanca-shirts`, `blanca-chbe-rdi`, or `bridges2-rm`. |
 | `--partition TEXT` | No | SLURM partition for `--submit`, replacing the preset's. |
@@ -1012,7 +1011,7 @@ polyzymd analyze hydrogen_bonds -c A/config.yaml -c B/config.yaml --eq 10ns \
 
 It writes `<output-dir>/slurm/<analysis>_<YYYYmmdd-HHMMSS>/` holding
 `tasks.tsv` (one config, label, and replicate per line), `replicates.sbatch`
-(the array: each task measures one replicate with `--no-plots` and stores it
+(the array, where each task measures one replicate with `--no-plots` and stores it
 under `polyzymd_results/`), `report.sbatch` (the full command, which reads
 every stored result, measures any replicate a task left unmeasured, draws the
 figures, and writes the report), and `logs/`. The report goes to `-o PATH`, or
@@ -1089,8 +1088,8 @@ otherwise. The `== study` and `== run` lines go to stderr.
 | Code | Meaning |
 |------|---------|
 | 0 | The analysis ran and every report is complete |
-| 2 | A typed analysis error: unknown analysis name, missing config, bad `--replicates` or `--set`, an invalid study file, or a pipeline failure; with `--study` and no `RUN`, any run that failed. The message is printed on one line prefixed `error:` and the fix on the next prefixed `fix:`, both on stderr |
-| 3 | A report is partial: a condition or a replicate folder was left out. The report is printed (and stored), and its `problem:` lines say what was left out. With `--project` or `--study` and no `RUN`, any partial report gives 3 when no run failed |
+| 2 | A typed analysis error, such as an unknown analysis name, missing config, bad `--replicates` or `--set`, an invalid study file, or a pipeline failure; with `--study` and no `RUN`, any run that failed. The message is printed on one line prefixed `error:` and the fix on the next prefixed `fix:`, both on stderr |
+| 3 | A report is partial when a condition or a replicate folder was left out. The report is printed (and stored), and its `problem:` lines say what was left out. With `--project` or `--study` and no `RUN`, any partial report gives 3 when no run failed |
 
 ### Example
 
@@ -1118,7 +1117,7 @@ polyzymd analyze rg -c A/config.yaml -c B/config.yaml --set selection='protein a
 
 ### Notes
 
-- Run through `pixi run -e analysis`; the default pixi environment has no
+- Run through `pixi run -e analysis`; the default pixi environment does not have
   `polyzymd`.
 - The replicate is the sampling unit. Every interval and every test uses the
   replicate count as its sample size.
@@ -1131,7 +1130,7 @@ polyzymd analyze rg -c A/config.yaml -c B/config.yaml --set selection='protein a
 
 ## polyzymd project
 
-Commands on a project folder: the studies of one paper; see
+Commands on a project folder containing the studies for a paper; see
 {doc}`../how_to/project` and {doc}`../explanation/projects`.
 
 ### polyzymd project check
@@ -1160,7 +1159,7 @@ Exits 2 when the project file or a study cannot be read.
 polyzymd project init PATH --study LABEL [--study ...] [--holder NAME] [--no-git]
 ```
 
-Writes a project folder at `PATH`: `project.yaml` listing the studies,
+Writes a project folder at `PATH`, including `project.yaml` listing the studies,
 `analyses/`, `stats/`, and `figures/`, licenses, a README, and one study folder
 per `--study` with a `study.yaml` to fill in. Labels are also folder names
 (lower case, digits, `_`). Without `--no-git` the project becomes a git
@@ -1251,7 +1250,7 @@ polyzymd study init DIRECTORY [--condition LABEL=CONFIG ...] [--new-condition LA
   [--equilibration 100ns] [--holder NAME] [--no-git]
 ```
 
-Creates a study folder: `study.yaml`, `conditions/`, `structures/`,
+Creates a study folder containing `study.yaml`, `conditions/`, `structures/`,
 `analyses/`, `figures/`, `results/`, `environment/`, `README.md`,
 `LICENSE-data` (CC-BY-4.0), `LICENSE-code` (MIT), `data.example.yaml`, and
 `.gitignore`, then makes it a git repository with one commit.
@@ -1278,8 +1277,8 @@ Adds a condition to an existing study, in `conditions/<label>/`:
 - `--new` writes a template `config.yaml` to fill in, and `structures/` with
   placeholder files.
 - `--from OTHER_LABEL` copies the config of that condition of the study, with
-  the input files it names, to make another condition: the copy gets runs of
-  its own. When that condition sets an absolute `scratch_directory`, the
+  the input files it names, to make another condition, and the copy gets its own
+  run folders. When that condition sets an absolute `scratch_directory`, the
   copy's runs go into `<scratch>/<study>/<label>/` there, so the two never
   share run folders. The copy's `name:` is set to the new condition's folder
   name, as `--new` sets it, and the condition's `factors` in `study.yaml` are
@@ -1288,18 +1287,18 @@ Adds a condition to an existing study, in `conditions/<label>/`:
   `study init --condition` does. When the config's `scratch_directory` holds
   runs of the config, that folder is written to `data.local.yaml` and printed
   as `data <label>: <path> (from the config's scratch_directory)`, and the
-  copy's `scratch_directory` points at it: the copy reuses those runs, and a
+  copy's `scratch_directory` points at it, so the copy reuses those runs, and a
   replicate run with either config goes there. So copying the config of
   another study's condition analyzes that condition's runs in this study,
   without running them again (see {doc}`../how_to/reuse_condition`).
   `study check` warns when two conditions read the same runs but their
-  configs differ. When the config has no runs yet, an absolute
+  configs differ. When the config does not have runs yet, an absolute
   `scratch_directory` is kept as written, and the command prints it.
 
 Otherwise (a relative or missing `scratch_directory`), the new config writes its runs into `runs/<study>/<label>/` of the project,
-or into `runs/<label>/` of a study in no project. Git ignores `runs/`, and
+or into `runs/<label>/` of a study outside a project. Git ignores `runs/`, and
 freeze never publishes it. The command prints this as a warning, because
-trajectories can use a lot of disk space: on a cluster, set
+trajectories can use a lot of disk space. On a cluster, set
 `scratch_directory` in the config to scratch storage. The condition is added
 as one line under `conditions:` in `study.yaml`, keeping the rest of the
 file. Exits 2 when not exactly one of `--config`, `--from`, and `--new` is
@@ -1336,12 +1335,12 @@ missing or different. See
 polyzymd study freeze [PATH] [--tag NAME]
 ```
 
-Prepares the study for publication: checks the metadata, the git state, and
+Prepares the study for publication. It checks the metadata, the git state, and
 whether each analysis's stored results match the study; hashes the
 trajectories and writes their engine inputs and final frames to `deposit/`;
 writes `manifest.json`, `CITATION.cff`, `.zenodo.json`, `md_checklist.yaml`,
 and `system_summary.csv`; commits those and `results/`, tags the commit
-(`study-v1`, `study-v2`, ... unless `--tag`), and lays out `deposit/`: the
+(`study-v1`, `study-v2`, ... unless `--tag`), and lays out `deposit/`, including the
 files to add to a Zenodo upload in `deposit/upload/`, the trajectory files in
 record-sized batches in `deposit/trajectories.csv`, and the steps in
 `deposit/UPLOAD.md`. It uploads and publishes nothing. Every gap is printed as
@@ -1356,9 +1355,9 @@ the tag exists. See {doc}`../how_to/study_freeze`.
 polyzymd hash-trajectories (-c CONFIG ... | --study PATH) [--replicates SPEC] [--verify] [--dry-run] [--rehash-changed]
 ```
 
-Records the SHA-256 and size of every finished trajectory file that has
-none yet in `trajectory_hashes.json`, in the run's engine working directory:
-for runs whose runner did not record them, such as runs that finished before
+Records the SHA-256 and size of every finished trajectory file that does not have
+one yet in `trajectory_hashes.json`, in the run's engine working directory. This covers
+runs whose runner did not record them, such as runs that finished before
 PolyzyMD recorded hashes, downsampled copies, and GROMACS runs. Stored
 analysis results and frozen studies then identify those trajectories
 without reading them again.
@@ -1369,8 +1368,8 @@ the engine of each config says which files are finished trajectories:
 
 | Engine | Trajectory files hashed |
 |---|---|
-| OpenMM | `production_<n>/production_<n>_trajectory.dcd` of each segment analyses read: with `progress.json`, the completed and interrupted ones; without it, every one |
-| GROMACS | `gromacs/prod.xtc`, and `prod_nojump.xtc` and `prod_centered.xtc` when present, once the run has completed or when it has no `progress.json` |
+| OpenMM | `production_<n>/production_<n>_trajectory.dcd` of each segment analyses read (with `progress.json`, the completed and interrupted ones; without it, every one) |
+| GROMACS | `gromacs/prod.xtc`, and `prod_nojump.xtc` and `prod_centered.xtc` when present, once the run has completed or when it does not have `progress.json` |
 
 `trajectory_hashes.json` maps each file's path, relative to the engine
 working directory, to its SHA-256 and size. A hash the OpenMM runner
@@ -1379,7 +1378,7 @@ recorded for a segment in `progress.json` takes precedence over it.
 It is idempotent. A file whose recorded hash has the file's size is left as
 it is without reading it, so running the command again changes nothing, and
 `trajectory_hashes.json` is written, atomically, only when a hash was added.
-A recorded hash is never overwritten: a recorded size that differs from the
+A recorded hash is never overwritten. A recorded size that differs from the
 file's, or with `--verify` a recomputed hash that differs, is printed as
 `conflict:` and exits 2. When the file was legitimately extended, such as a
 GROMACS run continued after it was hashed, `--rehash-changed` hashes it
@@ -1411,7 +1410,7 @@ and exits 2.
 
 ---
 
-## Environment Variables
+## Environment variables
 
 PolyzyMD expands environment variables in configuration paths:
 
@@ -1448,7 +1447,7 @@ polyzymd schema -o simulation-config.schema.json
 
 ---
 
-## Exit Codes
+## Exit codes
 
 A code means different things for different commands. Read it with the
 command that returned it.
@@ -1457,9 +1456,9 @@ command that returned it.
 |---------|---|---|---|---|----|
 | Most commands (`validate`, `build`, `submit`, `status`, ...) | Success | Error (validation failure, build failure, etc.) | | | |
 | `run` | Every replicate complete | Error, or a refusal by a check | | | A signal stopped the run after it saved its state; run the same command again to continue |
-| `run-segment` | Segment completed | Error | Another job holds the replicate | | Graceful shutdown: the state was saved, and the job resubmits (see {doc}`../how_to/hpc_slurm`) |
-| `check-progress` | Simulation complete; do not resubmit | Work remains; resubmit | | **Error**: the SLURM job does not resubmit | |
-| {ref}`analyze <cli-analyze>` | Every report complete | | Typed analysis error; message and fix on stderr, one line each | **Partial** report: a condition or replicate was left out; the report is printed | |
+| `run-segment` | Segment completed | Error | Another job holds the replicate | | Graceful shutdown; the state was saved, and the job resubmits (see {doc}`../how_to/hpc_slurm`) |
+| `check-progress` | Simulation complete; do not resubmit | Work remains; resubmit | | Error; the SLURM job does not resubmit | |
+| {ref}`analyze <cli-analyze>` | Every report complete | | Typed analysis error; message and fix on stderr, one line each | Partial report; a condition or replicate was left out; the report is printed | |
 
 `3` means an error for `check-progress` and a partial report for `analyze`.
 The job scripts depend on the `check-progress` codes, so they stay as they
@@ -1467,12 +1466,12 @@ are.
 
 ---
 
-## See Also
+## See also
 
-- {doc}`../get_started/quickstart` - Getting started tutorial
-- {doc}`configuration` - Configuration file reference
-- {doc}`../how_to/hpc_slurm` - HPC and SLURM guide
-- {doc}`../how_to/analysis_rmsf_quickstart` - RMSF analysis tutorial
-- {doc}`../how_to/analysis_compare_conditions` - Comparing simulation conditions
-- {doc}`../how_to/analysis_agent_protocol` - Getting a validated number with one command
-- {doc}`analysis_protocol_report` - The `ProtocolReport` schema
+- {doc}`../get_started/quickstart` (getting started tutorial)
+- {doc}`configuration` (configuration file reference)
+- {doc}`../how_to/hpc_slurm` (HPC and SLURM guide)
+- {doc}`../how_to/analysis_rmsf_quickstart` (RMSF analysis tutorial)
+- {doc}`../how_to/analysis_compare_conditions` (comparing simulation conditions)
+- {doc}`../how_to/analysis_agent_protocol` (getting a validated number with one command)
+- {doc}`analysis_protocol_report` (the `ProtocolReport` schema)

@@ -4,12 +4,12 @@
 ```
 
 Size the periodic box for a long, thin protein (a multi-domain fibronectin
-fragment, an antibody, a fibre) without filling most of it with water.
+fragment, an antibody, a fiber) without filling most of it with water.
 
 ## Why the default box is large
 
-A cube or a rhombic dodecahedron has one edge: the solute's largest
-atom-to-atom distance plus `2 * padding`. That keeps the solute
+A cube or a rhombic dodecahedron has one edge length, equal to the solute's
+largest atom-to-atom distance plus `2 * padding`. That keeps the solute
 `2 * padding` from its periodic images in any orientation, so the protein may
 turn freely during the run. For a protein three times longer than it is wide,
 almost all of that box is water. A 4-domain fibronectin fragment in a rhombic
@@ -66,7 +66,7 @@ for warning in image_distance_findings(distances, nonbonded_cutoff_nm=0.9):
     print(warning)
 ```
 
-The protein is treated as one piece: its first frame must be whole (it is in
+The protein is treated as one piece. Its first frame must be whole (it is in
 a PolyzyMD build), and later frames are unwrapped with MDAnalysis' `NoJump`,
 so chains in contact across the box edge are not counted as contacts with
 the image. No bonds or masses are needed.

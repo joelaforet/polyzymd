@@ -3,8 +3,8 @@
 ```{index} !reuse trajectories, !reuse runs, !share a condition between studies, !use the same simulations in two studies, !simulations shared by studies
 ```
 
-Analyze simulations you have already run in a second study, without running
-them again: copy the condition's config into the second study. Copying a
+You can analyze simulations you already ran in a second study without running
+them again by copying the condition's config into the second study. Copying a
 config is cheap; the copy keeps reading the existing trajectories. Each study
 then analyzes the same trajectories with its own equilibration window,
 regions, control, and factors.
@@ -53,8 +53,8 @@ study, and a replicate run with either config goes into the same folder.
 
 Add the conditions that are new to this study as usual. To start from the
 reused condition, copy it with `--from`. A copy made with `--from` is a new
-condition, with runs of its own. If the reused condition's `scratch_directory`
-is absolute, the copy's runs go into a folder of their own in it,
+condition with separate runs. If the reused condition's `scratch_directory`
+is absolute, the copy's runs go into a separate folder inside it,
 `<scratch>/<study>/<name>/`. The copy also takes the reused condition's
 `factors` in `study.yaml`:
 
@@ -92,7 +92,8 @@ So each study can discard a different equilibration window from the same
 trajectories, or compare the condition with a different control.
 
 The two copies of the config must describe the same simulation. If you edit
-one, edit the other alike: a replicate run with one is not a run of the other.
+one, edit the other the same way, because a replicate run with one config isn't
+a run of the other.
 `polyzymd study check` warns when two conditions read the same runs but their
 configs differ:
 

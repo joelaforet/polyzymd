@@ -10,7 +10,7 @@ statistics work and why, see {doc}`../explanation/analysis_api`.
 
 Before you write a function, run `polyzymd analyze --list`. It names each
 shipped analysis, what it measures, and its settings with their defaults. A
-shipped analysis needs no code.
+shipped analysis doesn't need any code.
 
 ## In a study folder: list the function in `study.yaml`
 
@@ -120,7 +120,7 @@ rg = study.timeseries(radius_of_gyration, pz.select("protein"), unit="A", bounds
 - `pz.universe()` stands for the `Universe` of each replicate.
 - Other arguments and keyword arguments go to the function unchanged.
   PolyzyMD records them.
-- `unit` is the unit of the value. Give `unit=None` for a dimensionless
+- `unit` is the unit of the value. Pass `unit=None` for a dimensionless
   quantity.
 - `bounds` gives the lowest and highest possible value. Use `None` for no
   limit.
@@ -186,15 +186,15 @@ def final_quarter_mean(values, times):
 late_rg = rg.reduce(final_quarter_mean, unit="A")
 ```
 
-To compute a new series from stored series, use `transform`. It reads no
-trajectory:
+To compute a new series from stored series, use `transform`. It doesn't read
+any trajectory:
 
 ```python
 below = distance.transform(lambda d, cutoff: d < cutoff, cutoff=4.0, unit=None)
 fraction_below = below.reduce("fraction")
 ```
 
-Give values such as the cutoff as keyword arguments, as above. PolyzyMD then
+Pass values such as the cutoff as keyword arguments, as above. PolyzyMD then
 records them. A value that the function reads from an enclosing scope is not
 recorded.
 
@@ -242,7 +242,7 @@ loop_rmsf = rmsf.over_labels("mean", "loop_rmsf", labels=range(40, 51))
 ```
 
 - PolyzyMD lines up the replicates by label, never by position.
-- A label that one replicate lacks is an error. To fill it, give `missing=`
+- A label that one replicate lacks is an error. To fill it, pass `missing=`
   with a value.
 - `parts=` names the rows of a function that returns several quantities in
   one pass. `rows[part]` is the result of each row.
@@ -302,7 +302,7 @@ the function in `study.yaml` and run `polyzymd analyze`, as in
 reads the stored values and does not read the trajectory. `recompute=True`
 measures every replicate again.
 
-A function defined in a notebook cell, or a lambda, has no stable source
+A function defined in a notebook cell, or a lambda, doesn't have a stable source
 file. PolyzyMD then hashes its bytecode and prints a warning. Put the
 functions of a study in a `.py` file.
 

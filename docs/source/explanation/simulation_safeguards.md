@@ -21,7 +21,7 @@ reported success.
 
 Nothing after the build detected the error. Energy minimization pushed
 protein atoms away from the trapped waters. The protein inflated before
-heating started: a lipase's Cα radius of gyration grew from 18.0 to 20.4 Å.
+heating started, and a lipase's Cα radius of gyration grew from 18.0 to 20.4 Å.
 The heavy-atom restraints of the heating stage then held the inflated
 structure in place. Density, volume, and potential energy all looked normal.
 Only a measurement of water-protein distances in the built PDB found the
@@ -58,7 +58,7 @@ below 2 Å, and 2.1 % of its polymer atoms were outside the brick.
 Minimization cannot fix an overlap this close. The simulations failed with
 NaN coordinates.
 
-A box computed from the packed coordinates has a second fault: its size
+A box computed from the packed coordinates has a second fault, because its size
 depends on the PACKMOL seed. One RML replicate got a box 23 % smaller than
 the other replicates. It held 18,865 waters instead of about 25,000, and
 56/47 ions instead of 72/63. "38 pentamers" therefore meant a different
@@ -142,13 +142,13 @@ equilibration stages then start from the structure as built.
    then measures the RMS force the way OpenMM does, `sqrt(sum |F_i|^2 / N)`
    over all particles, with atoms that cannot move (frozen atoms, virtual
    sites) counted with zero force. The forces along constrained bonds are left
-   out, because rigid water and X–H constraints carry force that never relaxes.
+   out, because rigid water and X-H constraints carry force that never relaxes.
    If a run stopped by a `max_iterations` cap is still above the tolerance, or
    any bond is stretched more than 50% past its equilibrium length, PolyzyMD
    continues the minimization to convergence once. If a bond is still torn, the
    run stops with an error that names it. A torn bond between two frozen solute
    atoms cannot be fixed by minimization, so it stops the run at once. The RMS
-   force, the worst bond and its stretch are recorded in
+   force, the worst bond, and its stretch are recorded in
    `minimization/phase.json`, also when the run fails (`converged: false`).
    A signal (SIGUSR1/SIGTERM) stops a running minimization at its next step.
 
@@ -158,14 +158,14 @@ run time and does not change the build manifest hash.
 
 ### Why the hydrogens can move
 
-With `constraints=HBonds`, the force field has no harmonic bond term for an
-X–H bond. It has a constraint. OpenMM refuses to build a Context in which a
+With `constraints=HBonds`, the force field does not have a harmonic bond term for an
+X-H bond. It has a constraint. OpenMM refuses to build a Context in which a
 constraint involves a massless particle. If the hydrogens were frozen too,
-every X–H constraint would have to be removed from the copy. Each hydrogen
+every X-H constraint would have to be removed from the copy. Each hydrogen
 would then keep its bond length from the input PDB, which came from the
 crystal structure or from another tool, not from this force field.
 
-This was measured. With frozen hydrogens, all 1994 protein X–H constraints
+This was measured. With frozen hydrogens, all 1994 protein X-H constraints
 of the RML systems were violated after minimization: mean 0.113 Å, maximum
 0.234 Å, 950 of them by more than 0.1 Å. The polymer and water constraints,
 whose atoms could move, were exact. The equilibration integrator then had to
@@ -177,9 +177,9 @@ The force field, not the crystal structure, decides the hydrogen positions.
 Therefore PolyzyMD lets the minimizer place them. In the copy, it replaces
 each constraint between a frozen heavy atom and a mobile hydrogen with a
 stiff harmonic bond at the constraint distance (5 × 10⁵ kJ mol⁻¹ nm⁻²).
-Without that bond, the hydrogen would have no bonded term, and the minimizer
+Without that bond, the hydrogen would not have a bonded term, and the minimizer
 would move it away. A constraint between two frozen atoms is removed, because
-neither atom moves. A real protein has none, because each X–H constraint has
+neither atom moves. A real protein does not have any, because each X-H constraint has
 a hydrogen at one end.
 
 ### The constraint check after minimization
@@ -206,7 +206,7 @@ force field's bond lengths.
 
 ## The trajectory lineage check
 
-A self-resubmitting SLURM chain can be duplicated: two jobs continue the same
+A self-resubmitting SLURM chain can be duplicated when two jobs continue the same
 replicate. They then write two sets of production segments into one folder.
 Joined in order, these segments give a trajectory that jumps back in time.
 
@@ -241,10 +241,10 @@ The figure shows the chain of jobs and what each job does.
 :alt: Each SLURM job checks for STOP, runs the next segment with run-segment, checks progress and submits itself again until production is complete; GROMACS resumes one production run from its checkpoint.
 :width: 100%
 
-An OpenMM replicate runs minimization, equilibration and production
+An OpenMM replicate runs minimization, equilibration, and production
 segments; `progress.json` records each segment and each completed
 equilibration stage. Each job checks for
-`STOP`, runs `run-segment`, runs `check-progress` and submits itself again
+`STOP`, runs `run-segment`, runs `check-progress`, and submits itself again
 while work remains. A GROMACS job resumes one production run with `-cpi` and
 `-maxh`, and centers the trajectory when production is finished.
 ```
@@ -254,7 +254,7 @@ preempt a job. Some send `SIGTERM` first and wait for a grace period (CURC
 documents up to 120 s on Blanca); the job's `SIGTERM` handler then queues a
 successor and the segment saves its state. Others kill the job without a
 warning, or after a grace period too short to use. PolyzyMD does not depend on
-the warning: the job script allows SLURM to requeue a preempted job
+the warning. Instead, the job script allows SLURM to requeue a preempted job
 (`#SBATCH --requeue`).
 The requeued job starts again under the same job ID and continues from the
 replicate's newest restart state, saved every minute, so a preemption costs at
@@ -286,7 +286,7 @@ survives. In that case it compares the `openmm_version` and
 `pixi_environment` of the previous segment with the running job, and logs the
 decision.
 
-**PolyzyMD deletes no partial data.** A hard-killed segment is recognized
+**PolyzyMD does not delete partial data.** A hard-killed segment is recognized
 only by a stale checkpoint and a missing marker. This is a guess. PolyzyMD
 renames such a folder to `production_N.hardkilled-<timestamp>`. The renamed
 folder no longer counts as progress, and all its files stay. PolyzyMD does
@@ -304,7 +304,7 @@ is a plain text file that says who wrote it and when. See
 
 ## Related pages
 
-- {doc}`../reference/configuration` — configuration keys
-- {doc}`../reference/data_requirements` — output files and provenance
-- {doc}`../how_to/polymers` — polymer placement
-- {doc}`../how_to/equilibration` — equilibration stages
+- {doc}`../reference/configuration` for configuration keys.
+- {doc}`../reference/data_requirements` for output files and provenance.
+- {doc}`../how_to/polymers` for polymer placement.
+- {doc}`../how_to/equilibration` for equilibration stages.

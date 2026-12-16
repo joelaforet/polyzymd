@@ -5,13 +5,13 @@
 
 - **You will learn:** how a study compares each condition with its control,
   and how to read the comparison and the warnings that limit it.
-- **You need:** the project of {doc}`first_analysis`, with three replicates
+- **You need:** the project from {doc}`first_analysis`, with three replicates
   of `Water`.
 - **Time:** about 20 minutes on a laptop CPU, 5 to 7 of them building and
   simulating.
 :::
 
-In this tutorial you add a second condition to the quickstart study: Trp-cage
+In this tutorial you add a second condition to the quickstart study, Trp-cage
 with two short chains of sulfobetaine methacrylate (SBMA). You run three
 replicates of it, and then compare it with the `Water` condition in four
 analyses with one command.
@@ -32,7 +32,7 @@ folder, `~/pz_quickstart`, where the `Water` condition has three replicates.
 :::{admonition} Environment setup
 :class: tip
 
-Run every command of this tutorial in the `build` environment. It holds
+Run every command in this tutorial in the `build` environment. It holds
 PACKMOL, the polymer builder, and the analysis tools. From the repository
 root, activate it once:
 
@@ -40,11 +40,11 @@ root, activate it once:
 pixi shell -e build
 ```
 
-**On the NVIDIA GPU of this machine:** in step 3, run `polyzymd build` with
+**On a local NVIDIA GPU.** In step 3, run `polyzymd build` with
 the same `-c` and `-r` in `build`, then `polyzymd run` in your `sim-cuda-*`
 shell. The copy keeps the `openmm:` settings of `Water`.
 
-**With GROMACS:** if `Water` uses `config_gromacs.yaml`, the copy keeps
+**With GROMACS.** If `Water` uses `config_gromacs.yaml`, the copy keeps
 `engine: gromacs`, and every step works the same. `validate` then prints
 `Engine: gromacs`.
 :::
@@ -114,8 +114,8 @@ solutes:
 ```
 
 The entry asks for two chains of five SBMA monomers. `dynamic` builds each
-chain with mBuild from the repeat unit of the monomer: its SMILES has `*` on
-the two carbons that bond to the neighboring units. `end_groups` puts an
+chain with mBuild from the monomer repeat unit, whose SMILES has `*` on the two
+carbons that bond to neighboring units. `end_groups` puts an
 SBMA unit that retains its C=C double bond at each end,
 so a 5-mer is an end, three repeat units, and an end. `residue_name: SBM` names the
 monomers in the topology.
@@ -177,9 +177,9 @@ All 3 replicate(s) completed successfully.
 :class: dark-light
 :alt: Two coiled polymer chains drawn as thick blue sticks with red, blue and yellow sulfonate and ammonium groups, beside a small protein drawn as a gray cartoon, in water shown as small light spheres with a few purple sodium and yellow chloride ions.
 
-What you just built: the two SBMA 5-mers (carbons blue; the sulfonate S
-yellow and O red, the ammonium N blue) beside Trp-cage (gray), in water with
-Na⁺ (purple) and Cl⁻ (yellow). The coordinates are those of the build, before
+The system you just built, showing two SBMA 5-mers (carbons blue; sulfonate S
+yellow and O red; ammonium N blue) beside Trp-cage (gray), in water with
+Na⁺ (purple) and Cl⁻ (yellow). The coordinates are from the build before
 the simulation; water and ions in front of the chains and the protein are cut
 away. The shipped example `examples/polymer` builds the same system.
 ```
@@ -283,9 +283,9 @@ order. The outputs on these pages come from separate runs, so the `Water`
 values here do not match the earlier tutorials exactly.
 
 The two `note:` lines say that the stored reports of `rg` and `rmsf`, which
-had only `Water`, are replaced by reports with both conditions. The values of
-`Water` are not measured again: the analyses reuse the values stored by the
-earlier tutorials.
+had only `Water`, are replaced by reports with both conditions. The values for
+`Water` are not measured again, because the analyses reuse the values stored in
+the earlier tutorials.
 
 These runs are three replicates of four frames. A difference must be large to
 be significant with so few samples, and a result that is not significant does
@@ -305,21 +305,22 @@ no test can be made.
   show no significant difference here.
 - **contacts.** `coverage` is the fraction of protein residues that the
   polymer touches on at least one frame. In this run, the chains in `SBMA`
-  touch 1 to 4 of the 20 residues (5 to 20 %) in each replicate. `Water` has
-  no polymer, so its coverage is 0 and the comparison is `not_testable`.
+  touch 1 to 4 of the 20 residues (5 to 20 %) in each replicate. `Water`
+  doesn't have a polymer, so its coverage is 0 and the comparison is
+  `not_testable`.
 - **hydrogen_bonds.** In this run, the chains in `SBMA` form fewer than one
   hydrogen bond with the protein per frame, and replicate 3 forms none. In a
-  run this short, one replicate can show 0. As for contacts, `Water` has no
-  polymer, so the comparison is `not_testable`.
+  run this short, one replicate can show 0. As with contacts, `Water` doesn't
+  have a polymer, so the comparison is `not_testable`.
 
 Read every `warning:` line. Each says what limits the result:
 
-- `matched no atoms in Water` says that the control has no chain C, so its
-  value is 0 by definition. That 0 is not a measurement, so the comparison
+- `matched no atoms in Water` says that the control doesn't have a chain C, so
+  its value is 0 by definition. That 0 is not a measurement, so the comparison
   with `Water` is `not testable`. The warning asks you to check that this is
   expected. Here it is.
-- `the same ... in every replicate` says that `Water` has no variance, so it
-  has no interval.
+- `the same ... in every replicate` says that `Water` doesn't have any
+  variance, so it doesn't have an interval.
 - `extends past the bounds` says that a t interval does not suit the values,
   such as a fraction close to 0.
 - `fewer than 20 effective samples` comes from the four frames of each
@@ -364,9 +365,10 @@ Water vs SBMA  labels 20  tested 0  family na  test welch_t  correction BH  lowe
 verdict: not testable: contact_fraction for Water vs SBMA, as Water has no partner: polymer_selection 'chainid C' matched no atoms in replicate 1, 2, 3 (n 3 vs 3)
 ```
 
-None of the 20 residues is tested: as for `coverage`, `Water` has no polymer,
-so its contact fraction is 0 by definition. This command also writes the per-residue figures to
-`figures/contacts/`: `contacts_contact_fraction_profile.png` and, because the
+None of the 20 residues is tested. As with `coverage`, `Water` doesn't have a
+polymer, so its contact fraction is 0 by definition. This command also writes
+the per-residue figures to `figures/contacts/`:
+`contacts_contact_fraction_profile.png` and, because the
 study has two conditions, `contacts_contact_fraction_difference.png`. The
 default result, `coverage`, writes only the two figures above. A `warning:` line follows for each residue whose test
 or interval is limited. The JSON report (`--format json`) holds every row.

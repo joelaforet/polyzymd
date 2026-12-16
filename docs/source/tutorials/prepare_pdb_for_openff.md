@@ -23,7 +23,7 @@ early, and a crystal ligand. For the other cases, see
 :::{admonition} Environment setup
 :class: tip
 
-Run every command of this tutorial in the `build` environment. It holds
+Run every command in this tutorial in the `build` environment. It holds
 PolyzyMD, PDBFixer, OpenMM, and OpenFF. From the repository root, activate it
 once:
 
@@ -59,8 +59,8 @@ grep "^HETATM" structures/1UBQ.pdb | cut -c18-20 | sort | uniq -c
      58 HOH
 ```
 
-The file has 602 protein atoms and 58 crystallographic waters (`HOH`). It has
-no ligand.
+The file has 602 protein atoms and 58 crystallographic waters (`HOH`). It
+doesn't have a ligand.
 
 Look for missing residues and missing atoms. The PDB lists them in `REMARK
 465` and `REMARK 470` records:
@@ -73,9 +73,9 @@ grep -c "REMARK 465\|REMARK 470" structures/1UBQ.pdb
 0
 ```
 
-No residue and no heavy atom is missing. Ubiquitin has 76 residues, and the
-last residue, Gly 76, has its terminal oxygen `OXT`. So the protein is
-complete, and the file has no hydrogens yet.
+No residues or heavy atoms are missing. Ubiquitin has 76 residues, and the
+last residue, Gly 76, has its terminal oxygen `OXT`. The protein is complete,
+and the file doesn't have hydrogens yet.
 
 ```{note}
 If a structure has `REMARK 465` or `REMARK 470` records, decide whether the
@@ -97,7 +97,7 @@ grep -v " HOH " structures/1UBQ.pdb > structures/1UBQ_protein.pdb
 ```
 
 `polyzymd clean-pdb` replaces nonstandard residues with standard residues and
-adds the missing hydrogens at the pH that you give. It keeps the chain IDs and
+adds the missing hydrogens at the pH you specify. It keeps the chain IDs and
 residue numbers.
 
 ```bash
@@ -114,7 +114,7 @@ Cleaned PDB written to: structures/ubq_clean.pdb
 
 Check the result. 1UBQ has one chain, so every protein atom is on chain `A`.
 A protein of several chains keeps its chain IDs here; the build puts all of
-them on chain `A`, the PolyzyMD chain of the protein:
+them on chain `A`, PolyzyMD's protein chain:
 
 ```bash
 grep -c "^ATOM" structures/ubq_clean.pdb
@@ -126,12 +126,12 @@ grep "^ATOM" structures/ubq_clean.pdb | cut -c22 | sort | uniq -c
    1231 A
 ```
 
-The file now has 1231 atoms: the 602 heavy atoms and 629 hydrogens.
+The file now has 1231 atoms, consisting of 602 heavy atoms and 629 hydrogens.
 
 ```{figure} ../_static/renders/pdb_prep_hydrogens.webp
 :figclass: pz-render
 :class: dark-light
-:alt: Two matching views of the last six residues of ubiquitin as sticks with gray carbons: on the left without hydrogens, on the right with white hydrogens on every carbon, nitrogen and oxygen that needs one.
+:alt: Two matching views of the last six residues of ubiquitin as sticks with gray carbons: on the left without hydrogens, on the right with white hydrogens on every carbon, nitrogen, and oxygen that needs one.
 
 The C-terminal tail of ubiquitin, residues 71 to 76, before (left) and after
 (right) `clean-pdb`. The heavy atoms are where the crystal structure put
@@ -228,18 +228,18 @@ crystallization additives, and the benzene.
 (add-terminal-oxt)=
 ### Add the terminal oxygen of a chain that ends early
 
-181L has no coordinates for its last two residues, 163 and 164 (`REMARK 465`).
-So the chain ends at Lys 162, and Lys 162 has no terminal oxygen `OXT`.
-`polyzymd clean-pdb` does not add it, and OpenFF then fails at the last
-residue:
+181L doesn't have coordinates for its last two residues, 163 and 164
+(`REMARK 465`). The chain therefore ends at Lys 162, which doesn't have a
+terminal oxygen `OXT`. `polyzymd clean-pdb` does not add it, and OpenFF then
+fails at the last residue:
 
 ```
 Input residue A:LYS#0162 contains atoms matching substructures {'PEPTIDE_BOND', 'NO MATCH'}
 ```
 
 Add the `OXT` atom with PDBFixer before you run `clean-pdb`. Save this script
-as `add_terminal_oxt.py`. It adds the terminal atoms and nothing else: no
-missing residues and no missing side-chain atoms.
+as `add_terminal_oxt.py`. It adds the terminal atoms and nothing else, without
+modeling missing residues or missing side-chain atoms.
 
 ```python
 """Add the terminal OXT atoms of a protein chain, and nothing else."""
@@ -269,7 +269,7 @@ polyzymd clean-pdb -i structures/181L_oxt.pdb -o structures/t4l_clean.pdb --ph 7
 adding: {'LYS 162': ['OXT']}
 ```
 
-Run the OpenFF check of Step 5 on `structures/t4l_clean.pdb`. It now prints
+Run the OpenFF check from Step 5 on `structures/t4l_clean.pdb`. It now prints
 `OpenFF read 1 molecule, 2603 atoms, net charge 8`.
 
 ```{figure} ../_static/renders/pdb_prep_oxt.webp
@@ -287,7 +287,7 @@ No other heavy atom changes.
 ### Make the ligand SDF from the crystal pose
 
 The `small_molecule` entry of `solutes:` needs an SDF file with bond orders and
-hydrogens. A PDB file has neither. RDKit, in the `build` environment, makes
+hydrogens. A PDB file doesn't include either. RDKit, in the `build` environment, makes
 the SDF from the `HETATM` records of the ligand and a SMILES string. The SDF
 keeps the crystal coordinates, so the ligand stays in its pocket. Save this
 script as `ligand_to_sdf.py`:
@@ -319,8 +319,8 @@ Chem.MolToMolFile(ligand, sdf_path)
 print(f"{sdf_path}: {ligand.GetNumAtoms()} atoms, formal charge {Chem.GetFormalCharge(ligand)}")
 ```
 
-Give the PDB file, the residue name of the ligand, its SMILES, and the SDF to
-write. The residue name of benzene in 181L is `BNZ`:
+Pass the PDB file, the ligand's residue name, its SMILES, and the output SDF
+path. The residue name of benzene in 181L is `BNZ`:
 
 ```bash
 python ligand_to_sdf.py structures/181L.pdb BNZ "c1ccccc1" structures/benzene.sdf
@@ -354,8 +354,8 @@ solutes:
     charges: {method: nagl, model: "openff-gnn-am1bcc-1.0.0.pt"}
 ```
 
-The SDF has no atom names. In the built system OpenFF names the benzene atoms
-by element, count, and an `x` suffix: `C1x` to `C6x`, then `H1x` to `H6x`. The
+The SDF doesn't have atom names. In the built system OpenFF names the benzene
+atoms by element, count, and an `x` suffix: `C1x` to `C6x`, then `H1x` to `H6x`. The
 carbons keep the order of the `HETATM` records, so crystal atom `C1` becomes
 `C1x`. A restraint on benzene selects `name C1x`, not `name C1`; see
 {ref}`restraint-ligand-atom-names`. `polyzymd validate` refuses a
@@ -373,6 +373,6 @@ and checked the result with OpenFF and with a PolyzyMD build. The file
 - Run the system on this machine with `polyzymd run -c config.yaml -r 1`, as
   in {doc}`../get_started/quickstart`. Make the durations longer for a real
   study.
-- Add polymers: {doc}`../how_to/polymers`.
-- Prepare a harder structure, with several protein copies, cleaved chains, or
-  disulfide bonds: {doc}`../how_to/troubleshoot_openff_pdb_ingestion`.
+- To add polymers, see {doc}`../how_to/polymers`.
+- To prepare a harder structure with several protein copies, cleaved chains, or
+  disulfide bonds, see {doc}`../how_to/troubleshoot_openff_pdb_ingestion`.

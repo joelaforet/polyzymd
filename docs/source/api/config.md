@@ -1,4 +1,4 @@
-# Configuration Module
+# Configuration module
 
 ```{eval-rst}
 .. automodule:: polyzymd.config.schema
@@ -8,7 +8,7 @@
    :no-index:
 ```
 
-## Loader Utilities
+## Loader utilities
 
 ```{eval-rst}
 .. automodule:: polyzymd.config.loader
@@ -17,7 +17,7 @@
    :show-inheritance:
 ```
 
-## Plot Settings and Analysis Defaults
+## Plot settings and analysis defaults
 
 ```{eval-rst}
 .. automodule:: polyzymd.config.analysis_settings

@@ -34,5 +34,5 @@ pixi run -e sim-cuda-12-6 polyzymd run -c config_glycan.yaml   # 200 ps on GPU
 - `structures/ubiquitin.pdb`: ubiquitin, PDB 1UBQ, with hydrogens added at
   pH 7 (PDB data are in the public domain).
 - `structures/glycans/glycam_G42666HT.pdb`: chitobiose with GLYCAM06 names,
-  its `ROH` reducing end and CONECT records, from GlyGen accession G42666HT
+  its `ROH` reducing end, and CONECT records, from GlyGen accession G42666HT
   (GlyGen data are CC BY 4.0).

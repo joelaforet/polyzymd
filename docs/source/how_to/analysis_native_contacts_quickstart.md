@@ -47,7 +47,7 @@ its mean Q over the production frames.
 
 ## From the command line
 
-In a {term}`study`, give the study folder. The study names the conditions,
+In a {term}`study`, pass the study folder. The study names the conditions,
 the control, and the equilibration window. The results go to
 `<study>/results/native_contacts/`:
 
@@ -55,7 +55,7 @@ the control, and the equilibration window. The results go to
 polyzymd analyze native_contacts --study my_study
 ```
 
-For a quick look without a study, give the `config.yaml` of each condition
+For a quick look without a study, pass the `config.yaml` of each condition
 instead. The results then go to the current folder:
 
 ```bash
@@ -69,8 +69,8 @@ control by Welch's t test with the Benjamini-Hochberg correction.
 
 By default the reference is the first production frame of each replicate, so
 Q measures how much of the structure present after equilibration is kept. To
-measure against a crystal or prepared structure, give it as `reference_file`;
-its atoms matching `selection` must be the replicate's atoms in the same order:
+measure against a crystal or prepared structure, pass it as `reference_file`.
+Its atoms matching `selection` must be the replicate's atoms in the same order:
 
 ```bash
 polyzymd analyze native_contacts -c noPoly/config.yaml -c SBMA50/config.yaml --eq 200ns \

@@ -91,7 +91,7 @@ root of the mean over the residue's atoms of each atom's mean square, but
 GROMACS weights the fit and that mean by mass, and PolyzyMD weights atoms
 equally. On the same replicate with the Cα and C atoms of residues 4 to 174,
 GROMACS, reading a GROMOS96 file without masses, took 13.019 for CA (the
-united-atom CH mass) and 12.011 for C: its `-res` values equal the mass-weighted
+united-atom CH mass) and 12.011 for C. Its `-res` values equal the mass-weighted
 root mean square of its own per-atom values within 9e-5 nm, two roundings, and
 PolyzyMD's differ from them by at most 0.03 Å, with a correlation above
 0.9999. For a residue whose atoms have equal masses the two are the same
@@ -106,8 +106,8 @@ reference is checked only for its atom count; whether its atoms correspond to
 the trajectory's is up to the structure preparation (see
 {doc}`../explanation/analysis_reference_selection`).
 
-## See Also
+## See also
 
-- [RMSF Quick Start](../how_to/analysis_rmsf_quickstart.md) — commands and minimal setup
-- [RMSF Best Practices](../explanation/analysis_rmsf_best_practices.md) — interpretation and pitfalls
-- [Reference Structure Selection](../explanation/analysis_reference_selection.md) — what each reference measures against
+- [RMSF Quick Start](../how_to/analysis_rmsf_quickstart.md) (commands and minimal setup)
+- [RMSF Best Practices](../explanation/analysis_rmsf_best_practices.md) (interpretation and pitfalls)
+- [Reference Structure Selection](../explanation/analysis_reference_selection.md) (what each reference measures against)

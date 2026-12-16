@@ -11,8 +11,8 @@ analysis tools. The `analysis` environment works the same way. Change
 
 ## Start JupyterLab from the environment
 
-The simplest way needs no setup. Start JupyterLab with `pixi run`, from the
-folder of the notebook:
+The simplest way doesn't need any setup. Start JupyterLab with `pixi run` from
+the notebook's folder:
 
 ```bash
 cd ~/pz_quickstart/notebooks
@@ -32,7 +32,7 @@ pixi run --manifest-path ~/polyzymd/pixi.toml -e build \
   python -m ipykernel install --user --name polyzymd-build --display-name "PolyzyMD (build)"
 ```
 
-The output names the folder of the new kernel:
+The output prints the new kernel's folder:
 
 ```text
 Installed kernelspec polyzymd-build in /home/me/.local/share/jupyter/kernels/polyzymd-build
@@ -41,9 +41,9 @@ Installed kernelspec polyzymd-build in /home/me/.local/share/jupyter/kernels/pol
 Then choose **PolyzyMD (build)** in the kernel menu of a notebook. Check the
 list of kernels with `jupyter kernelspec list`.
 
-The kernel starts the environment's Python directly, without activating the
-environment, so the programs of the environment are not on its `PATH`.
-Analyses and the notebooks of `notebooks/` do not need them. To build a system
+The kernel starts the environment's Python directly without activating the
+environment, so the environment's command-line tools aren't on its `PATH`.
+Analyses and the notebooks in `notebooks/` don't need them. To build a system
 in a notebook, which runs PACKMOL, start JupyterLab from the environment as
 above.
 
@@ -66,8 +66,8 @@ the environment's Python:
 
 If it is not listed, choose **Select Another Kernel**, then
 **Python Environments**, then **Enter interpreter path**, and type the path.
-On Windows with WSL, open the folder with the WSL extension of VS Code first,
-so that VS Code runs on the Linux side, where the environment is.
+On Windows with WSL, open the folder with the VS Code WSL extension first so
+VS Code runs on the Linux side where the environment lives.
 
 ## Related
 

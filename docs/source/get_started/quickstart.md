@@ -22,7 +22,7 @@ it finishes on a laptop CPU in about two minutes.
 PolyzyMD keeps the simulations of one paper in one folder, the
 {term}`project`, and nests them in four levels:
 
-- a **project** holds the studies of one paper;
+- a **project** holds the studies for a paper;
 - a **study** holds the conditions that you compare with each other, such as
   one protein with and without a polymer;
 - a **condition** is one system that you simulate, written as one
@@ -82,8 +82,8 @@ pixi shell -e build
 ```
 
 The shell keeps the environment when you `cd` to another folder, so step 1
-can leave the clone. If you cloned PolyzyMD somewhere else, change
-`~/polyzymd` in the commands of this page.
+can leave the clone. If you cloned PolyzyMD somewhere else, replace
+`~/polyzymd` in the commands on this page.
 :::
 
 :::{dropdown} Run on the NVIDIA GPU of this machine instead of the CPU
@@ -91,9 +91,9 @@ can leave the clone. If you cloned PolyzyMD somewhere else, change
 In step 2, after `add-condition`, set
 `openmm.platform: CUDA` and `openmm.precision: mixed` in the copied config.
 Choose the platform before the first build of a condition. Changing it later
-is safe for replicates that have already run: the platform does not change the
-built system. A replicate that is built but has not started must be built
-again. In step 4, build in `build` and run in the `sim-cuda-*` environment
+is safe for replicates that have already run, because the platform does not
+change the built system. A replicate that is built but has not started must be
+built again. In step 4, build in `build` and run in the `sim-cuda-*` environment
 that matches your driver (the newest whose CUDA version does not exceed the
 `CUDA Version` that `nvidia-smi` prints):
 
@@ -163,11 +163,11 @@ install GROMACS (see {ref}`install-gromacs`). Every step of this tutorial is
 then the same, with these differences:
 
 - `validate` prints `Engine: gromacs`.
-- The run writes the GROMACS files (`.top`, `.mdp`, `.tpr`, `.xtc`) into
-  `gromacs/` of the replicate folder. See
+- The run writes the GROMACS files (`.top`, `.mdp`, `.tpr`, `.xtc`) into the
+  replicate folder's `gromacs/` directory. See
   {ref}`Output files <gromacs-output-files>`.
-- The run warns that GROMACS has no Monte Carlo barostat and runs `MC` as
-  c-rescale. This is expected. {doc}`../reference/gromacs_openmm` lists what
+- The run warns that GROMACS doesn't have a Monte Carlo barostat and runs `MC`
+  as c-rescale. This is expected. {doc}`../reference/gromacs_openmm` lists what
   each setting becomes in the `.mdp`.
 
 For GROMACS on a cluster, see {doc}`../how_to/run_gromacs`.
@@ -191,13 +191,14 @@ next: commit, and run polyzymd study check
 `add-condition` copies the config into `trpcage/conditions/water/` and
 `trpcage.pdb` into `trpcage/conditions/water/structures/`, and lists the
 condition in `trpcage/study.yaml`.
-The copy writes its simulations into `runs/trpcage/water/` of the project.
+The copy writes its simulations into the project's `runs/trpcage/water/`
+directory.
 
 :::{warning}
 The simulations go into the project folder, in `runs/`, unless you set
 `scratch_directory` in the config. Trajectories can use a lot of disk space.
 On a cluster, set `scratch_directory` to your scratch storage. Git ignores
-`runs/`, so the trajectories are never committed.
+`runs/`, so the trajectories are not committed.
 :::
 
 ## Step 3: Validate the config
@@ -239,8 +240,8 @@ polyzymd run -c trpcage/conditions/water/config.yaml -r 1
 `-r 1` selects replicate 1. The replicate number seeds the starting structure.
 `polyzymd run` does these steps on this machine:
 
-1. It builds the system: it solvates the protein with PACKMOL, adds the ions,
-   and assigns force-field parameters with OpenFF.
+1. It builds the system by solvating the protein with PACKMOL, adding ions,
+   and assigning force-field parameters with OpenFF.
 2. It minimizes the energy. The protein heavy atoms stay fixed.
 3. It runs the equilibration stage.
 4. It runs production.
@@ -358,7 +359,7 @@ verdict: Water mean_rg 7.344 A (n 1; no interval below 3 replicates)
 
 Read the lines in this order:
 
-1. `verdict:` gives the result: a mean radius of gyration of about 7.3 Å.
+1. `verdict:` gives the result, a mean radius of gyration of about 7.3 Å.
    Your value differs a little. The replicate number fixes the starting
    structure and the random seeds, but the CPU threads add up forces in a
    different order on each run, so runs agree statistically, not exactly.
@@ -378,9 +379,9 @@ PolyzyMD stored the result in `trpcage/results/rg/`:
 | `report.json` | The full report |
 | `figures/` | The figures of the analysis |
 
-PolyzyMD writes the figures to files and opens no window. So `analyze`
-needs no display: it works over SSH, in a batch job, and under WSL.
-`--no-plots` skips the figures.
+PolyzyMD writes the figures to files and doesn't open a window. That means
+`analyze` doesn't need a display, so it works over SSH, in a batch job, and
+under WSL. `--no-plots` skips the figures.
 
 If you run the command again, PolyzyMD reads the stored values and does not
 read the trajectory.

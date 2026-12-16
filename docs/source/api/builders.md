@@ -1,6 +1,6 @@
-# Builders Module
+# Builders module
 
-## System Builder
+## System builder
 
 ```{eval-rst}
 .. automodule:: polyzymd.builders.system_builder
@@ -9,7 +9,7 @@
    :show-inheritance:
 ```
 
-## Enzyme Builder
+## Enzyme builder
 
 ```{eval-rst}
 .. automodule:: polyzymd.builders.enzyme
@@ -18,7 +18,7 @@
    :show-inheritance:
 ```
 
-## Substrate Builder
+## Substrate builder
 
 ```{eval-rst}
 .. automodule:: polyzymd.builders.substrate
@@ -27,7 +27,7 @@
    :show-inheritance:
 ```
 
-## Polymer Builder
+## Polymer builder
 
 ```{eval-rst}
 .. automodule:: polyzymd.builders.polymer
@@ -36,7 +36,7 @@
    :show-inheritance:
 ```
 
-## Solvent Builder
+## Solvent builder
 
 ```{eval-rst}
 .. automodule:: polyzymd.builders.solvent

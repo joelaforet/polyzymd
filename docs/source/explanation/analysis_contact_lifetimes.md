@@ -23,7 +23,7 @@ one event.
 ## Censoring and the Kaplan-Meier estimator
 
 An event still under way at the last production frame, or already under way
-at the first, has an unknown length: it lasted at least as long as observed.
+at the first, has an unknown length, because it lasted at least as long as observed.
 Such an event is **censored**. Long events are the most likely to be cut off,
 so either counting censored events as finished or leaving them out makes a
 plain mean too short.
@@ -36,7 +36,7 @@ the survival function S(t), the probability that an event lasts longer than
 `scipy.stats.ecdf` on `scipy.stats.CensoredData`.
 
 The reported `mean_lifetime` is the **restricted mean** (Royston and Parmar
-2013): the area under S(t) from 0 to the time the production frames span. It
+2013), which is the area under S(t) from 0 to the time the production frames span. It
 is the mean duration with every duration cut at that span, so it is defined
 even when most events outlast the trajectory, and it is comparable between
 replicates of the same length. When the longest event is censored, S(t) stays
@@ -89,7 +89,7 @@ hydration shell: application to aqueous halide solutions." *J Phys Chem B*
 bonding: the case of polyamide." *J Chem Phys* 142:224907.
 https://doi.org/10.1063/1.4922445
 
-## See Also
+## See also
 
-- [Contacts Quick Start](../how_to/analysis_contacts_quickstart.md) — commands and settings
-- [Shipped analysis functions](../reference/analysis_functions.md) — what each function measures
+- [Contacts Quick Start](../how_to/analysis_contacts_quickstart.md) for commands and settings.
+- [Shipped analysis functions](../reference/analysis_functions.md) for what each function measures.

@@ -48,8 +48,8 @@ for writing these SMILES. It:
 It does not change your config. Check each result by eye.
 
 `polyzymd project init` puts a copy in your project's `notebooks/` folder.
-Open it there in the PolyzyMD build environment (change `~/polyzymd` to the
-folder of your PolyzyMD clone):
+Open it there in the PolyzyMD build environment (replace `~/polyzymd` with the
+path to your PolyzyMD clone):
 
 ```bash
 cd my_paper/notebooks

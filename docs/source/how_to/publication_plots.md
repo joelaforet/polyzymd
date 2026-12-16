@@ -87,10 +87,10 @@ condition color palettes. Use `format`, `dpi`, and `color_palette` or
 
 The built-in presets are:
 
-- `compact` — the default compact print-style preset.
-- `large_elements` — larger fonts, markers, lines, error-bar caps, and fill
+- `compact`: the default compact print-style preset.
+- `large_elements`: larger fonts, markers, lines, error-bar caps, and fill
   opacity for slides or high-visibility output.
-- `low_ink` — removes or reduces replicate dots, bar edges, and heavy reference
+- `low_ink`: removes or reduces replicate dots, bar edges, and heavy reference
   lines for simpler figures.
 
 Use `theme` to override individual visual values on top of the selected preset.
@@ -217,7 +217,7 @@ often gives more readable figures than a linear scale because each configured
 level receives a visually distinct shade. For numeric gradients with many
 levels, `scale: linear` is usually appropriate.
 
-For multi-component chemistry, avoid naive additive RGB mixing: colors that add
+For multi-component chemistry, avoid naive additive RGB mixing. Colors that add
 component hues together can become hard to interpret and hard to reproduce.
 Prefer a simpler mapping where hue identifies the family and shade identifies
 the ordered composition or dose within that family.
@@ -286,7 +286,7 @@ figures off, and a few analyses take figure options with `--set`, such as
 `highlight_residues` for `rmsf`. For any other setting on this page, redraw
 the figure in Python with a `PlotSettings`.
 
-## See Also
+## See also
 
 - [How to Compare Simulation Conditions](analysis_compare_conditions.md)
 - [Create Custom Plots from Study Results](custom_artifact_plotting.md)

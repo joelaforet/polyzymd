@@ -71,9 +71,9 @@ The build record then lists the finding as ACCEPTED, with the reason.
 
 ## Step 3: Add changes without parameter sets
 
-Mutations and modifications work as on ff14SB, but the protein takes no
-`modification_parameters`: Rosemary parameterizes every atom of the protein
-component, glycans and attached groups included. A config with both is
+Mutations and modifications work as on ff14SB, but the protein doesn't take
+`modification_parameters`. Rosemary parameterizes every atom of the protein
+component, including glycans and attached groups. A config with both is
 refused, with one exception (below). For glycans on GLYCAM06j in a
 production run, keep the protein on ff14SB.
 
@@ -94,7 +94,7 @@ modification_parameters:
 ```
 
 This hybrid is for benchmarking, not the recommended setup. Each glycan and
-its linkage side chain (from CB outward) take GLYCAM06j's charges, terms and
+its linkage side chain (from CB outward) take GLYCAM06j's charges, terms, and
 1-4 pairs, as on ff14SB; the rest of the protein stays on Rosemary with NAGL
 charges. The charge the swap removes or adds (NAGL's sum over the site minus
 GLYCAM06j's) is spread uniformly over the backbones (N, H, CA, HA, C, O) of
@@ -108,16 +108,16 @@ of `parameters.glycan_force_field` ("Rosemary/GLYCAM06j hybrid") and checks
 the shifted backbone charges.
 
 Unlike the ff14SB path, Rosemary accepts a neutral N- or C-terminus (NH2 or
-COOH, with no group attached): it charges whatever chemistry it is given. A
+COOH, with no group attached). It charges whatever chemistry it is given. A
 truncated chain is still better capped with ACE or NME, so that its ends are
 not charged artificially.
 
 ## Step 4: Decide on the other components
 
-Polymers, ligands and co-solvents keep the force field they name. When they
+Polymers, ligands, and co-solvents keep the force field they name. When they
 are not on Rosemary, the audit adds an INFO line
 (`parameters.rosemary_components`) that recommends Rosemary for them too.
-This is not an error: Rosemary is untested in production, so you may keep
+This isn't an error. Rosemary is untested in production, so you may keep
 Sage for them. To follow the recommendation, name the Rosemary file on those
 solutes and in `solvent.force_field`; this release applies one force field
 file to every molecule but the protein.
@@ -140,8 +140,8 @@ term against Rosemary. Expected audit lines in `build_provenance.md`:
 "Methods to cite" lists OPC3 (Izadi and Onufriev, 2016) and the ion set
 (Sengupta et al., 2021).
 
-PolyzyMD decides from the force field file, not its name, which charges apply:
-a file that charges with NAGL takes `{method: nagl}`, a file with protein
-library charges takes `{method: library}`. Every NAGL component of a build
-uses one model, so the protein's model must match that of any NAGL-charged
-ligand, polymer or co-solvent.
+PolyzyMD decides which charges apply from the force field file itself, not its
+name. A file that charges with NAGL takes `{method: nagl}`, and a file with
+protein library charges takes `{method: library}`. Every NAGL component in a
+build uses one model, so the protein's model must match that of any
+NAGL-charged ligand, polymer, or co-solvent.

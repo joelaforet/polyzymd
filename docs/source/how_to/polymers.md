@@ -4,7 +4,7 @@ Add random co-polymer chains around the protein with a `type: polymer` entry
 in the `solutes:` list of `config.yaml`. The builder draws a monomer sequence for each chain, places
 the chains around the protein with {term}`PACKMOL`, and then adds water and
 ions. No SDF files of your chains? Use `generation_mode: dynamic`, which
-builds each chain from monomer SMILES: see {doc}`dynamic_polymers`. This page
+builds each chain from monomer SMILES (see {doc}`dynamic_polymers`). This page
 covers the `cached` mode, which reads pre-built SDF files.
 
 :::{admonition} Environment setup
@@ -73,8 +73,8 @@ For a homopolymer, give one monomer with `probability: 1.0`.
 ## Name the SDF files
 
 For each chain, the builder draws a sequence such as `AABAA`. In `cached`
-mode it looks up a sequence and its reverse under one file name: the form that
-comes first in alphabetical order, so `ABAAA` is looked up as `AAABA`. If that
+mode it looks up a sequence and its reverse under one file name, using the form
+that comes first in alphabetical order, so `ABAAA` is looked up as `AAABA`. If that
 file is missing, it loads the file of the reversed sequence, which is how
 `dynamic` mode names a chain it built in that direction.
 
@@ -250,7 +250,7 @@ An exit code of 173 is not a failure. The build continues. A
 2. Check that each SDF file has partial charges. The builder uses them.
 3. Build the chains in `dynamic` mode with
    `charges: {method: nagl, model: "openff-gnn-am1bcc-1.0.0.pt"}`, so that
-   {term}`NAGL` assigns the charges. NAGL needs no extra program. See
+   {term}`NAGL` assigns the charges. NAGL doesn't need any extra program. See
    {doc}`dynamic_polymers`.
 
 The `am1bcc` charge method ({term}`AM1-BCC`) needs AmberTools, which the

@@ -3,9 +3,9 @@
 ```{index} !mutation, !point mutation, !non-canonical amino acid, !d-amino acid
 ```
 
-Replace residues of a protein before it is built: with another of the 20
-canonical amino acids, its D form, a non-canonical amino acid from the
-Chemical Component Dictionary (CCD), or a side chain you write as SMILES.
+Replace residues in a protein before building it. You can substitute one of the
+20 canonical amino acids, its D form, a non-canonical amino acid from the
+Chemical Component Dictionary (CCD), or a side chain written as SMILES.
 
 ## Step 1: Write the mutations
 
@@ -27,14 +27,14 @@ before any modification:
   [wwPDB CCD](https://www.wwpdb.org/data/ccd) and point `ccd_file` to it.
 - A SMILES side chain has `*` on the atom that bonds to CA.
 
-A residue mutated here is named by its new code in later steps: after
-`S1381 → 4II`, a click on that residue uses `site: A:4II1381`.
+Use the residue's new code in later steps. After mutating `S1381` to `4II`, a
+click reaction on that residue uses `site: A:4II1381`.
 
 ## Step 2: Mind protonation states
 
-A CCD component arrives in the protonation state of its definition: Asp and
-Glu as the neutral acids, His doubly protonated. The audit warns about these
-(`modifications.protonation_state`). Write the step you want:
+A CCD component arrives in the protonation state from its CCD definition, with
+Asp and Glu as neutral acids and His doubly protonated. The audit warns about
+these (`modifications.protonation_state`). Write the step you want:
 
 ```yaml
     modifications:
@@ -44,8 +44,8 @@ Glu as the neutral acids, His doubly protonated. The audit warns about these
 ## Step 3: Name the parameters of non-canonical residues
 
 The 20 canonical residues and their D forms keep ff14SB. Any other residue is
-a site: its side chain from CB outward takes the `noncanonical` parameter set,
-and its backbone keeps ff14SB.
+treated as a modified site. Its side chain from CB outward uses the
+`noncanonical` parameter set, and its backbone keeps ff14SB.
 
 ```yaml
     modification_parameters:

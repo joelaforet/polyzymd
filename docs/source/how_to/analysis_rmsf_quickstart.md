@@ -2,9 +2,9 @@
 
 Measure three quantities for each residue of each replicate:
 
-- the RMSF: how much the residue fluctuates about its mean position;
-- the offset: how far its mean position is from a reference structure;
-- `rmsd_per_residue`: its root mean square deviation from the reference over
+- RMSF, how much the residue fluctuates around its mean position;
+- offset, how far its mean position is from a reference structure;
+- `rmsd_per_residue`, its root mean square deviation from the reference over
   the frames.
 
 Then compare the conditions, with one value per replicate.
@@ -52,7 +52,7 @@ For the definitions, and for which quantity answers which question, see
 
 ## From the command line
 
-In a {term}`study`, give the study folder. The study names the conditions,
+In a {term}`study`, pass the study folder. The study names the conditions,
 the control, and the equilibration window. The results go to
 `<study>/results/rmsf/`:
 
@@ -60,7 +60,7 @@ the control, and the equilibration window. The results go to
 polyzymd analyze rmsf --study my_study
 ```
 
-For a quick look without a study, give the `config.yaml` of each condition
+For a quick look without a study, pass the `config.yaml` of each condition
 instead. The results then go to the current folder:
 
 ```bash
@@ -164,9 +164,9 @@ For the line format and the verdict words, see
 
 | Figure | What it shows |
 |---|---|
-| `rmsf_profile`, `offset_profile`, `rmsd_per_residue_profile` | The value of each replicate at each residue as a thin line, and the mean of each condition with its 95 % interval. The `highlight_residues` are marked |
+| `rmsf_profile`, `offset_profile`, `rmsd_per_residue_profile` | The value of each replicate at each residue as a thin line, and the mean of each condition with its 95% interval. The `highlight_residues` are marked |
 | `rms_decomposition` | One panel per condition, with its mean `rmsd_per_residue`, RMSF, and offset at every residue |
-| `rmsf_difference`, `offset_difference`, `rmsd_per_residue_difference` | With several conditions, one panel per condition. Each panel shows the difference from the control at each residue, its 95 % interval, and a point on each significant residue |
+| `rmsf_difference`, `offset_difference`, `rmsd_per_residue_difference` | With several conditions, one panel per condition. Each panel shows the difference from the control at each residue, its 95% interval, and a point on each significant residue |
 | `rmsf_comparison` | The three core values of every condition, with every replicate value |
 
 ## From Python
@@ -210,7 +210,7 @@ lid_rmsf = rows["msf"].over_labels(lambda v: float(v.mean() ** 0.5), "lid_rmsf",
 A core or region value is the square root of the mean of a mean-square row
 over its residues. This keeps `rmsd_per_residue² = rmsf² + offset²` true for
 the whole set. `over_labels(how, metric, labels)` turns the profile of each
-replicate into one number. It uses every label, or only the labels you give.
+replicate into one number. It uses every label, or only the labels you pass.
 `polyzymd.analyses.functions.rmsf` and
 `polyzymd.analyses.functions.rmsd_per_residue` each return one profile.
 

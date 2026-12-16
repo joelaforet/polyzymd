@@ -1,7 +1,7 @@
 # Study folders: publishing a reproducible MD study
 
-A {term}`study` folder holds one MD study: a set of conditions that you
-compare with each other, in one analysis frame. For what the frame is and
+A {term}`study` folder holds one MD study, which is a set of conditions that you
+compare with each other in one analysis frame. For what the frame is and
 which conditions share it, see {doc}`projects`. The folder contains these
 items:
 
@@ -21,9 +21,9 @@ The figure follows a study from analysis to a reader's reanalysis.
 :alt: polyzymd analyze measures each replicate, reduces per condition, compares against the control and writes report.json; freeze hashes and tags the study and lays out the deposit; a reader verifies the trajectories and reruns the analyses.
 :width: 100%
 
-`polyzymd analyze` measures each replicate, reduces per condition and
+`polyzymd analyze` measures each replicate, reduces per condition, and
 compares against the control. `polyzymd study freeze` records the SHA-256 of
-every file, tags the commit and lays out the deposit. A reader checks the
+every file, tags the commit, and lays out the deposit. A reader checks the
 downloaded trajectories against the manifest and recomputes the analyses.
 ```
 
@@ -37,7 +37,7 @@ To make a study folder, see {doc}`../how_to/study_folder`.
 
 | Level | The reader has | The reader runs |
 |---|---|---|
-| 1. Figures | The study folder only | The scripts in `figures/`. They read stored results with `pz.Study("study.yaml").results(name)` and need no trajectories |
+| 1. Figures | The study folder only | The scripts in `figures/`. They read stored results with `pz.Study("study.yaml").results(name)` and do not need trajectories |
 | 2. Analyses | The folder and the trajectories | `polyzymd study locate DIR --verify`, then `polyzymd analyze --study study.yaml --recompute`. Without `--recompute`, analyze reads the stored results |
 | 3. Simulations | The folder and compute time | Each `conditions/<label>/config.yaml`. The replicate number seeds the starting structure and the dynamics |
 
@@ -71,8 +71,8 @@ first commit. For each condition, `study init` and `study add-condition` copy
 the config into `conditions/<label>/`, with the input files that it names.
 Conditions that share a structure each get a copy. These copies are small
 compared with the trajectories. The trajectories are not part of the study
-folder: a new config writes its runs into the git-ignored `runs/` folder of
-the project, or of the study when it is in no project, unless it sets
+folder. A new config writes its runs into the git-ignored `runs/` folder of
+the project, or of the study when it is not in a project, unless it sets
 `scratch_directory`.
 
 ## `study.yaml`, the analysis protocol
@@ -115,9 +115,9 @@ The rules of the file, and the reason for each:
 | Rule | Reason |
 |---|---|
 | Each analysis uses the window of the study, unless it sets its own | Replicates and conditions are compared on equal terms. A time-resolved analysis can still start where a steady-state analysis cannot |
-| Command-line options override `study.yaml`, and `study.yaml` overrides the defaults | A one-time change needs no edit |
+| Command-line options override `study.yaml`, and `study.yaml` overrides the defaults | A one-time change does not need an edit |
 | An unknown key is an error with a "did you mean" hint | A misspelled setting must not fall back to its default |
-| Results go to `results/` beside `study.yaml`, unless you give `--output-dir` | The protocol and its results stay together |
+| Results go to `results/` beside `study.yaml`, unless you pass `--output-dir` | The protocol and its results stay together |
 | Each `selections:` entry becomes an `AtomGroup` keyword argument for each replicate. `settings:` are passed unchanged | Your function keeps the form `compute(groups, **settings)` |
 | The stored results of your function depend on every file in the folder of the function | A change to a helper that the function calls must recompute its results |
 
@@ -125,7 +125,7 @@ The rules of the file, and the reason for each:
 |---|---|
 | `polyzymd analyze NAME --study study.yaml` | Runs one listed analysis, shipped or your own |
 | `polyzymd analyze --study study.yaml` | Runs every listed analysis. With `--submit`, it submits one SLURM array for each analysis |
-| `polyzymd study check` | Checks paths, configs, and setting names, and imports every function. It loads no trajectory. It prints where it found the replicates of each condition |
+| `polyzymd study check` | Checks paths, configs, and setting names, and imports every function. It does not load any trajectory. It prints where it found the replicates of each condition |
 
 ## Where the trajectories are: `data.local.yaml`
 
@@ -278,7 +278,7 @@ that reads the study knows which software produced it.
 
 | Where | What |
 |---|---|
-| `CITATION.cff` | The paper of the study as `preferred-citation`. PolyzyMD (software) and the PolyzyMD paper under `references`, copied from the `CITATION.cff` of the installed package |
+| `CITATION.cff` | The study's paper as `preferred-citation`. PolyzyMD (software) and the PolyzyMD paper under `references`, copied from the `CITATION.cff` of the installed package |
 | `.zenodo.json` | A `requires` relation to the DOI of PolyzyMD |
 | Generated `README.md` | A "How to cite" section |
 | Reports and figures | The PolyzyMD version line and the figure watermark |

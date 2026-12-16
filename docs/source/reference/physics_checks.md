@@ -16,7 +16,7 @@ modeling_exceptions:
     reason: "Crystal waters W301 and W305 kept deliberately (PDB 4K6G)"
 ```
 
-An exception that matches no failing check is reported, so stale entries do not
+An exception that does not match any failing check is reported, so stale entries do not
 linger in a published config.
 
 This page is generated from PolyzyMD's check registry

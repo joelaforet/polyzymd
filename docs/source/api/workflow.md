@@ -1,6 +1,6 @@
-# Workflow Module
+# Workflow module
 
-## Job Submitter
+## Job submitter
 
 ```{eval-rst}
 .. automodule:: polyzymd.workflow.daisy_chain
@@ -10,7 +10,7 @@
    :no-index:
 ```
 
-## SLURM Configuration
+## SLURM configuration
 
 ```{eval-rst}
 .. automodule:: polyzymd.workflow.slurm
@@ -20,7 +20,7 @@
    :no-index:
 ```
 
-## Analysis SLURM Submission
+## Analysis SLURM submission
 
 `polyzymd analyze NAME -c config.yaml --submit` writes and submits these jobs;
 see {doc}`../how_to/hpc_execution`.

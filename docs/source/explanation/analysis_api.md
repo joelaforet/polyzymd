@@ -22,7 +22,7 @@ code can do anything that they do.
 The per-frame interface follows MDAnalysis
 [`AnalysisFromFunction`](https://docs.mdanalysis.org/stable/documentation_pages/analysis/base.html).
 Your function receives `AtomGroup`s at the current frame and returns a
-number. An `AtomGroup` belongs to one `Universe`. So you give a selection
+number. An `AtomGroup` belongs to one `Universe`. So you pass a selection
 string, `pz.select("protein")`, and PolyzyMD builds the `AtomGroup` again for
 each replicate. It records the string.
 
@@ -41,8 +41,8 @@ PolyzyMD builds a reference structure once per replicate, in a separate
 universe. So the trajectory never changes.
 
 The record of a result names each file that an argument points to by its
-name and its SHA-256, not by its location. So an edit to a reference file
-measures the replicates again, and a move of the study folder does not.
+name and its SHA-256, not by its location. So editing a reference file
+re-measures the replicates, while moving the study folder does not.
 
 ## The statistics
 
@@ -91,8 +91,8 @@ report that family.
 
 **Untestable rows.** A row is not testable when a condition has fewer than
 three replicates, or when both conditions have the same value in every
-replicate, such as a residue that is never in contact. Such a row takes no
-part in the correction. You can also leave out a label whose value the other
+replicate, such as a residue that is never in contact. Such a row does not
+take part in the correction. You can also leave out a label whose value the other
 labels fix, such as the last of a set of fractions that sum to 1.
 
 **Bounded quantities.** A quantity with a strict lower or upper limit is not
@@ -106,7 +106,7 @@ width.
 
 ## The figures
 
-Grossfield et al. recommend that a figure shows every point when there are
+Grossfield et al. recommend showing every point when there are
 fewer than 10 independent measurements. So every PolyzyMD figure shows each
 replicate value, beside the mean and the interval.
 
@@ -117,9 +117,9 @@ n = 5 replicates; production window t >= 10ns." When the conditions have
 different numbers of replicates, the footnote says that n is given per
 condition.
 
-A condition with fewer than three replicates gets no error bar or band. For a
+A condition with fewer than three replicates does not get an error bar or band. For a
 metric with a bound, such as an RMSD (at least 0) or a fraction (0 to 1), a
-drawn interval is clipped to that range, and the footnote says so: a t
+drawn interval is clipped to that range, and the footnote says so. A t
 interval is symmetric, so near a bound it reaches values the metric cannot
 take.
 
@@ -128,7 +128,7 @@ values. Near a finite bound of the series, PolyzyMD corrects the estimate by
 reflection (Schuster 1985; Silverman 1986, section 2.10). So the curve stays
 within the physical range and still integrates to 1.
 
-Figures read the stored results, so they read no trajectory.
+Figures read the stored results, so they do not read any trajectory.
 
 ## Why stored results are reused
 
@@ -139,7 +139,7 @@ the versions and the bounds matches the new call. A change to the function,
 an argument, or an input file, or a longer trajectory, measures the affected
 replicates again.
 
-A function defined in a notebook cell, or a lambda, has no stable source
+A function defined in a notebook cell, or a lambda, does not have a stable source
 file. PolyzyMD then hashes its bytecode, and warns that the record
 identifies the function less reliably.
 

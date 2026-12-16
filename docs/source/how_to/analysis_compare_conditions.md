@@ -8,7 +8,7 @@ and without a polymer. You need finished simulations of each condition.
 
 The steps are:
 
-1. Give the `config.yaml` of each condition, the control first.
+1. Pass the `config.yaml` of each condition, with the control first.
 2. Run `polyzymd analyze NAME -c ... -c ...` for each analysis.
 3. Read the value of each condition and its comparison with the control.
 4. Find the stored results and the figures.
@@ -41,7 +41,7 @@ not on a login node. For a batch script, see {doc}`hpc_execution`.
 
 ## Study or configs
 
-This guide gives the configs with `-c`. In a {term}`study`, give the study
+This guide passes the configs with `-c`. In a {term}`study`, pass the study
 instead:
 
 ```bash
@@ -53,9 +53,9 @@ equilibration window. The results go to `<study>/results/<name>/`, and
 `polyzymd project freeze` can publish them. Use `--study` or `--project` for
 the results that you keep.
 
-Use `-c` for a quick look without a study: to check a simulation while it
-runs, to try a setting, or to compare configs that belong to no study. The
-results then go to the current folder, or to `--output-dir`. For a lesson
+Use `-c` for a quick look without a study, such as checking a simulation while
+it runs, trying a setting, or comparing configs that do not belong to a study.
+The results then go to the current folder, or to `--output-dir`. For a lesson
 with both, see {doc}`../tutorials/first_analysis`.
 
 ## Before you start
@@ -95,14 +95,14 @@ the last flush. A warning names the segments that PolyzyMD left out.
   PolyzyMD then reads the incomplete segments as they are. It lists them in
   `incomplete_segments` on the layout.
 
-GROMACS records no status for each segment. PolyzyMD reads a production XTC
-that GROMACS is still writing as it is. Make sure that the job has finished
+GROMACS does not record a status for each segment. PolyzyMD reads a production
+XTC that GROMACS is still writing as it is. Make sure that the job has finished
 before you analyze a GROMACS simulation.
 
 ## Step 1: Run one comparison
 
-Give one `-c` for each condition, the control first. Name the conditions with
-`--label`, in the same order:
+Pass one `-c` for each condition, with the control first. Name the conditions
+with `--label`, in the same order:
 
 ```bash
 polyzymd analyze hydrogen_bonds \
@@ -161,8 +161,8 @@ polyzymd analyze hydrogen_bonds -c A/config.yaml -c B/config.yaml --eq 10ns \
 Every analysis takes the same `-c`, `--label`, `--replicates`, and `--eq`
 options. Without `--eq`, a command given configs with `-c` discards the first 10 ns of
 every replicate. A study replaces this default with its own `equilibration:`.
-For runs shorter than 10 ns, such as a test run, give `--eq 0ns` or the window
-you want; otherwise the command stops and says that no frame is left.
+For runs shorter than 10 ns, such as a test run, pass `--eq 0ns` or the window
+you want; otherwise the command stops and says that no frames are left.
 
 Run each analysis on the same conditions:
 
@@ -207,7 +207,7 @@ series of characters other than letters, digits, `_`, `.`, `+`, and `-` with
 - `values.npz` holds the values of the replicate.
 
 `--output-dir` puts `polyzymd_results/` and `figures/` in another folder.
-`--no-plots` draws no figures.
+`--no-plots` skips drawing figures.
 
 ## From Python
 
@@ -235,36 +235,36 @@ PolyzyMD resolves a relative `-c` path from the current folder of the shell.
 
 ### `replicates ... have no run directory`
 
-The replicates of `--replicates` have no replicate folder under the scratch
-directory of the config. Do one of these:
+The replicates listed in `--replicates` do not have a replicate folder under
+the config's scratch directory. Do one of these:
 
 - Leave out `--replicates` to use every replicate that PolyzyMD finds.
 - Run the simulations first.
-- If the replicate folders are in another place, name the place in
+- If the replicate folders are in another location, point to it in
   `data.local.yaml`, with `polyzymd study locate DIR`, or with `--data`.
 
 ### `no runs found under ...`
 
-The condition has no replicate folder under the scratch directory of its
-config, for example a condition added with `polyzymd study add-condition --new`
+The condition does not have a replicate folder under its config's scratch
+directory, for example a condition added with `polyzymd study add-condition --new`
 that is not simulated yet. With `--study`, the report holds the other
-conditions, marks itself `partial`, and a `problem:` line names the condition
-left out. Run its simulations, or name the place of its runs as above.
+conditions, marks itself `partial`, and adds a `problem:` line naming the
+omitted condition. Run its simulations, or point to its runs as above.
 
-When no condition of the study has runs on this machine and a stored report
-exists, `analyze --study` exits 2 with `error: no runs of study ... are on this
-machine.` It never prints the stored values as its result. Read them with
-`pz.Study("study.yaml").results(run)`, or give the runs with
+When none of the study's conditions have runs on this machine and a stored
+report exists, `analyze --study` exits 2 with `error: no runs of study ... are
+on this machine.` It does not print the stored values as its result. Read them
+with `pz.Study("study.yaml").results(run)`, or point to the runs with
 `polyzymd study locate DIR --verify` to analyze again.
 
 ### `the control ... has no replicate where every selection matches atoms`
 
-A selection of the analysis matched no atoms in any replicate of the control,
-so PolyzyMD gives a summary of the other conditions and does not compare them.
-An empty polymer selection does not cause this warning: a replicate without
-polymer reports 0. Check the other selections of the control, such as
-`protein_selection` or the groups of a hydrogen-bond summary. Or give a
-condition in which every selection matches atoms first.
+A selection in the analysis did not match any atoms in any replicate of the
+control, so PolyzyMD summarizes the other conditions and skips comparisons.
+An empty polymer selection does not cause this warning, because a replicate
+without polymer reports 0. Check the other selections of the control, such as
+`protein_selection` or the groups of a hydrogen-bond summary, or list a
+condition where every selection matches atoms first.
 
 ## See also
 

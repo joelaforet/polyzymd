@@ -11,7 +11,7 @@ together with the replicate uncertainty, the substrate pose, the hydrogen-bond
 geometry, the protonation state, and any experimental activity data.
 
 ```{note}
-PolyzyMD has no separate triad analysis: the triad is a routine on the analysis
+PolyzyMD does not have a separate triad analysis. Instead, the triad is a routine on the analysis
 API. For the code, see {doc}`../how_to/analysis_triad_quickstart`. For what each
 function measures, see {doc}`../reference/analysis_functions`.
 ```
@@ -25,7 +25,7 @@ not model reactivity or proton transfer. The routine of
 
 **Hydrogen bonds.** `functions.hbond_count(group_a, group_b)` counts, on every
 frame, the hydrogen bonds between two groups with MDAnalysis
-`HydrogenBondAnalysis`: donor within 3.5 Å of the acceptor and a
+`HydrogenBondAnalysis`, using a donor within 3.5 Å of the acceptor and a
 donor-hydrogen-acceptor angle of at least 150° by default. One `study.timeseries`
 call per triad bond, such as Ser OG-HG to His NE2 and His ND1-HD1 to Asp OD1 or
 OD2, gives each bond's count per frame, and `Timeseries.transform` combines
@@ -68,7 +68,7 @@ reporting another result, does not read the trajectory again.
 Decide before looking at the results which outcome carries your conclusion.
 For a claim about catalytic competence, make the simultaneous fraction the
 primary outcome and read the individual pairs as supporting evidence. The
-simultaneous fraction already combines the pairs, so it needs no correction
+simultaneous fraction already combines the pairs, so it does not need a correction
 across them, and each outcome is corrected over its own condition comparisons.
 Reporting whichever outcome happens to give the smallest p value is a form of
 selective reporting that no correction repairs.
@@ -99,7 +99,7 @@ example, state whether the same qualitative ordering appears at 3.0, 3.5, and
 ## Heavy-atom distances are only hydrogen-bond proxies
 
 Triad distances are usually measured between heavy atoms or user-defined
-points such as `midpoint(...)`. This needs no hydrogens. It is only a proxy
+points such as `midpoint(...)`. This does not need hydrogens. It is only a proxy
 for hydrogen bonding. `hbond_count` also checks the angle at the hydrogen.
 
 Important cautions:
@@ -199,8 +199,8 @@ of each fraction with every replicate value shown (`distance_fraction_<result>`)
 `distance_threshold_bars`, every pair's fraction in one chart, and
 `distance_kde_panel`, one distribution panel per pair. In Python,
 `series.plot_distribution()` draws a stored series' distribution and
-`series.reduce("mean").plot()` the condition means with every replicate value,
-for the simultaneous fraction too. Use the distributions to see whether a
+`series.reduce("mean").plot()` draws the condition means with every replicate value,
+including for the simultaneous fraction. Use the distributions to see whether a
 difference in a fraction comes from a broad shift, a small subpopulation, or one
 limiting pair. The figures are interpretive aids; they do not replace
 statistical uncertainty or structural validation.

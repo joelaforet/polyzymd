@@ -57,7 +57,7 @@ be unique. The optional keys are:
 
 You can also list the pairs under the analysis in `study.yaml` or
 `project.yaml`. Then `polyzymd analyze --study` and `polyzymd analyze --project`
-need no `--set`:
+do not need `--set`:
 
 ```yaml
 analyses:
@@ -74,7 +74,7 @@ The path is relative to `study.yaml`.
 
 ## Run it
 
-In a {term}`study`, give the study folder. The study names the conditions,
+In a {term}`study`, pass the study folder. The study names the conditions,
 the control, and the equilibration window. The results go to
 `<study>/results/distances/`:
 
@@ -82,7 +82,7 @@ the control, and the equilibration window. The results go to
 polyzymd analyze distances --study my_study --set pairs=pairs.yaml
 ```
 
-For a quick look without a study, give the `config.yaml` of each condition
+For a quick look without a study, pass the `config.yaml` of each condition
 instead. The results then go to the current folder:
 
 ```bash
@@ -152,7 +152,7 @@ selection `bynum N`.
 By default (`use_pbc: true`), PolyzyMD measures distances with the minimum
 image convention and the box of each frame. This stops PolyzyMD from measuring
 a pair the long way around the box. Keep it on, unless the trajectory is
-already unwrapped. If a frame has no valid box, PolyzyMD measures it without
+already unwrapped. If a frame does not have a valid box, PolyzyMD measures it without
 the minimum image and prints a warning. PolyzyMD does not align frames for
 distances, because a distance does not change when the system moves or
 rotates.
@@ -179,8 +179,8 @@ print(below.reduce("fraction").compare(control="No polymer").to_agent_text())
 ```
 
 `transform` computes the per-frame fraction from the stored distances. It does
-not read the trajectory again. Give values such as the cutoff as keyword
-arguments, as above. PolyzyMD then records them with the result. To measure
+not read the trajectory again. Pass values such as the cutoff as keyword
+arguments, as shown above. PolyzyMD then records them with the result. To measure
 your own quantity, see {doc}`study_api`.
 
 ## Next steps

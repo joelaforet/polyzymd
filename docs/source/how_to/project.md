@@ -103,8 +103,8 @@ polyzymd project add-study rml333 --project Paper_1
 ```
 
 `add-study` writes the study folder `Paper_1/rml333/` with a `study.yaml` to
-fill in, and adds one line under `studies:` in `project.yaml`. It commits
-nothing. The label is also the folder name, so use lower case letters,
+fill in, and adds one line under `studies:` in `project.yaml`. It doesn't
+commit anything. The label is also the folder name, so use lower case letters,
 digits, and `_`.
 
 To bring studies that you already have into a project, see
@@ -147,8 +147,8 @@ On a cluster, set `scratch_directory` to scratch storage. Git ignores
 `runs/`, and freeze never publishes it.
 :::
 
-A condition that another study of the project already simulated does not
-need runs of its own. Copy its config, and the copy reuses its runs:
+A condition that another study in the project already simulated doesn't need
+separate runs. Copy its config, and the copy reuses its runs:
 
 ```bash
 polyzymd study add-condition "No polymer 363 K" --config Paper_1/lipa363/conditions/no_polymer/config.yaml --study Paper_1/lipa_temperatures
@@ -225,9 +225,9 @@ The report compares each condition with the control, `No polymer 300 K`.
 To compare each condition with the condition without polymer at its own
 temperature, add `comparison: {within: temperature_K}`; see
 {ref}`study-comparison`. The trend test of `temperature_K` goes through all
-six condition means. `polymer`
-is text, so it gets no trend test; it is a column of the results table. To
-fit both factors in one model, write a script in `stats/`.
+six condition means. `polymer` is text, so it doesn't get a trend test; it is
+just a column in the results table. To fit both factors in one model, write a
+script in `stats/`.
 
 ### Give the control a factor value only when it is on the same axis
 
@@ -235,7 +235,7 @@ fit both factors in one model, write a script in `stats/`.
   control has loading 0. Write `factors: {polymer_loading: 0}`. The trend
   then includes the control.
 - For polymer composition, such as `sbma_fraction`, a control without polymer
-  has no composition. Do not give it the factor. The trend then uses the
+  doesn't have a composition. Do not give it the factor. The trend then uses the
   polymer conditions only.
 
 ## Write `project.yaml`
@@ -350,7 +350,7 @@ for study, report in rmsf.reports.items():
         print(study, trend.factor, trend.slope, trend.p_adjusted, trend.reason)
 ```
 
-If a study runs the analysis but has no stored results, the call stops and
+If a study runs the analysis but doesn't have stored results, the call stops and
 names the study. A figure therefore never leaves out a study without a
 message.
 
@@ -362,7 +362,7 @@ means against the factor. It then tests whether the slope is zero. For the
 reasons behind this test, see {ref}`project-statistics`.
 
 This study has a control without polymer and four SBMA fractions (0.25, 0.5,
-0.75, and 1.0), with five replicates each. The control has no
+0.75, and 1.0), with five replicates each. The control doesn't have an
 `sbma_fraction`, so the line uses four condition means:
 
 ```
@@ -376,10 +376,10 @@ verdict: core_rmsf falls with sbma_fraction (slope -0.4 A per unit sbma_fraction
   family.
 - If a replicate value is not finite, the trend is "not testable", with the
   reason.
-- A factor with a level such as `PEG` or `true` gets no trend test.
+- A factor with a level such as `PEG` or `true` doesn't get a trend test.
 - A factor with a level that is a number written as text is "not testable".
   YAML reads `1e-3` as text; write `1.0e-3`.
-- Labeled results, such as one value per residue, get no trend test.
+- Labeled results, such as one value per residue, don't get a trend test.
 
 ## Your own statistics
 
@@ -436,7 +436,7 @@ belongs in such a script. The script and its output files are project files.
 The freeze stops before it writes anything in these cases:
 
 - An input file is not committed. Commit it, then freeze again.
-- Git has no user name and email. Set them with `git config`.
+- Git doesn't have a user name and email configured. Set them with `git config`.
 
 The freeze also warns about each partial report, and about each run whose
 stored results no longer match the project. Each warning names the run to

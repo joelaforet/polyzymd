@@ -9,9 +9,9 @@ PolyzyMD
 
    .. container::
 
-      **Build, run, and analyze molecular dynamics of proteins** — alone or with
-      polymers, ligands, and co-solvents — on OpenMM or GROMACS, with every
-      build checked against its config and every analysis compared across
+      **Build, run, and analyze molecular dynamics of proteins**, alone or with
+      polymers, ligands, and co-solvents, on OpenMM or GROMACS. Every build is
+      checked against its config, and every analysis is compared across
       replicates.
 
       .. container:: pz-buttons
@@ -54,7 +54,7 @@ The documentation is organized by what you want to do right now.
       :link: tutorials/index
       :link-type: doc
 
-      Learn by doing: guided lessons from a PDB file to a compared study.
+      Guided lessons from a PDB file to a compared study.
 
       +++
       For when you are new to PolyzyMD
@@ -64,7 +64,7 @@ The documentation is organized by what you want to do right now.
       :link-type: doc
 
       Recipes for one task: polymers, restraints, SLURM, GROMACS, running
-      longer, analyses, publishing a study.
+      longer, analyses, and publishing a study.
 
       +++
       For when you know what you want to do
@@ -74,7 +74,7 @@ The documentation is organized by what you want to do right now.
       :link-type: doc
 
       Why PolyzyMD works the way it does: the physics audit, replicates and
-      statistics, study design.
+      statistics, and study design.
 
       +++
       For when you want to understand
@@ -212,8 +212,9 @@ Coming from PolyzyMD 1.2? These pages cover what changed for you.
       :link: explanation/projects
       :link-type: doc
 
-      A project holds the studies of a paper; a study, the conditions you
-      compare; a condition, its replicates, which several studies can reuse.
+      A project holds the studies for a paper. A study holds the conditions you
+      compare, and a condition holds its replicates so several studies can
+      reuse them.
 
    .. grid-item-card:: Run and compare analyses
       :link: how_to/analysis_compare_conditions
@@ -233,8 +234,8 @@ Coming from PolyzyMD 1.2? These pages cover what changed for you.
       :link: how_to/study_freeze
       :link-type: doc
 
-      Make a deposit from which a reader can redraw your figures and rerun
-      your analyses.
+      Create a frozen deposit so readers can redraw your figures and rerun your
+      analyses.
 
    .. grid-item-card:: Polymers from SMILES
       :link: tutorials/star_sited_monomers

@@ -4,8 +4,8 @@
 ```
 
 A protein in PolyzyMD takes ff14SB, a force field fit to the 20 canonical
-amino acids. A glycan, a dye, a grafted polymer or a non-canonical amino acid
-has no ff14SB parameters. This page explains the rule PolyzyMD 1.4 uses for
+amino acids. A glycan, a dye, a grafted polymer, or a non-canonical amino acid
+does not have ff14SB parameters. This page explains the rule PolyzyMD 1.4 uses for
 those atoms, why, and what the audit checks.
 
 **Status.** This per-site method is interim. A benchmark against OpenFF
@@ -26,7 +26,7 @@ atom of the attached group.
 | Backbone of a changed residue (N, H, CA, HA, C, O) | ff14SB | ff14SB library charges of that residue as it was before the change |
 | The site | the parameter set named for its type (Sage 2.3.0, or GLYCAM06j for glycans) | NAGL on a capped model of the site, then a uniform shift to the integer charge; GLYCAM06j's own charges for glycans |
 
-The boundary is the CA-CB bond. Phi, psi, the peptide bonds and the backbone
+The boundary is the CA-CB bond. Phi, psi, the peptide bonds, and the backbone
 charges of a changed residue stay ff14SB, so its backbone is the same as its
 neighbors'. Any term that touches a site atom (the CA-CB bond, the angles at
 CA that involve CB, chi1, and everything further out) comes from the site's
@@ -44,14 +44,14 @@ shift means the site is too small to absorb its charge without distorting it.
 C-terminal amide), the untouched atoms of that residue take ff14SB's
 main-chain template, as Amber caps a chain with ACE and NME. On the ff14SB
 path, a terminus left neutral without any group on it (NH2 or COOH) is
-refused: ff14SB has no template for it, and protein termini are normally
+refused, because ff14SB does not have a template for it, and protein termini are normally
 simulated charged at physiological pH. Cap a truncated chain with ACE or NME
 instead; if you need a neutral terminus (a low- or high-pH study), please
 [open an issue](https://github.com/joelaforet/polyzymd/issues).
 
 **Canonical changes.** A mutation to one of the 20 canonical residues, its D
 form, or a protonation change to a state ff14SB defines (Lys to LYN, His to
-HID, ...) makes no site. The residue stays fully ff14SB.
+HID, ...) does not make a site. The residue stays fully ff14SB.
 
 ## Why the backbone stays ff14SB
 
@@ -64,18 +64,18 @@ between the two charge models alone. Keeping ff14SB
 on the backbone keeps a modified residue's backbone the same as its
 neighbors'.
 
-GLYCAM06j follows the same rule: its glycosylated Asn, Ser and Thr (NLN, OLS,
-OLT) carry exactly the backbone charges of ff14SB's ASN, SER and THR.
+GLYCAM06j follows the same rule. Its glycosylated Asn, Ser, and Thr (NLN, OLS,
+OLT) carry exactly the backbone charges of ff14SB's ASN, SER, and THR.
 
 ## Why glycans use GLYCAM06j
 
-A comparison on glycosylated ubiquitin (single sugars on Asn, Ser and Thr, and
-chitobiose, a trisaccharide core and Man5 on Asn) put the Sage 2.3.0 + NAGL
+A comparison on glycosylated ubiquitin (single sugars on Asn, Ser, and Thr, and
+chitobiose, a trisaccharide core, and Man5 on Asn) put the Sage 2.3.0 + NAGL
 rule against GLYCAM06j:
 
 - **Charges were close.** The site charges differed from GLYCAM06j's by about
-  0.08 e per atom on average, part of it because GLYCAM06j gives aliphatic
-  hydrogens no charge (summed over each heavy atom and its hydrogens, 0.073 to
+  0.08 e per atom on average, part of it because GLYCAM06j assigns zero charge
+  to aliphatic hydrogens (summed over each heavy atom and its hydrogens, 0.073 to
   0.087 e). Dipoles of single-sugar sites agreed within 0.4 D; sites with
   several sugars came out 2 to 2.2 D larger than GLYCAM06j's. NAGL and AM1-BCC
   differed by about 0.015 e per atom, and the integer shift stayed below
@@ -87,20 +87,20 @@ rule against GLYCAM06j:
 
 So glycans use GLYCAM06j. Sage with NAGL stays the general rule for the
 groups no published force field covers, such as dyes, labels, grafted
-polymers and non-canonical amino acids. A glycan on another force field
+polymers, and non-canonical amino acids. A glycan on another force field
 builds, with the warning `parameters.glycan_force_field`.
 
 ## GLYCAM06j's 1-4 pairs
 
 ff14SB and Sage scale every 1-4 interaction by the same factors (1/1.2 for
 electrostatics, 1/2 for Lennard-Jones). GLYCAM06j leaves selected 1-4 pairs of
-a glycan unscaled: about 70 per sugar. Scaling them like the rest of the
+a glycan unscaled, about 70 per sugar. Scaling them like the rest of the
 protein changes the energy by about 150 kJ/mol for one sugar and about
 1,080 kJ/mol for Man5.
 
 OpenFF Interchange holds one 1-4 scale per system, so PolyzyMD builds the
 glycan terms with OpenMM's own GLYCAM06j and writes each glycan 1-4 pair with
-its own parameters: as a NonbondedForce exception for OpenMM, and as a
+its own parameters, using a NonbondedForce exception for OpenMM and a
 `[ pairs ]` line of function type 2 for GROMACS. Both engines match OpenMM's
 native GLYCAM06j to about one part in a million. The workarounds this needs,
 and the upstream issues behind them, are tracked in
@@ -126,11 +126,11 @@ Every check is listed in {doc}`../reference/physics_checks`.
 ## Limits
 
 - **Interim rule.** OpenFF's Rosemary is planned as one force field for
-  proteins, small molecules and modified residues, which would remove the
+  proteins, small molecules, and modified residues, which would remove the
   boundary. PolyzyMD offers its alpha as an opt-in ({doc}`../how_to/rosemary`).
 - **Chi1.** With the boundary at CA-CB, the chi1 torsion of a changed residue
   comes from the site's force field, which was fit to small molecules. Where a
   side chain's orientation matters to a result, check chi1 against a QM scan
   of the capped residue.
 - **Sage for other groups.** Sage's bonded terms have not been compared with
-  a published force field for dyes, polymers or non-canonical residues.
+  a published force field for dyes, polymers, or non-canonical residues.

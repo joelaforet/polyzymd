@@ -38,7 +38,7 @@ on OpenMM:
   continue (see below).
 - **The `openmm:` block** (platform, precision) is not read.
 
-The dynamics also differ in two places. GROMACS has no Monte Carlo barostat, so
+The dynamics also differ in two places. GROMACS doesn't have a Monte Carlo barostat, so
 NPT runs stochastic cell rescaling and does not use `barostat_frequency`. The
 Nosé-Hoover and Andersen thermostats and the anisotropic barostat `MCA` run on
 GROMACS only. For every setting on both engines, see
@@ -57,9 +57,9 @@ setting becomes in the `.mdp` (thermostat, barostat, restraints, seeds), see
 pixi run -e build polyzymd run -c config.yaml -r 1
 ```
 
-The run calls `gmx` from `PATH`. To use another GROMACS binary, give
+The run calls `gmx` from `PATH`. To use another GROMACS binary, pass
 `--gmx-path /path/to/gmx`. To run GROMACS for a config whose `engine` is
-`openmm`, give `--engine gromacs`.
+`openmm`, pass `--engine gromacs`.
 
 The run calls `gmx mdrun -deffnm <stage> -v` for each stage, with the same
 mdrun settings a [SLURM job](#submit-to-a-slurm-cluster) gets from the
@@ -93,10 +93,10 @@ pixi run -e build polyzymd run -c config.yaml -r 1
 PolyzyMD checks the audited files and the config as for a new run, then runs
 `gmx mdrun -deffnm prod -cpi prod.cpt -append` and the post-processing. A
 complete replicate prints `already complete; nothing to do`. A production
-that stopped without a checkpoint cannot continue: the message says how many
+that stopped without a checkpoint can't continue. The message says how many
 steps ran and how to run production again from the end of equilibration.
 
-Minimization and equilibration write no checkpoint that a local run can use.
+Minimization and equilibration don't write a checkpoint that a local run can use.
 A run stopped before production therefore starts again from minimization.
 
 ## Export the files only
@@ -141,7 +141,7 @@ pixi run -e build polyzymd build -c config.yaml -r 1-3 --format gromacs
 ```
 
 `--format gromacs` is the default for a config with `engine: gromacs`. Without
-the inputs, `submit` stops with an error and writes no script.
+the inputs, `submit` stops with an error and doesn't write a script.
 
 ### CPU jobs
 
@@ -167,7 +167,7 @@ pixi run -e build polyzymd submit \
 
 For GPU runs, set `gpu: true` and use the thread-MPI `gmx` binary (not
 `gmx_mpi`). `gpu: true` adds `-nb gpu -pme gpu -bonded gpu` to the `mdrun`
-flags that you do not set yourself. It does not add `-update gpu`: GROMACS
+flags that you do not set yourself. It doesn't add `-update gpu` because GROMACS
 updates on the GPU only with `integrator = md`, and the Langevin thermostats
 write `integrator = sd`. With `-update gpu` and `sd`, GROMACS 2024 stops with
 *"Only the md integrator is supported"*.
@@ -362,7 +362,7 @@ This maps directly to `#SBATCH --constraint` in the generated script.
 (gromacs-preemption-resilience)=
 ### Preemption
 
-A preempted job goes back to the queue: the script sets `#SBATCH --requeue`,
+A preempted job goes back to the queue. The script sets `#SBATCH --requeue`,
 and SLURM restarts it under the same job ID, resuming from the last `.cpt`
 checkpoint. This keeps a chain alive whether or not the scheduler warns the
 job before it preempts it.
@@ -387,8 +387,8 @@ runs the later steps again.
 ```{note}
 **Stop a GROMACS chain.**
 Use `polyzymd cancel`, as for OpenMM. `scancel <job_id>` alone sends
-`SIGTERM`, which the job script reads as a preemption: it submits a
-successor. `polyzymd cancel` first writes a `STOP` file in the run folder.
+`SIGTERM`, which the job script reads as a preemption and responds to by
+submitting a successor. `polyzymd cancel` first writes a `STOP` file in the run folder.
 The job script checks for it at start and before each successor, so the
 chain ends. See {ref}`Stop a chain <hpc-slurm-stop-a-chain>` in the SLURM
 guide.
@@ -449,7 +449,7 @@ pixi run -e build polyzymd recover \
     --dry-run
 ```
 
-This prints the script path and the SLURM settings, and writes nothing.
+This prints the script path and the SLURM settings without writing anything.
 
 ---
 
@@ -522,7 +522,7 @@ MOL3586       11     ; Cl-
 
 The order of `[ molecules ]` is the order of the atoms in the `.gro` file. To
 find which atoms belong to which component, use
-`components.ndx`: it has one group per component name (such as `trpcage`,
+`components.ndx`. It has one group per component name (such as `trpcage`,
 `polymer`, `solvent`, `ions`) and one per segment ID (`PROT`, `POLY`, `SOL`,
 `ION`). Use it with `gmx make_ndx`, `gmx trjconv -n`, or `gmx select`. The
 component table of `build_provenance.md` lists each component with its
@@ -572,23 +572,23 @@ gromacs:
 
 **Cause**: GPU offload flags that energy minimization does not accept.
 
-**Fix**: PolyzyMD removes `-pme gpu`, `-bonded gpu`, and `-update gpu` from the
-minimization `mdrun` command. If you see this error, check that you use
-PolyzyMD 1.3.0 or later.
+**Fix**: PolyzyMD strips `-pme gpu`, `-bonded gpu`, and `-update gpu` from the
+minimization `mdrun` command automatically. If you hit this error on a manual
+GROMACS run, remove those flags from the EM step.
 
 ### "Only the md integrator is supported"
 
 **Cause**: `-update gpu` in `mdrun_flags` with a Langevin thermostat, which
 GROMACS runs as `integrator = sd`.
 
-**Fix**: Remove `-update gpu` from `mdrun_flags`, or give `-update cpu`.
+**Fix**: Remove `-update gpu` from `mdrun_flags`, or pass `-update cpu`.
 
 ### "grompp stops with a warning"
 
-**Cause**: PolyzyMD passes no `-maxwarn`, so every `grompp` warning stops the
-run. A neutral system built by PolyzyMD gives none. A common one is "You are
-using Ewald electrostatics in a system with net charge": the system is not
-neutral.
+**Cause**: PolyzyMD doesn't pass `-maxwarn`, so every `grompp` warning stops the
+run. A neutral system built by PolyzyMD shouldn't produce any warnings. A common
+one is "You are using Ewald electrostatics in a system with net charge", which
+means the system isn't neutral.
 
 **Fix**: Read the warning. For a net charge, set `solvent.ions.neutralize:
 true`. To accept a warning on purpose, set `grompp_flags: "-maxwarn 1"`.
@@ -623,14 +623,14 @@ polyzymd submit -c config.yaml --engine gromacs --memory 64G ...
 
 ---
 
-## See Also
+## See also
 
-- {doc}`../reference/gromacs_openmm` — What each config setting becomes on GROMACS and on OpenMM
-- {ref}`engine-parity` — engine parity tests and a single-point energy on both engines
-- {doc}`../reference/cli_reference` — CLI options for `run`, `submit`, and `recover`
-- {doc}`../reference/configuration` — Full configuration reference including `gromacs:` block
-- {doc}`../explanation/gromacs_parallelism` — Thread-MPI, real MPI, and OpenMP threads
-- {doc}`hpc_slurm` — General SLURM submission workflow (OpenMM and GROMACS)
-- {doc}`site_cu_boulder` — CU Boulder Alpine and Blanca recipes
-- {doc}`own_protocol` — Run the build with your own protocol and analyze it in the study
-- {doc}`../get_started/quickstart` — Getting started guide
+- {doc}`../reference/gromacs_openmm`: what each config setting becomes on GROMACS and on OpenMM.
+- {ref}`engine-parity`: engine parity tests and a single-point energy on both engines.
+- {doc}`../reference/cli_reference`: CLI options for `run`, `submit`, and `recover`.
+- {doc}`../reference/configuration`: full configuration reference including the `gromacs:` block.
+- {doc}`../explanation/gromacs_parallelism`: thread-MPI, real MPI, and OpenMP threads.
+- {doc}`hpc_slurm`: general SLURM submission workflow (OpenMM and GROMACS).
+- {doc}`site_cu_boulder`: CU Boulder Alpine and Blanca recipes.
+- {doc}`own_protocol`: run the build with your own protocol and analyze it in the study.
+- {doc}`../get_started/quickstart`: getting started guide.
