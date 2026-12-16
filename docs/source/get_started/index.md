@@ -82,7 +82,7 @@ rhombic dodecahedral, or rectangular box. See
 **Force fields and charges.** OpenFF SMIRNOFF force fields (`.offxml` files),
 applied through OpenFF Interchange, such as the OpenFF port of Amber ff14SB for
 the protein and Sage for everything else, plus optional GLYCAM06j (`.xml`) for
-glycans and OpenFF Rosemary for whole-protein NAGL parameterization. Every free
+glycans and {doc}`OpenFF Rosemary <../how_to/rosemary>` (`openff-3.0.0-rc1.offxml` with OPC3 water) for whole-protein NAGL parameterization. Every free
 non-protein solute shares the solvent force field. Charges come from the force
 field's library (protein), files PolyzyMD ships (`preset`), NAGL, AM1-BCC, or
 Espaloma. PolyzyMD doesn't read AMBER, CHARMM, or GROMACS topologies as input.

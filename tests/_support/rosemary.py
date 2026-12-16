@@ -16,21 +16,26 @@ ROSEMARY_ALPHA0 = "openff_no_water-3.0.0-alpha0.offxml"
 
 
 def _order(name: str) -> tuple:
-    """Sort key of a candidate: alpha number, then its letter suffix (alpha2b > alpha2)."""
-    match = re.search(r"alpha(\d+)([a-z]*)\.offxml$", name)
-    return (int(match.group(1)), match.group(2)) if match else (-1, "")
+    """Sort key of a candidate: final (2) > rc (1) > alpha (0), then number and letter suffix."""
+    if re.search(r"-3\.0\.0\.offxml$", name):
+        return (2, 0, "")
+    rc_match = re.search(r"-rc(\d+)([a-z]*)\.offxml$", name)
+    if rc_match:
+        return (1, int(rc_match.group(1)), rc_match.group(2))
+    alpha_match = re.search(r"-alpha(\d+)([a-z]*)\.offxml$", name)
+    if alpha_match:
+        return (0, int(alpha_match.group(1)), alpha_match.group(2))
+    return (-1, 0, "")
 
 
 def newest_rosemary() -> str:
-    """File name of the newest installed Rosemary candidate (water-free, constrained)."""
+    """File name of the newest installed constrained Rosemary force field."""
     from openff.toolkit.typing.engines.smirnoff.forcefield import get_available_force_fields
 
     candidates = [
         name
         for name in get_available_force_fields()
-        if is_rosemary([name])
-        and name.startswith("openff_no_water-")
-        and "unconstrained" not in name
+        if is_rosemary([name]) and "unconstrained" not in name
     ]
     if not candidates:
         raise RuntimeError("no OpenFF Rosemary candidate is installed")

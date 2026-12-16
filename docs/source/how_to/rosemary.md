@@ -1,16 +1,17 @@
-# Parameterize a protein with OpenFF Rosemary alpha
+# Parameterize a protein with OpenFF Rosemary
 
 ```{index} !rosemary, !openff-3.0.0, !protein force field
 ```
 
-Parameterize a whole protein, with its mutations and modifications, with
-OpenFF's protein force field in development instead of ff14SB, in OPC3 water.
+Parameterize a whole protein, including its mutations and modifications, with
+OpenFF's Rosemary (`openff-3.0.0-rc1.offxml`) instead of ff14SB, in OPC3 water.
 The fields are listed in [OpenFF Rosemary alpha](protein-rosemary-alpha) of
 the configuration reference.
 
 ```{warning}
-Rosemary is an alpha release, not for production. The audit reports it
-(`parameters.rosemary_alpha`).
+`openff-3.0.0-rc1.offxml` is a release candidate (and earlier `alpha` files are
+alpha releases), not yet a finalized production release. The audit flags
+prereleases with a warning (`parameters.rosemary_alpha`).
 ```
 
 :::{note}
@@ -23,13 +24,15 @@ Run `polyzymd` from the `build` pixi environment (`pixi run -e build ...`).
 solutes:
   - type: protein
     pdb_path: "structures/enzyme.pdb"
-    force_field: ["openff_no_water-3.0.0-alpha2b.offxml"]
+    force_field: ["openff-3.0.0-rc1.offxml"]
     charges: {method: nagl, model: "openff-gnn-am1bcc-1.0.0.pt"}
 ```
 
-`alpha2b` is the newest candidate the pixi environments install; earlier
-candidates such as `alpha0` are still accepted. Rosemary must be the
-protein's only force field file. NAGL charges the whole protein molecule.
+`openff-3.0.0-rc1.offxml` is the newest Rosemary release candidate installed by
+the pixi environments (`openff-forcefields >= 2026.11.0`). Earlier alpha
+candidates (`openff_no_water-3.0.0-alpha2b.offxml`, `alpha0`) and future final
+`openff-3.0.0.offxml` releases are also accepted. Rosemary must be the protein's
+only force field file, and NAGL charges the whole protein molecule.
 
 ## Step 2: Use OPC3 water
 
@@ -37,17 +40,16 @@ OpenFF pairs Rosemary with OPC3 water. Set the water model:
 
 ```yaml
 solvent:
-  force_field: ["openff-2.3.0.offxml"]
+  force_field: ["openff-3.0.0-rc1.offxml"]
   water:
     model: "opc3"
 ```
 
 PolyzyMD loads the force fields in this order: the protein's (Rosemary), then
-`solvent.force_field`, then `opc3.offxml`. For the protein and the water this
-is `ForceField("openff_no_water-3.0.0-alpha2b.offxml", "opc3.offxml")`. The
-water and the Na+ and Cl- ions take their parameters from `opc3.offxml` (OPC3
-water and the Li/Merz 12-6 ions fitted for it); see
-[Water Models](water-models).
+`solvent.force_field`, then `opc3.offxml`. `openff-3.0.0-rc1.offxml` bundles
+OPC3 water and its AmberTools 12-6 ion parameters, and `opc3.offxml` ensures
+OPC3 water and matched ions apply cleanly even with earlier water-free alpha
+files (`openff_no_water-3.0.0-alpha2b.offxml`). See [Water Models](water-models).
 
 With any other water model the build stops at the audit:
 

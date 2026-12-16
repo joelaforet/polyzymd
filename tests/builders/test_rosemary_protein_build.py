@@ -72,7 +72,9 @@ def _passed_with_the_alpha_warning(record: dict) -> None:
     audit = record["audit"]
     flagged = {f["check"]: f for f in audit["findings"] if f["status"] in ("FAIL", "WARN")}
     alpha = flagged.pop("parameters.rosemary_alpha")
-    assert alpha["status"] == "WARN" and "alpha release" in alpha["detail"]
+    assert alpha["status"] == "WARN" and (
+        "alpha release" in alpha["detail"] or "release candidate" in alpha["detail"]
+    )
     assert audit["passed"] and not flagged, flagged
     water = next(f for f in audit["findings"] if f["check"] == "solvent.rosemary_water")
     assert water["status"] == "PASS"

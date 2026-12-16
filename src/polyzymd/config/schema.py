@@ -374,17 +374,27 @@ from polyzymd.config.modifications import (  # noqa: E402
 #: parameterizes a whole protein, modifications included, and charges it with
 #: NAGL on the whole molecule; it is an alpha release, not for production.
 ROSEMARY_PREFIXES = (
-    "openff-3.0.0-alpha",
-    "openff_unconstrained-3.0.0-alpha",
-    "openff_no_water-3.0.0-alpha",
-    "openff_no_water_unconstrained-3.0.0-alpha",
+    "openff-3.0.0",
+    "openff_unconstrained-3.0.0",
+    "openff_no_water-3.0.0",
+    "openff_no_water_unconstrained-3.0.0",
 )
 
 
 def is_rosemary(force_field: Sequence[str | Path]) -> bool:
-    """Whether ``force_field`` names an OpenFF Rosemary alpha force field (by file name)."""
+    """Whether ``force_field`` names an OpenFF Rosemary (3.0.0) force field by file name."""
 
     return any(Path(str(name)).name.startswith(ROSEMARY_PREFIXES) for name in force_field)
+
+
+def is_rosemary_prerelease(force_field: Sequence[str | Path]) -> bool:
+    """Whether ``force_field`` names an OpenFF Rosemary prerelease (alpha or rc)."""
+
+    for name in force_field:
+        stem = Path(str(name)).name
+        if stem.startswith(ROSEMARY_PREFIXES) and ("-alpha" in stem or "-rc" in stem):
+            return True
+    return False
 
 
 @functools.lru_cache(maxsize=1)
