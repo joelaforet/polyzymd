@@ -24,6 +24,7 @@
         },
         "selection": {
           "description": "Atom selection, e.g. 'resid 77 and name OG'",
+          "minLength": 1,
           "title": "Selection",
           "type": "string"
         }
@@ -2297,6 +2298,7 @@
         },
         "name": {
           "description": "Restraint identifier",
+          "minLength": 1,
           "title": "Name",
           "type": "string"
         },
