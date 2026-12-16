@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 568" role="img" aria-labelledby="t d">
+  <title id="t">Force-field routing for proteins and modifications</title>
+  <desc id="d">Three parameterization routes compared across protein and modifications, partial charges, water and other solutes, and audit outcome: the default production path using ff14SB, Sage 2.3.0, TIP3P, and optional GLYCAM06j or NAGL sites; the whole-system Rosemary path using openff-3.0.0-rc1.offxml, NAGL, and OPC3; and the benchmarking hybrid using Rosemary for the protein with GLYCAM06j for glycans and OPC3 water.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0,1 L10,5 L0,9 z" fill="#1f2933"/>
+    </marker>
+  </defs>
+  <rect width="1160" height="568" fill="#ffffff"/>
+
+  <g font-family="Helvetica, Arial, sans-serif">
+    <!-- ===================== Lane 1: Default production path ===================== -->
+    <rect x="24" y="24" width="1112" height="160" rx="6" fill="#ffffff" stroke="#1f2933" stroke-width="1.5"/>
+    <text x="48" y="52" font-size="16" font-weight="bold" fill="#1f2933">Default production path</text>
+    <text x="256" y="52" font-size="12" fill="#52606d">recommended for production runs</text>
+
+    <rect x="48" y="70" width="288" height="96" rx="6" fill="#f5f7fa" stroke="#1f2933" stroke-width="1.5"/>
+    <text x="64" y="94" font-size="14" font-weight="bold" fill="#1f2933">Protein and sites</text>
+    <text x="64" y="114" font-size="12" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" fill="#1f2933">ff14SB + Sage 2.3.0</text>
+    <text x="64" y="134" font-size="12" fill="#52606d">optional GLYCAM06j glycans</text>
+    <text x="64" y="152" font-size="12" fill="#52606d">and site modification parameters</text>
+
+    <rect x="384" y="70" width="208" height="96" rx="6" fill="#f5f7fa" stroke="#1f2933" stroke-width="1.5"/>
+    <text x="400" y="94" font-size="14" font-weight="bold" fill="#1f2933">Partial charges</text>
+    <text x="400" y="114" font-size="12" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" fill="#1f2933">library + site nagl</text>
+    <text x="400" y="134" font-size="12" fill="#52606d">library for ff14SB / GLYCAM</text>
+    <text x="400" y="152" font-size="12" fill="#52606d">NAGL for attached groups</text>
+
+    <rect x="640" y="70" width="224" height="96" rx="6" fill="#f5f7fa" stroke="#1f2933" stroke-width="1.5"/>
+    <text x="656" y="94" font-size="14" font-weight="bold" fill="#1f2933">Water and solutes</text>
+    <text x="656" y="114" font-size="12" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" fill="#1f2933">water.model: tip3p</text>
+    <text x="656" y="134" font-size="12" fill="#52606d">Sage 2.3.0 for ligands,</text>
+    <text x="656" y="152" font-size="12" fill="#52606d">polymers, and co-solvents</text>
+
+    <rect x="912" y="70" width="200" height="96" rx="6" fill="#f5f7fa" stroke="#1f2933" stroke-width="1.5"/>
+    <text x="928" y="94" font-size="14" font-weight="bold" fill="#1f2933">Audit: PASS</text>
+    <text x="928" y="116" font-size="12" fill="#52606d">production force fields</text>
+    <text x="928" y="136" font-size="12" fill="#52606d">no prerelease warnings</text>
+
+    <g stroke="#1f2933" stroke-width="1.5" fill="none">
+      <line x1="336" y1="118" x2="384" y2="118" marker-end="url(#arrow)"/>
+      <line x1="592" y1="118" x2="640" y2="118" marker-end="url(#arrow)"/>
+      <line x1="864" y1="118" x2="912" y2="118" marker-end="url(#arrow)"/>
+    </g>
+
+    <!-- ===================== Lane 2: Whole-system Rosemary path ===================== -->
+    <rect x="24" y="204" width="1112" height="160" rx="6" fill="#ffffff" stroke="#2f6fdf" stroke-width="1.5"/>
+    <text x="48" y="232" font-size="16" font-weight="bold" fill="#1f2933">Whole-system Rosemary path</text>
+    <text x="292" y="232" font-size="12" fill="#52606d">prerelease unified protein force field</text>
+
+    <rect x="48" y="250" width="288" height="96" rx="6" fill="#e8f0fd" stroke="#2f6fdf" stroke-width="1.5"/>
+    <text x="64" y="274" font-size="14" font-weight="bold" fill="#1f2933">Whole protein</text>
+    <text x="64" y="294" font-size="12" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" fill="#1f2933">openff-3.0.0-rc1.offxml</text>
+    <text x="64" y="314" font-size="12" fill="#52606d">covers mutations, glycans,</text>
+    <text x="64" y="332" font-size="12" fill="#52606d">and all modifications</text>
+
+    <rect x="384" y="250" width="208" height="96" rx="6" fill="#f5f7fa" stroke="#1f2933" stroke-width="1.5"/>
+    <text x="400" y="274" font-size="14" font-weight="bold" fill="#1f2933">Whole-protein NAGL</text>
+    <text x="400" y="294" font-size="12" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" fill="#1f2933">method: nagl</text>
+    <text x="400" y="314" font-size="12" fill="#52606d">charges entire protein</text>
+    <text x="400" y="332" font-size="12" fill="#52606d">one NAGL model per build</text>
+
+    <rect x="640" y="250" width="224" height="96" rx="6" fill="#f5f7fa" stroke="#1f2933" stroke-width="1.5"/>
+    <text x="656" y="274" font-size="14" font-weight="bold" fill="#1f2933">OPC3 and solutes</text>
+    <text x="656" y="294" font-size="12" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" fill="#1f2933">water.model: opc3</text>
+    <text x="656" y="314" font-size="12" fill="#52606d">matched AmberTools ions</text>
+    <text x="656" y="332" font-size="12" fill="#52606d">Sage or Rosemary solutes</text>
+
+    <rect x="912" y="250" width="200" height="96" rx="6" fill="#e8f0fd" stroke="#2f6fdf" stroke-width="1.5"/>
+    <text x="928" y="274" font-size="14" font-weight="bold" fill="#1f2933">Audit: WARN + INFO</text>
+    <text x="928" y="294" font-size="12" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" fill="#1f2933">rosemary_alpha</text>
+    <text x="928" y="314" font-size="12" fill="#52606d">glycans: whole-protein</text>
+    <text x="928" y="332" font-size="12" fill="#52606d">fails if water is not OPC3</text>
+
+    <g stroke="#1f2933" stroke-width="1.5" fill="none">
+      <line x1="336" y1="298" x2="384" y2="298" marker-end="url(#arrow)"/>
+      <line x1="592" y1="298" x2="640" y2="298" marker-end="url(#arrow)"/>
+      <line x1="864" y1="298" x2="912" y2="298" marker-end="url(#arrow)"/>
+    </g>
+
+    <!-- ===================== Lane 3: Benchmarking hybrid ===================== -->
+    <rect x="24" y="384" width="1112" height="160" rx="6" fill="#ffffff" stroke="#c05621" stroke-width="1.5"/>
+    <text x="48" y="412" font-size="16" font-weight="bold" fill="#1f2933">Benchmarking hybrid</text>
+    <text x="232" y="412" font-size="12" fill="#52606d">for comparing Rosemary and GLYCAM06j glycans on the same protein</text>
+
+    <rect x="48" y="430" width="288" height="96" rx="6" fill="#fbeee4" stroke="#c05621" stroke-width="1.5"/>
+    <text x="64" y="454" font-size="14" font-weight="bold" fill="#1f2933">Rosemary + GLYCAM06j</text>
+    <text x="64" y="474" font-size="12" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" fill="#1f2933">openff-3.0.0-rc1.offxml</text>
+    <text x="64" y="492" font-size="12" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" fill="#1f2933">+ GLYCAM_06j-1.xml</text>
+    <text x="64" y="512" font-size="12" fill="#52606d">glycan + CB linkage side chain</text>
+
+    <rect x="384" y="430" width="208" height="96" rx="6" fill="#f5f7fa" stroke="#1f2933" stroke-width="1.5"/>
+    <text x="400" y="454" font-size="14" font-weight="bold" fill="#1f2933">NAGL + library swap</text>
+    <text x="400" y="474" font-size="12" fill="#52606d">delta spread on 3 backbones</text>
+    <text x="400" y="494" font-size="12" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" fill="#1f2933">|shift| &lt;= 0.005 e</text>
+    <text x="400" y="512" font-size="12" fill="#52606d">preserves total charge</text>
+
+    <rect x="640" y="430" width="224" height="96" rx="6" fill="#f5f7fa" stroke="#1f2933" stroke-width="1.5"/>
+    <text x="656" y="454" font-size="14" font-weight="bold" fill="#1f2933">OPC3 and solutes</text>
+    <text x="656" y="474" font-size="12" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" fill="#1f2933">water.model: opc3</text>
+    <text x="656" y="494" font-size="12" fill="#52606d">matched AmberTools ions</text>
+    <text x="656" y="512" font-size="12" fill="#52606d">Sage or Rosemary solutes</text>
+
+    <rect x="912" y="430" width="200" height="96" rx="6" fill="#fbeee4" stroke="#c05621" stroke-width="1.5"/>
+    <text x="928" y="454" font-size="14" font-weight="bold" fill="#1f2933">Audit: WARN</text>
+    <text x="928" y="474" font-size="12" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" fill="#1f2933">glycan_force_field</text>
+    <text x="928" y="494" font-size="12" fill="#52606d">Rosemary/GLYCAM hybrid</text>
+    <text x="928" y="512" font-size="12" fill="#52606d">checks shifted charges</text>
+
+    <g stroke="#1f2933" stroke-width="1.5" fill="none">
+      <line x1="336" y1="478" x2="384" y2="478" marker-end="url(#arrow)"/>
+      <line x1="592" y1="478" x2="640" y2="478" marker-end="url(#arrow)"/>
+      <line x1="864" y1="478" x2="912" y2="478" marker-end="url(#arrow)"/>
+    </g>
+  </g>
+</svg>
