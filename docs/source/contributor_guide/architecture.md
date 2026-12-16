@@ -57,12 +57,14 @@ The figure shows the stages of `SystemBuilder.build_from_config` and the
 module that does each one.
 
 ```{figure} ../_static/diagrams/build_pipeline.svg
-:alt: The system builder loads a cleaned PDB file into an internal protein representation, adds the charged ligand, sizes the box, optionally packs polymers, solvates, parameterizes with OpenFF Interchange, and exports an OpenMM bundle or GROMACS files, each with build_provenance.json.
+:alt: The system builder loads a cleaned PDB file into an internal protein representation, optionally applies covalent protein modifications, adds the charged ligand, sizes the box, optionally packs polymers, solvates, routes parameterization through OpenFF Interchange on either the default ff14SB plus Sage and optional GLYCAM06j path or the OpenFF Rosemary plus OPC3 path, and exports an OpenMM bundle or GROMACS files, each with build_provenance.json.
 :width: 100%
 
-The build runs left to right. The box is sized from the protein and ligand
-before any polymer is packed, so replicates of a condition share one box.
-Either export audits the system and writes `build_provenance.json`.
+The build runs left to right. Optional covalent protein modifications run before
+ligand addition and box sizing, so replicates of a condition share one box.
+Parameterization routes through either the default ff14SB plus Sage path or
+OpenFF Rosemary with OPC3, and either export audits the system and writes
+`build_provenance.json`.
 ```
 
 ### Simulation and workflow execute the study
