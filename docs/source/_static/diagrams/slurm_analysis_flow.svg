@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 384" role="img" aria-labelledby="t d">
+  <title id="t">SLURM parallel analysis workflow</title>
+  <desc id="d">polyzymd analyze --submit launches a SLURM array with one task per condition and replicate that writes replicate results into polyzymd_results/, then starts a report job with --dependency=afterany that reads every stored result, measures any replicate left unmeasured, and writes the report and figures.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0,1 L10,5 L0,9 z" fill="#1f2933"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="384" fill="#ffffff"/>
+
+  <g font-family="Helvetica, Arial, sans-serif">
+    <!-- Top dependency arrow -->
+    <g stroke="#1f2933" stroke-width="1.5" fill="none">
+      <polyline points="216,64 216,36 958,36 958,96" marker-end="url(#arrow)"/>
+    </g>
+    <text x="587" y="28" font-size="12" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" fill="#1f2933" text-anchor="middle">--dependency=afterany:&lt;array&gt;</text>
+    <text x="587" y="54" font-size="12" fill="#52606d" text-anchor="middle">report starts once every array task ends</text>
+
+    <!-- SLURM array container -->
+    <rect x="24" y="64" width="384" height="296" rx="6" fill="#ffffff" stroke="#1f2933" stroke-width="1.5"/>
+    <text x="44" y="92" font-size="16" font-weight="bold" fill="#1f2933">SLURM array</text>
+    <text x="164" y="92" font-size="12" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" fill="#52606d">replicates.sbatch</text>
+    <text x="44" y="112" font-size="12" fill="#52606d">one task per condition × replicate (tasks.tsv)</text>
+
+    <rect x="44" y="128" width="344" height="42" rx="6" fill="#f5f7fa" stroke="#1f2933" stroke-width="1.5"/>
+    <text x="60" y="154" font-size="13" fill="#1f2933">No Polymer, replicate 1</text>
+    <text x="372" y="154" font-size="12" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" fill="#52606d" text-anchor="end">--replicates 1</text>
+
+    <rect x="44" y="180" width="344" height="42" rx="6" fill="#f5f7fa" stroke="#1f2933" stroke-width="1.5"/>
+    <text x="60" y="206" font-size="13" fill="#1f2933">No Polymer, replicate 2</text>
+    <text x="372" y="206" font-size="12" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" fill="#52606d" text-anchor="end">--replicates 2</text>
+
+    <rect x="44" y="232" width="344" height="42" rx="6" fill="#f5f7fa" stroke="#1f2933" stroke-width="1.5"/>
+    <text x="60" y="258" font-size="13" fill="#1f2933">SBMA-100, replicate 1</text>
+    <text x="372" y="258" font-size="12" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" fill="#52606d" text-anchor="end">--replicates 1</text>
+
+    <rect x="44" y="284" width="344" height="42" rx="6" fill="#f5f7fa" stroke="#1f2933" stroke-width="1.5"/>
+    <text x="60" y="310" font-size="13" fill="#1f2933">SBMA-100, replicate 2</text>
+    <text x="372" y="310" font-size="12" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" fill="#52606d" text-anchor="end">--replicates 2</text>
+
+    <text x="44" y="346" font-size="12" fill="#52606d">tasks run in parallel across cluster slots</text>
+
+    <!-- Collector lines from array tasks to shared store -->
+    <g stroke="#1f2933" stroke-width="1.5" fill="none">
+      <line x1="388" y1="149" x2="432" y2="149"/>
+      <line x1="388" y1="201" x2="432" y2="201"/>
+      <line x1="388" y1="253" x2="432" y2="253"/>
+      <line x1="388" y1="305" x2="432" y2="305"/>
+      <line x1="432" y1="149" x2="432" y2="305"/>
+      <line x1="432" y1="212" x2="488" y2="212" marker-end="url(#arrow)"/>
+    </g>
+    <text x="460" y="204" font-size="12" fill="#52606d" text-anchor="middle">stores</text>
+
+    <!-- Shared result store -->
+    <rect x="488" y="148" width="232" height="128" rx="6" fill="#f5f7fa" stroke="#1f2933" stroke-width="1.5"/>
+    <text x="504" y="176" font-size="16" font-weight="bold" fill="#1f2933">Stored results</text>
+    <text x="504" y="198" font-size="13" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" fill="#1f2933">polyzymd_results/</text>
+    <text x="504" y="218" font-size="12" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" fill="#52606d">record.json + .npz</text>
+    <text x="504" y="242" font-size="12" fill="#52606d">one result per replicate</text>
+    <text x="504" y="260" font-size="12" fill="#52606d">no report.json written yet</text>
+
+    <!-- Arrow from store to report job -->
+    <g stroke="#1f2933" stroke-width="1.5" fill="none">
+      <line x1="720" y1="212" x2="820" y2="212" marker-end="url(#arrow)"/>
+    </g>
+    <text x="770" y="204" font-size="12" fill="#52606d" text-anchor="middle">reads all</text>
+
+    <!-- Report job -->
+    <rect x="820" y="96" width="276" height="232" rx="6" fill="#e8f0fd" stroke="#2f6fdf" stroke-width="1.5"/>
+    <text x="836" y="126" font-size="16" font-weight="bold" fill="#1f2933">Report job</text>
+    <text x="836" y="148" font-size="13" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" fill="#1f2933">report.sbatch</text>
+    <text x="836" y="174" font-size="12" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" fill="#1f2933">polyzymd analyze (all -c)</text>
+    <text x="836" y="202" font-size="12" fill="#52606d">reads every stored result</text>
+    <text x="836" y="222" font-size="12" fill="#52606d">measures any failed replicate</text>
+    <text x="836" y="242" font-size="12" fill="#52606d">computes statistics and figures</text>
+    <text x="836" y="262" font-size="12" fill="#52606d">writes report.txt or report.json</text>
+    <text x="836" y="302" font-size="12" fill="#52606d">records partial status if a</text>
+    <text x="836" y="318" font-size="12" fill="#52606d">condition cannot be measured</text>
+  </g>
+</svg>
