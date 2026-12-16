@@ -6,6 +6,17 @@
 Bond a polymer chain to a protein residue, built from the same star-sited
 monomers as the soluble chains of {doc}`dynamic_polymers`.
 
+```{figure} ../_static/renders/grafted_polymer.webp
+:figclass: pz-render
+:class: dark-light
+:alt: Ubiquitin drawn as a gray cartoon with Lys48 shown as sky-blue sticks bonded through an amide linker to a 9-position pSBMA polymer chain drawn as blue sticks with red, blue, and yellow sulfobetaine side chains.
+
+Ubiquitin (gray cartoon) with a 9-position pSBMA polymer chain (blue carbons,
+with yellow sulfur and red oxygen sulfonate groups) grafted onto Lys48
+(sky-blue carbons) through a central NHS ester aminolysis linker. Coordinates
+are shown as built, with water and ions hidden.
+```
+
 ## Step 1: Define the monomers once
 
 A grafted chain takes its monomers and caps from a `type: polymer` solute of
