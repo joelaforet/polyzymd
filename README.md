@@ -49,11 +49,11 @@ For a GPU or a SLURM cluster, see
 3. **Build and audit.** Every build is checked against its config.
 4. **Run** on OpenMM or GROMACS, on a laptop or a SLURM cluster.
 5. **Analyze** each replicate, with uncertainty.
-6. **Compare and publish**: statistics across conditions, and a frozen deposit
+6. **Compare and publish.** Get statistics across conditions and a frozen deposit
    of the study.
 
-A *project* holds the studies of a paper, a *study* the conditions you
-compare, and a *condition* its replicates.
+A *project* holds the studies for a paper. A *study* holds the conditions you
+compare, and a *condition* holds its replicates.
 
 ## Quickstart
 
@@ -87,9 +87,9 @@ explains each step and its output.
 
 ## Cite
 
-If you use PolyzyMD in published work, please cite it, with the version you
-used. Each build also lists the methods it used, under "Methods to cite" in
-its `build_provenance.md`.
+If you use PolyzyMD in published work, please cite it with the version you
+used. Each build also lists the methods it used under "Methods to cite" in
+`build_provenance.md`.
 
 ```bibtex
 @software{laforet_polyzymd,

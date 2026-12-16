@@ -29,7 +29,7 @@ conditions are Trp-cage in water and in 2 M urea.
 :::{admonition} Environment setup
 :class: tip
 
-Run every command of this tutorial in the `build` environment. From the
+Run every command in this tutorial in the `build` environment. From the
 repository root, activate it once:
 
 ```bash
@@ -40,9 +40,8 @@ The commands then work in any folder of this shell. A `pixi run -e ...`
 command outside the clone needs the clone's `pixi.toml`:
 `pixi run --manifest-path ~/polyzymd/pixi.toml -e build polyzymd ...`.
 
-On the NVIDIA GPU of this machine, keep `openmm.platform: CUDA` (the
-template's value), build in `build` and run in a `sim-cuda-*` environment;
-step 6 shows how.
+On a local NVIDIA GPU, keep `openmm.platform: CUDA` (the template's value),
+build in `build`, and run in a `sim-cuda-*` environment. Step 6 shows how.
 :::
 
 ## Step 1: Make the project
@@ -123,11 +122,11 @@ explain its keys. Change these fields:
 | `name` | A short name of the simulation, such as `water` |
 | `description` | One sentence about the system |
 | `name` of the protein under `solutes:` | The name of the protein. It is part of the run folder names |
-| `pdb_path` of the protein | The PDB file, relative to the config: `structures/trpcage.pdb` |
+| `pdb_path` of the protein | The PDB file, relative to the config (such as `structures/trpcage.pdb`) |
 | `thermodynamics.temperature` | The temperature in K. Also change the temperatures of the equilibration stages |
 | `simulation_phases.production.duration` | The production length in ns. The template has 100 ns. Its equilibration takes about 1.8 ns; for a test run, shorten it as the comment above `equilibration_stages` says |
 | `output.scratch_directory` | On a cluster, your scratch storage. Leave it `null` to write the runs into `runs/` |
-| `openmm.platform` | `CUDA` for an NVIDIA GPU, as `polyzymd submit` needs. A laptop or workstation with an NVIDIA GPU also uses `CUDA`: see {ref}`the local GPU recipe <local-nvidia-gpu>`. `CPU` only for a machine without one |
+| `openmm.platform` | `CUDA` for an NVIDIA GPU, as `polyzymd submit` needs. A laptop or workstation with an NVIDIA GPU also uses `CUDA` (see {ref}`the local GPU recipe <local-nvidia-gpu>`). `CPU` only for a machine without one |
 
 The template is set up for OpenMM. To run GROMACS, change `engine` to
 `gromacs`. GROMACS does not read the `openmm:` block, so you can leave it, and
@@ -235,7 +234,7 @@ Run three replicates of each condition. The replicate number is the random
 seed.
 
 On a cluster with GPUs, build the replicates first, then submit them to SLURM.
-`submit` does not build: it checks each replicate's build and stops if one is
+`submit` does not build. It checks each replicate's build and stops if one is
 missing. On a cluster, run the builds in an interactive job, as
 {doc}`../how_to/hpc_slurm` shows. Choose the preset of your cluster:
 
@@ -298,7 +297,7 @@ it, copied it to make a second condition, and ran and analyzed both.
 
 - **To add a polymer,** copy a condition as in
   {doc}`analysis_complete_workflow`, and write the polymer from monomer SMILES
-  as in {doc}`../how_to/dynamic_polymers`. No SDF files are needed. For your
+  as in {doc}`../how_to/dynamic_polymers`. You don't need SDF files. For your
   own monomers, see {doc}`star_sited_monomers`.
 - **For other co-solvents,** such as DMSO by mole fraction or a molecule
   PolyzyMD does not ship, see {doc}`../how_to/cosolvents`.

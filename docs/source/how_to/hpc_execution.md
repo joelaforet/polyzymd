@@ -10,7 +10,7 @@ This guide covers **analysis** jobs. For submitting **simulation** jobs, see
 {doc}`hpc_slurm`.
 ```
 
-## Before You Start
+## Before you start
 
 You need:
 
@@ -111,7 +111,7 @@ The command writes `analysis_results/slurm/hydrogen_bonds_<YYYYmmdd-HHMMSS>/`:
 | File | What it holds |
 |---|---|
 | `tasks.tsv` | One line per array task: config, label, and replicate |
-| `replicates.sbatch` | The array. Each task runs `polyzymd analyze hydrogen_bonds -c <config> --label <label> --replicates <n>` with the same `--eq`, `--stride`, `--set`, `--run` and `--output-dir` and `--no-plots`, and stores its replicate's result under `analysis_results/polyzymd_results/` |
+| `replicates.sbatch` | The array. Each task runs `polyzymd analyze hydrogen_bonds -c <config> --label <label> --replicates <n>` with the same `--eq`, `--stride`, `--set`, `--run`, `--output-dir`, and `--no-plots` flags, and stores its replicate's result under `analysis_results/polyzymd_results/` |
 | `report.sbatch` | The full command with every `-c`, which reads every stored result, measures any replicate a task left unmeasured, draws the figures, and writes the report |
 | `logs/` | `replicate.<array>_<task>.out` and `report.<job>.out` |
 | `report.txt` | The report, written by the report job; `report.json` with `--format json`, or the path given with `-o` |
@@ -122,13 +122,13 @@ ended, whether or not each one succeeded, and prints both job IDs. A task that
 fails leaves its replicate unmeasured, and the report job measures it itself;
 check `logs/` for the failure.
 
-When a condition still cannot be measured, the report job does not fail with
-it: it reports the conditions that work, compared with the control when the
+When a condition still cannot be measured, the report job does not fail.
+It reports the conditions that work, compared with the control when the
 control is among them, and marks the report `status partial`, with one
 `problem:` line naming each condition left out and its error. `report.json`
 records the same as `status` and `problems`, and `polyzymd study check` shows
 a partial report with its problems. An array task, which measures one
-condition and replicate, stores its result but never writes the run's
+condition and replicate, stores its result but does not write the run's
 `report.json`.
 
 - **`--dry-run`** writes the folder and prints the two `sbatch` commands
@@ -147,10 +147,10 @@ condition and replicate, stores its result but never writes the run's
   | `blanca-chbe-rdi` | `blanca-chbe-rdi` | `blanca-chbe-rdi` | `blanca-chbe-rdi` |
   | `bridges2-rm` | `RM-shared` | none | none |
 
-  `--partition`, `--account`, and `--qos` replace the preset's values, or give
-  them without a preset. On a cluster no preset covers, leave out `--preset`
-  and give your site's values; leave out `--qos` when the site uses none, and
-  the script has no QoS line:
+  `--partition`, `--account`, and `--qos` replace the preset's values, or pass
+  them without a preset. On a cluster without a preset, leave out `--preset`
+  and pass your site's values. Leave out `--qos` when the site does not use
+  one, and the script will omit the QoS line:
 
   ```bash
   pixi run -e analysis polyzymd analyze rg -c config.yaml \
@@ -168,7 +168,7 @@ replicate in turn.
 ### What `--submit` writes, and other schedulers
 
 The submitted scripts do what the hand-written ones below do, and these work
-on a cluster no preset covers or adapt to another scheduler. List the
+on a cluster without a preset or adapt to another scheduler. List the
 conditions in a file, one config and its label per line, the labels exactly
 as in the report script, and write the array script, whose task number picks
 a condition and a replicate:
@@ -207,9 +207,9 @@ array=$(sbatch --parsable hbonds_replicates.sbatch)
 sbatch --dependency=afterany:$array hbonds.sbatch
 ```
 
-A stored result is read back only when its record matches, so give every
-job the same analysis, `--set` settings, `--label` per condition,
-`--eq`, and `--stride`. Each task loads its replicate as a single run would,
+A stored result is read back only when its record matches, so pass the same
+analysis, `--set` settings, `--label` per condition, `--eq`, and `--stride` to
+every job. Each task loads its replicate as a single run would,
 so an analysis's own requirements hold for every task, such as the
 force-field files that {doc}`hydrogen_bonds` needs beside each trajectory
 (`<segment>_system.xml` for OpenMM, `prod.tpr` and `<prefix>.top` for
@@ -231,7 +231,7 @@ pixi run -e analysis polyzymd analyze sasa \
     --run with_polymer
 ```
 
-Give every job the same `--output-dir`, so that each one reuses what the
+Pass the same `--output-dir` to every job so each one reuses what the
 others stored. `--stride N` measures every N-th production frame, which
 shortens a first look at a long campaign; a stored result is reused only for
 the same stride.
@@ -242,12 +242,12 @@ Every cluster needs its own partition, account, and QoS flags in the
 `#SBATCH` lines. `polyzymd analyze --submit --preset` sets them for the
 clusters in the preset table under
 [Measure replicates in parallel](#measure-replicates-in-parallel). For
-simulation jobs, `polyzymd submit --preset` sets them, see {doc}`hpc_slurm`.
+simulation jobs, `polyzymd submit --preset` sets them (see {doc}`hpc_slurm`).
 For the values on the CU Boulder clusters, see {doc}`site_cu_boulder`.
 
-## See Also
+## See also
 
-- {doc}`analysis_agent_protocol` — Every `polyzymd analyze` option, and how to read the report
-- {doc}`hpc_slurm` — Submitting simulation jobs to SLURM
-- {doc}`analysis_compare_conditions` — Comparing conditions with `polyzymd analyze`
-- {doc}`../tutorials/analysis_complete_workflow` — Full local analysis workflow
+- {doc}`analysis_agent_protocol` for every `polyzymd analyze` option and how to read the report
+- {doc}`hpc_slurm` for submitting simulation jobs to SLURM
+- {doc}`analysis_compare_conditions` for comparing conditions with `polyzymd analyze`
+- {doc}`../tutorials/analysis_complete_workflow` for the full local analysis workflow

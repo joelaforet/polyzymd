@@ -6,36 +6,36 @@ The docs use each of these terms with one meaning only.
 
 ```{glossary}
 project
-  The studies of one paper. `project.yaml` lists the studies and holds the
-  analyses that they share, the `stats/` scripts, the figure code and the
+  The studies belonging to one paper. `project.yaml` lists the studies and holds the
+  analyses that they share, the `stats/` scripts, the figure code, and the
   publishing metadata. Make one with `polyzymd project init`. See
   {doc}`../explanation/projects`.
 
 study
-  A set of conditions that you compare with each other: a part of the space
-  of independent variables. All its conditions share one analysis frame: the
+  A set of conditions that you compare with each other, representing part of the space
+  of independent variables. All its conditions share one analysis frame, with the
   same atom and residue numbering, reference structures, named regions,
-  equilibration window and control. PolyzyMD compares conditions only within
+  equilibration window, and control. PolyzyMD compares conditions only within
   one study. Conditions that cannot share one frame, most often because the
   protein differs, go in separate studies. A study folder holds the
-  conditions, `study.yaml`, the stored results and the figures. Make one with
+  conditions, `study.yaml`, the stored results, and the figures. Make one with
   `polyzymd study init`. See {doc}`../explanation/projects` and
   {doc}`../explanation/study_folders`.
 
 condition
-  One point in the space of independent variables: one value of each
+  One point in the space of independent variables, with one value of each
   variable, such as the protein variant, the polymer composition, the
-  co-solvent and the temperature. One `config.yaml`. Its `factors:` name its
+  co-solvent, and the temperature. One `config.yaml`. Its `factors:` name its
   coordinates.
 
 replicate
   One independent simulation of a condition. The replicate number seeds the
   starting structure (the PACKMOL placement of molecules and, with polymers,
   the random draw of each chain's monomer sequence), the initial velocities,
-  the thermostat noise and the barostat moves, on both engines.
+  the thermostat noise, and the barostat moves, on both engines.
 
 simulation folder
-  The folder of one condition, `conditions/<name>/` of a {term}`study`: its
+  The folder of one condition, `conditions/<name>/` of a {term}`study`, containing its
   `config.yaml` and a `structures/` folder with the inputs.
   `polyzymd study add-condition` makes it.
 
@@ -59,17 +59,17 @@ result
   report.
 
 config hash
-  The identity of a condition in analysis records and in a study freeze: the
+  The identity of a condition in analysis records and in a study freeze, formed by the
   first 16 hexadecimal characters of the SHA-256 of the config fields that
   decide what was simulated. These fields are the config name, the protein and
   its PDB content, the temperature and pressure, the naming template, the
   small molecule and its SDF content, the polymers, the co-solvents, each
   solute's and the solvent's force-field files and charge source, the water
-  model, the ions, the box and the enabled restraints. Paths and simulation
+  model, the ions, the box, and the enabled restraints. Paths and simulation
   phases are not in the hash. It is not the {term}`build config hash`.
 
 build config hash
-  The `config_hash` of `build_provenance.json`: the full SHA-256 of every
+  The `config_hash` of `build_provenance.json`, the full SHA-256 of every
   field of the config as built. Input files count by their SHA-256. The output
   folders (`projects_directory`, `scratch_directory`) and the minimization
   settings are left out, so a copy of `config.yaml` in another folder has the
@@ -87,24 +87,24 @@ OpenFF
   [OpenFF toolkit docs](https://docs.openforcefield.org/projects/toolkit/).
 
 Interchange
-  The OpenFF object that holds a parametrized system: topology, force-field
-  parameters, positions and box. PolyzyMD exports it to OpenMM or GROMACS
+  The OpenFF object that holds a parameterized system, including topology, force-field
+  parameters, positions, and box. PolyzyMD exports it to OpenMM or GROMACS
   files. See the
   [Interchange docs](https://docs.openforcefield.org/projects/interchange/).
 
 AM1-BCC
-  A partial-charge method: a semi-empirical AM1 calculation with bond charge
+  A partial-charge method using a semi-empirical AM1 calculation with bond charge
   corrections. In PolyzyMD it needs AmberTools, which the default
   environments do not include.
 
 NAGL
   The OpenFF graph neural network that predicts AM1-BCC partial charges. It
-  needs no quantum-chemistry program. A component uses it with
+  does not need a quantum-chemistry program. A component uses it with
   `charges: {method: nagl, model: ...}`.
   See the [NAGL docs](https://docs.openforcefield.org/projects/nagl/).
 
 PACKMOL
-  The program that places polymer, co-solvent and solvent molecules around
+  The program that places polymer, co-solvent, and solvent molecules around
   the protein. Its `tolerance` is the smallest distance, in Å, between atoms
   of two different molecules.
 
@@ -125,7 +125,7 @@ statistical inefficiency
   a time series. Uncorrelated frames give g = 1.
 
 n_eff
-  The effective number of independent samples in a time series: the number
+  The effective number of independent samples in a time series, equal to the number
   of frames divided by the {term}`statistical inefficiency` g.
 
 95 % confidence interval

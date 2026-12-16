@@ -7,7 +7,7 @@ Measure the radius of gyration (Rg) of a selection on each production frame of
 each replicate. Then compare the conditions, with one value per replicate.
 
 Rg measures how compact a selection is. It does not change when the selection
-moves or rotates, so it needs no alignment and no reference structure.
+moves or rotates, so it does not need alignment or a reference structure.
 
 :::{admonition} Environment setup
 :class: tip
@@ -26,7 +26,7 @@ works too. The quickstart uses it.
 
 ## From the command line
 
-In a {term}`study`, give the study folder. The study names the conditions,
+In a {term}`study`, pass the study folder. The study names the conditions,
 the control, and the equilibration window. The results go to
 `<study>/results/rg/`:
 
@@ -34,7 +34,7 @@ the control, and the equilibration window. The results go to
 polyzymd analyze rg --study my_study
 ```
 
-For a quick look without a study, give the `config.yaml` of each condition
+For a quick look without a study, pass the `config.yaml` of each condition
 instead. The results then go to the current folder:
 
 ```bash

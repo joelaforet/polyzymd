@@ -16,7 +16,7 @@ without manual job dependencies.
   warns when the config still says `CPU`.
 - Choose a SLURM preset (see Step 3).
 
-If you do not have a config yet, do {doc}`../get_started/quickstart` first.
+If you do not have a config yet, complete {doc}`../get_started/quickstart` first.
 
 :::{admonition} Use compute resources, not login nodes
 :class: important
@@ -30,10 +30,10 @@ or an interactive compute allocation. Do not run them on a login node.
 Run `polyzymd submit` from the `build` environment. Prefix each command with
 `pixi run -e build`, or activate the environment once with `pixi shell -e build`.
 
-Which environment runs what: `build` runs `build`, `validate`, `submit`,
-`status`, `recover`, and `cancel`. A `sim-cuda-*` environment runs only inside
-the OpenMM jobs (and for a run on a local GPU). `analysis`, or `build`, runs
-`analyze`.
+Each environment has a specific role. The `build` environment runs `build`,
+`validate`, `submit`, `status`, `recover`, and `cancel`. A `sim-cuda-*`
+environment runs only inside the OpenMM jobs (and for a run on a local GPU).
+`analysis`, or `build`, runs `analyze`.
 
 The examples on this page use `--preset <preset>`. For the values of the CU
 Boulder clusters, see {doc}`site_cu_boulder`.
@@ -46,7 +46,7 @@ Boulder clusters, see {doc}`site_cu_boulder`.
 
 The built-in presets are for CU Boulder Alpine and Blanca and for PSC
 Bridges-2 (see Step 3). On any other SLURM cluster with NVIDIA GPUs, start
-from the `generic-gpu` preset, which sets no account and no QoS, and give
+from the `generic-gpu` preset, which does not set an account or QoS, and pass
 your site's values.
 
 1. Find your site's values:
@@ -72,15 +72,15 @@ your site's values.
    | 550.54 or newer | 12.4 or 12.5 | `sim-cuda-12-4` |
    | 525.60 or newer | 12.0 to 12.3 | `sim-cuda-12-0` |
 
-   Give that environment with `--pixi-env`, not `auto`. With `auto` and no
-   site policy, each node picks by its own driver, so replicates on a mixed
+   Pass that environment with `--pixi-env` instead of `auto`. With `auto` and
+   no site policy, each node picks by its own driver, so replicates on a mixed
    partition can run different OpenMM versions.
 
 4. Install that environment on the login node before you submit:
    `pixi install -e build -e sim-cuda-12-4` (with your environment). You do
-   not need a CUDA module: the `sim-cuda-*` environment brings its own CUDA
-   runtime, and the node needs only a new enough driver. Compute nodes often
-   have no internet, so a job cannot install it.
+   not need a CUDA module, because the `sim-cuda-*` environment brings its own
+   CUDA runtime and the node needs only a compatible driver. Compute nodes
+   often do not have internet access, so a job cannot install it.
 
 5. Write one script and read its `#SBATCH` lines:
 
@@ -102,18 +102,18 @@ your site's values.
    `--qos ""` for a site without QoS.
 
 6. Submit the same command without `--generate-only`. Keep the command in a
-   script, because you give the same flags again to submit more replicates.
+   script, because you pass the same flags again to submit more replicates.
 
 **Memory.** Each job asks for `--mem=3G` unless you set `--memory` (for
-example `--memory 8G` for a large system). The `bridges2` preset sets no
+example `--memory 8G` for a large system). The `bridges2` preset does not set a
 memory line.
 
 **Resume a replicate.** `polyzymd recover -c config.yaml -r 1 --submit`
 reuses the preset and overrides that `submit` recorded for the replicate (see
 [Resume a stalled replicate](#hpc-slurm-recover)).
 
-With a PolyzyMD that has no such record, run the same `polyzymd submit`
-command again instead: it continues each replicate from its last checkpoint.
+For a replicate without that record, run the same `polyzymd submit` command
+again instead. It continues each replicate from its last checkpoint.
 
 **Submit a generated script yourself.** `--generate-only` writes
 `job_scripts/run_rep<N>.sh` in the condition's output folder (for a project,
@@ -156,12 +156,12 @@ pixi run -e build polyzymd submit \
 ```
 
 `--generate-only` writes the script to `job_scripts/` and does not submit it.
-On a cluster without a built-in preset, give `--pixi-env` an explicit
-environment (see [If your cluster is not listed](#hpc-slurm-other-cluster)).
+On a cluster without a built-in preset, pass an explicit environment to
+`--pixi-env` (see [If your cluster is not listed](#hpc-slurm-other-cluster)).
 Read the `#SBATCH` lines before you submit real jobs.
 
-`--dry-run` prints the submission plan. It writes no file and submits nothing.
-You cannot use `--dry-run` and `--generate-only` together.
+`--dry-run` prints the submission plan. It does not write any files or submit
+any jobs. You cannot use `--dry-run` and `--generate-only` together.
 
 ## Step 3: choose a preset
 
@@ -174,11 +174,11 @@ A preset sets the partition, QoS, account, and time limit of each job.
 | `blanca-shirts` | `blanca,blanca-shirts` | `preemptable` | 23:59:59 | CU Boulder Blanca condo nodes |
 | `blanca-chbe-rdi` | `blanca,blanca-chbe-rdi` | `preemptable` | 23:59:59 | CU Boulder Blanca condo nodes |
 | `bridges2` | `GPU-shared` | none | 24:00:00 | PSC Bridges-2 GPU nodes |
-| `generic-gpu` | `gpu` | none | 23:59:59 | A starting point for any other cluster with NVIDIA GPUs: no account, 3G memory, 1 GPU of any type. Give your site's `--partition` and `--account` (and `--qos` or `--gpu-type` if it needs them) |
+| `generic-gpu` | `gpu` | none | 23:59:59 | A starting point for any other cluster with NVIDIA GPUs: no account, 3G memory, 1 GPU of any type. Pass your site's `--partition` and `--account` (and `--qos` or `--gpu-type` if it needs them) |
 | `testing` | `aa100` | `gpu-testing` | 0:05:59 | Short tests on an A100 slice (`a100_3g.20gb`, reservation `a100_test`) of CU Boulder Alpine |
 
 The Alpine presets (`aa100`, `al40`, and `testing`) set the account
-`ucb-general`, which every CU Boulder user has. For a lab allocation, give
+`ucb-general`, which every CU Boulder user has. For a lab allocation, pass
 `--account <account>`. CURC renames partitions and QoS values from time to
 time; check the values with `sbatch --test-only` before a campaign. To use
 another cluster, start from `generic-gpu` and set the site's fields with `--partition`, `--account`, `--qos`, and
@@ -186,10 +186,8 @@ another cluster, start from `generic-gpu` and set the site's fields with `--part
 [If your cluster is not listed](#hpc-slurm-other-cluster)). For the CU Boulder clusters, see
 {doc}`site_cu_boulder`.
 
-For the CU Boulder clusters, see {doc}`site_cu_boulder`.
-
 Each OpenMM job asks for one GPU, one task, and `--mem=3G` (the `bridges2`
-preset sets no memory line). Change the memory with `--memory`.
+preset does not set a memory line). Change the memory with `--memory`.
 
 ## Step 4: submit one short test job
 
@@ -220,7 +218,7 @@ pixi run -e build polyzymd submit \
     --email your.email@university.edu
 ```
 
-To write the output to other folders, give `--projects-dir` and
+To write the output to other folders, pass `--projects-dir` and
 `--scratch-dir`:
 
 ```bash
@@ -285,10 +283,10 @@ pixi run -e build polyzymd recover -c config.yaml -r 1 --submit
 The job uses the preset and overrides (account, QoS, partition, GPU type,
 time limit, pixi environment, and the others) that `polyzymd submit` recorded
 in the replicate's `submit_settings.json`. An option given to `recover`, such
-as `--account`, replaces that one value. A replicate submitted by an older
-PolyzyMD has no record: give `--preset` and the overrides yourself, or run
-the same `polyzymd submit` command again, which continues each replicate from
-its last checkpoint.
+as `--account`, replaces that one value. A replicate submitted by an older version of PolyzyMD does not have this
+record. Pass `--preset` and the overrides yourself, or run the same
+`polyzymd submit` command again, which continues each replicate from its last
+checkpoint.
 
 (hpc-slurm-stop-a-chain)=
 ## Stop a chain with `polyzymd cancel`
@@ -330,8 +328,7 @@ pixi run -e build polyzymd submit -c config.yaml -r 1-3 --preset <preset>
 ```
 
 `STOP` is a text file at `<replicate folder>/STOP`. It names who stopped the
-chain, when, and how to undo the stop. To delete it by hand has the same effect
-as `--resume`. The job script also stops when the job environment sets
+chain, when, and how to undo the stop. Deleting it by hand has the same effect as `--resume`. The job script also stops when the job environment sets
 `POLYZYMD_STOP_CHAIN=1`. `POLYZYMD_STOP_FILE=<path>` moves the marker to
 another path.
 
@@ -362,9 +359,7 @@ replicate folder:
   beside it
 - `gromacs/audited_files.sha256`, for a GROMACS build
 
-The build writes `build_provenance.json` last. It replaced
-`build_manifest.json` in 1.3.0, and PolyzyMD still reads the old name.
-`submit`, and the job before OpenMM makes a simulation, check the record's
+The build writes `build_provenance.json` last. `submit`, and the job before OpenMM makes a simulation, check the record's
 {term}`build config hash`, its file hashes, and its particle count. A missing or damaged
 record means that the build did not finish. Build the replicate again.
 
@@ -372,7 +367,7 @@ record means that the build did not finish. Build the replicate again.
 record vouches for its files and records a passing physics audit. A started
 replicate continues from its own files. If the audit fails, an OpenMM build
 leaves `build_provenance.failed.json` and `build_provenance.failed.md` and
-commits no files. A GROMACS job checks `audited_files.sha256` with
+does not commit any files. A GROMACS job checks `audited_files.sha256` with
 `sha256sum --check` before it runs `grompp`. For the checks, see
 {doc}`../reference/physics_checks`. For why they exist, see
 {doc}`../explanation/physics_audit`.
@@ -383,8 +378,8 @@ to build again in a folder that has progress, minimization, equilibration, or
 production files. Use a new output folder for a new molecular system.
 
 A continuation loads `production_N_topology.pdb`, the System, and the State of
-the previous segment. If the segment has no `production_N_topology.pdb`, the
-continuation stops with an error. If an error
+the previous segment. If the segment does not have a `production_N_topology.pdb`,
+the continuation stops with an error. If an error
 names two different particle counts, restore all files from the same build. Do
 not copy single files until the counts agree.
 
@@ -405,10 +400,9 @@ runs one integration step. This test finds an unusable CUDA runtime or PTX
 compiler before the molecular setup. PolyzyMD does not fall back to the CPU.
 
 If the node is not compatible, the job submits a replacement job that
-excludes the node. After three failed attempts, the chain stops. The Blanca
-presets exclude nodes that are known to be incompatible, so these nodes never
-use an attempt (see {ref}`excluded-blanca-gpu-nodes`). On another cluster,
-give known-bad nodes with `--exclude`.
+excludes the node. After three failed attempts, the chain stops. The Blanca presets exclude nodes that are known to be incompatible, so these
+nodes do not waste an attempt (see {ref}`excluded-blanca-gpu-nodes`). On
+another cluster, pass known-bad nodes with `--exclude`.
 
 PolyzyMD records the runtime of each replicate. A replicate cannot change its
 pixi environment, OpenMM version, platform, or precision when it is submitted
@@ -429,9 +423,9 @@ pixi run -e build polyzymd submit \
     --replicates 1-3
 ```
 
-- Give `--account` to charge a specific allocation.
+- Pass `--account` to charge a specific allocation.
 - Change the GPU type with `--gpu-type`. The default is `v100-32`.
-- The preset sets no `--mem`, because Bridges-2 allocates memory per GPU.
+- The preset does not set `--mem`, because Bridges-2 allocates memory per GPU.
 
 The allocated node must make a CUDA Context with this environment. The job
 does not select another environment.
@@ -584,7 +578,7 @@ polymer chains.
 
 ### The config path no longer exists
 
-The job script keeps the config path that you gave at submission. If you move
+The job script keeps the config path that you passed at submission. If you move
 the config, write the scripts again and submit again.
 
 (hpc-slurm-stop-permanently)=

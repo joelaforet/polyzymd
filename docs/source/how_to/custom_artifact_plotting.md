@@ -21,7 +21,7 @@ pixi run -e analysis jupyter lab
 ```{important}
 The first run of the measurement loads the trajectories. Each replicate's
 values and their record are stored under `polyzymd_results/` in the current
-directory, and a later call with the same function, selections and settings
+directory, and a later call with the same function, selections, and settings
 reads them back instead of measuring again. To change PolyzyMD's standard
 figures instead, start with {doc}`publication_plots`.
 ```
@@ -40,7 +40,7 @@ from polyzymd.analyses.shared.plotting import add_uncertainty_footnote
 
 ## Measure per-residue occupancy
 
-Give each condition its simulation `config.yaml`, control first.
+Pass each condition's simulation `config.yaml`, with the control first.
 `residue_hbond_occupancy` returns one value per residue of its first group, so
 `labels` names each entry by its residue ID:
 
@@ -151,7 +151,7 @@ fig.savefig(output_dir / "hbond_occupancy_selected_residues.png", dpi=300, bbox_
   into one value per replicate before `summary()`.
 - For one number per replicate, such as the `mean_hbonds` row of
   `functions.hydrogen_bonds` in {doc}`hydrogen_bonds`, each summary row has
-  `entry` set to `None`: plot one bar per condition.
+  `entry` set to `None`, so plot one bar per condition.
 - `occupancy.over_labels("mean", labels=[76, 132, 155])` averages the chosen
   residues into one value per replicate, which `compare()` then tests as one
   quantity.

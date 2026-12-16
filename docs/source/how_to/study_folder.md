@@ -26,13 +26,13 @@ works too. The quickstart uses it.
 
 ## Create the folder
 
-For a new paper, start with a project instead: `polyzymd project init`
+For a new paper, start with a project instead. `polyzymd project init`
 makes the project and its study folders. See {doc}`project` and the tutorial
-{doc}`../tutorials/own_system`. Use `polyzymd study init` for one study on
-its own, or for a study of simulations that you already ran.
+{doc}`../tutorials/own_system`. Use `polyzymd study init` for a standalone
+study, or for a study of simulations that you already ran.
 
-Give `polyzymd study init` the config of each condition that you set up or
-ran. Give the control first.
+Pass `polyzymd study init` the config of each condition you set up or ran,
+with the control first.
 
 ```bash
 polyzymd study init lipase_363K \
@@ -88,9 +88,9 @@ polyzymd study add-condition "SBMA 100%" --config sims/SBMA100/config.yaml --stu
 `add-condition --from` copies the config of another condition of the study,
 with the input files it names, and its `factors` in `study.yaml`. It sets
 `name:` in the copy to the new condition's folder name. Then change what
-differs. The copy gets runs of its own: when the other condition sets an
-absolute `scratch_directory`, the copy's runs go into a folder of their own
-there, `<scratch>/<study>/<name>/`, so the two conditions never share run
+differs. The copy gets separate runs. When the other condition sets an
+absolute `scratch_directory`, the copy's runs go into a separate folder
+there, `<scratch>/<study>/<name>/`, so the two conditions don't share run
 folders. When the other condition's own folder already ends in
 `<study>/<its name>/`, as a copy made with `--from` does, the new folder goes
 beside it instead of inside it. `--config` copies
@@ -113,7 +113,7 @@ does not change. Each prints where the new runs go.
 | `LICENSE-data`, `LICENSE-code` | CC-BY-4.0 and MIT by default |
 | `data.example.yaml` | How to write `data.local.yaml` |
 | `data.local.yaml` | Where this machine keeps the simulations. Git ignores it |
-| `runs/` | The runs of the condition configs that set no `scratch_directory`. Git ignores it |
+| `runs/` | The runs of condition configs that don't set a `scratch_directory`. Git ignores it |
 | `.gitignore` | Leaves out `data.local.yaml`, `runs/`, caches, and SLURM logs |
 
 `study init` also makes the folder a git repository with one commit. Use
@@ -131,7 +131,7 @@ never publishes.
 | Situation | What to do |
 |---|---|
 | You made the study with `study init --condition` or `add-condition --config` | Nothing. The command wrote `data.local.yaml` when it found the runs |
-| A condition has no entry in `data.local.yaml` | Nothing. PolyzyMD uses the `scratch_directory` of the config |
+| A condition doesn't have an entry in `data.local.yaml` | Nothing. PolyzyMD uses the `scratch_directory` of the config |
 | You moved the data, for example to PetaLibrary | Edit `data.local.yaml`, or run `polyzymd study locate NEW_DIR` |
 | You downloaded the trajectories, for example from Zenodo | Run `polyzymd study locate DOWNLOAD_DIR` |
 | You want one command to read a different copy | Run `polyzymd analyze RUN --study S --data DIR` |
@@ -171,7 +171,7 @@ replicate are recorded.
 
 ### Record the hashes of older simulations
 
-Some simulations have no recorded hashes:
+Some simulations don't have recorded hashes:
 
 - OpenMM simulations that finished before PolyzyMD recorded hashes;
 - downsampled copies;
@@ -191,7 +191,7 @@ No polymer replicate 1 (openmm): hashed 3, already recorded 0
 SBMA 50% replicate 1 (gromacs): hashed 2, already recorded 0
 ```
 
-- A second run prints `hashed 0` and changes nothing.
+- A second run prints `hashed 0` and doesn't change anything.
 - The command never overwrites a recorded hash. If a hash does not agree, it
   prints `conflict:` and exits with code 2.
 - `--verify` hashes the files again and compares.

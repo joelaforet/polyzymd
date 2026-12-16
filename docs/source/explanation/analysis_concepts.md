@@ -43,7 +43,7 @@ separate the trajectories, but they do not make them statistically independent b
 themselves. Independence also depends on equilibration, stationarity, and
 whether the simulated time is long enough for the process that you measure.
 
-The replicate is the sampling unit: every interval and test uses one value
+The replicate is the sampling unit. Every interval and test uses one value
 per replicate. With 2 conditions of 3 replicates each, a comparison rests on
 3 values against 3 values, whatever the number of frames.
 
@@ -111,7 +111,7 @@ second point, which is the physically meaningful separation whether or not the
 molecules were wrapped, so distances need the box rather than whole molecules.
 PolyzyMD therefore makes wholeness an explicit choice at load time through
 `pbc_policy`, records the choice in provenance, and refuses to unwrap a topology
-that has no bonds, because unwrapping walks the bond graph.
+that does not have bonds, because unwrapping walks the bond graph.
 
 Distances are measured on the coordinates as the trajectory stores them,
 without alignment. A distance does not change under rotation or translation,
@@ -140,7 +140,7 @@ wrong lattice vector.
 
 ## Why hydrogen bonds exclude carbon
 
-MDAnalysis finds hydrogen bonds from geometry alone: it pairs each hydrogen with
+MDAnalysis finds hydrogen bonds from geometry alone. It pairs each hydrogen with
 a nearby heavy atom, then keeps the triplets whose donor-acceptor distance and
 D-H...A angle pass the cutoffs. Which atoms are allowed to be donors and
 acceptors is therefore a scientific choice, not a detail. If that choice is the
@@ -154,7 +154,7 @@ generally does not (Arunan et al. 2011). `functions.hbond_atoms` therefore
 takes as donors only the hydrogens covalently bonded to nitrogen, oxygen, or
 sulfur, and as acceptors every oxygen and every nitrogen or sulfur bonded to at
 most two atoms, which keeps a lone pair. The practical reason matters as much
-as the formal one: the share of short C-H...O geometries depends on polymer
+as the formal one. The share of short C-H...O geometries depends on polymer
 chemistry, so counting them biases one condition relative to another instead of
 shifting every condition by the same amount. How the rule was checked is in
 {doc}`../reference/analysis_hydrogen_bonds_verification`.
@@ -171,15 +171,15 @@ control, on one value per replicate:
 - **Welch's t test** by default, or Student's t test with `test="student"` in
   Python, with the difference of the means and its 95 percent interval from
   the same test.
-- **Benjamini-Hochberg correction** over one family per call: every tested row
+- **Benjamini-Hochberg correction** over one family per call, covering every tested row
   of that comparison. For a per-residue result the family is every residue of
   every condition compared, because scanning a profile for the residues that
   changed is a search over that set.
 - **Effect sizes**, Cohen's d and Hedges' g, oriented like the difference, so
-  you can see not just whether a difference is significant but how large it is.
+  you can see both whether a difference is significant and how large it is.
 
 A row is not testable when a condition has fewer than three replicates, or when
-both conditions have the same value in every replicate; it then takes no part
+both conditions have the same value in every replicate; it then does not take part
 in the correction. The report states a verdict per comparison in plain words.
 For the report's fields, see {doc}`../reference/analysis_protocol_report`, and
 for the choices behind the tests, {doc}`analysis_statistics_best_practices`.
@@ -213,7 +213,7 @@ times, the unit, and the PolyzyMD, MDAnalysis, NumPy, and Python versions.
 A replicate that gained three segments since its result was computed will keep
 reporting the old window for as long as the cache is reused, so a figure
 regenerated a week later still describes last week's data. The failure is quiet
-in the same way an unfinished segment is quiet: the cached number is a real
+in the same way an unfinished segment is quiet. The cached number is a real
 average over the frames that were read, and the provenance describes the run
 rather than the subset, so nothing in the output says the two have drifted
 apart.
@@ -246,21 +246,20 @@ The frame count of an interrupted segment is not recorded, so the last segment
 of a chain may be partial. Dropping it instead would leave a gap between the
 segments that were kept, and the lineage check would refuse the trajectory.
 
-A replicate whose production has not reached the total its config asks for
-makes the report `partial`, and `analyze` exits with 3. Its `problem:` line
-says how far it got, for example `replicate 3 has run 63% of production`. An
-OpenMM replicate's frames so far are read, as above. A GROMACS replicate whose
-production did not finish is left out and listed under `excluded_replicates`:
-its raw `prod.xtc` ends wherever `mdrun` stopped and was never post-processed.
-Only runs that keep a record (`progress.json`, or for GROMACS `prod.log`) are
-judged this way.
+A replicate whose production hasn't reached the full target duration marks
+the report `partial`, and `analyze` exits with code 3. Its `problem:` line
+reports how far it got (for example `replicate 3 has run 63% of production`).
+For OpenMM, PolyzyMD analyzes the frames written so far. For GROMACS, an
+unfinished replicate is skipped and listed under `excluded_replicates` because
+its raw `prod.xtc` hasn't been post-processed. Only runs with a progress record
+(`progress.json`, or `prod.log` for GROMACS) are checked this way.
 
 ## See also
 
-- {doc}`../tutorials/first_analysis` — Hands-on tutorial for running your
-  first analysis
-- {doc}`../how_to/analysis_compare_conditions` — Practical guide to comparing
-  several conditions
-- {doc}`../how_to/study_api` — Running your own functions on a study
-- {doc}`analysis_api` — How the study API works
-- {doc}`../reference/analysis_functions` — What each shipped function measures
+- {doc}`../tutorials/first_analysis` for a hands-on tutorial on running your
+  first analysis.
+- {doc}`../how_to/analysis_compare_conditions` for a practical guide to comparing
+  several conditions.
+- {doc}`../how_to/study_api` for running your own functions on a study.
+- {doc}`analysis_api` for how the study API works.
+- {doc}`../reference/analysis_functions` for what each shipped function measures.

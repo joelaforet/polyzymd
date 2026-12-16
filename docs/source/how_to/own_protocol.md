@@ -2,19 +2,19 @@
 
 PolyzyMD builds a system, audits it, and runs a standard protocol: minimization,
 equilibration stages, and production. Some simulations need more: enhanced
-sampling with PLUMED, your own GROMACS `.mdp` files, or an OpenMM script of
-your own. Run those yourself, then bring the trajectories back into the study,
+sampling with PLUMED, your own GROMACS `.mdp` files, or your own OpenMM
+script. Run those yourself, then bring the trajectories back into the study,
 where `polyzymd analyze` reads them like any other replicate.
 
-PolyzyMD then vouches for the system it built, which the physics audit checked
-and `build_provenance.json` records. It does not vouch for the run: the
-protocol is yours, and the replicate's records say so.
+PolyzyMD audits and records the built system in `build_provenance.json`, but
+it doesn't track custom simulation scripts or parameters run outside its own
+runner. Your custom protocol is recorded as external in the replicate metadata.
 
 The steps are the same for both engines:
 
 1. Build the replicate with PolyzyMD.
 2. Put the inputs of your run in `protocol/`.
-3. Run it with your protocol, in a folder of its own.
+3. Run it with your protocol in a separate folder.
 4. Copy the trajectory back to where analysis reads it.
 5. Analyze.
 
@@ -49,7 +49,7 @@ The folder is how PolyzyMD knows the replicate is run outside it. With it:
   PolyzyMD job already queued for it stops without running, so your files are
   never overwritten or deleted;
 - `polyzymd status` shows the replicate as run with its own protocol, not as
-  dead, and suggests no resubmission;
+  dead, and doesn't suggest resubmission;
 - each analysis record of the replicate holds `run_protocol: own`;
 - a frozen study deposits the files of `protocol/` with the built topology
   (and `prod.tpr` for GROMACS), never the `.mdp` files PolyzyMD wrote but did
@@ -60,8 +60,8 @@ Without the folder, a frozen study warns that it cannot say how the
 replicate was run.
 
 A GROMACS job script or `run_<prefix>_gromacs.sh` written by a PolyzyMD older
-than this check runs PolyzyMD's own protocol whatever the folder holds: do
-not run one in this replicate, and cancel any of its jobs still queued.
+than this check runs PolyzyMD's own protocol whatever the folder holds. Don't
+run one in this replicate, and cancel any of its jobs that are still queued.
 
 ## 3. Run it with your protocol
 
@@ -122,7 +122,7 @@ gmx mdrun -deffnm own/md
 
 Use the exported `.top` and `.itp` files as they are. If your protocol
 changes the system itself, such as a bias, an extra restraint, or a changed
-parameter, that change is part of your protocol: keep its input in
+parameter, that change is part of your protocol, so keep its input in
 `protocol/`.
 
 ## 4. Copy the trajectory back
@@ -170,8 +170,8 @@ MDAnalysis or `gmx` tools yourself, see {doc}`own_analysis`.
 
 ```{warning}
 PolyzyMD analyses weight every frame equally. The frames of a biased run, such
-as metadynamics or umbrella sampling, do not sample the unbiased ensemble:
-reweight them before you report an average from them. For metadynamics the
+as metadynamics or umbrella sampling, don't sample the unbiased ensemble.
+Reweight them before you report an average from them. For metadynamics the
 bias changes during the run, so the weights need its time-dependent
 correction (in PLUMED, `CALC_RCT` and the `rbias` it gives), not the bias
 alone. PolyzyMD does not reweight.
@@ -196,7 +196,7 @@ condition from its own config instead.
 
 ## Related pages
 
-- {doc}`../explanation/physics_audit` — what the build audit checks
-- {doc}`run_gromacs` — run GROMACS with PolyzyMD's protocol
-- {doc}`study_folder` — studies, conditions, and replicates
-- {doc}`own_analysis` — analyze the trajectories with your own tools
+- {doc}`../explanation/physics_audit`: what the build audit checks.
+- {doc}`run_gromacs`: run GROMACS with PolyzyMD's protocol.
+- {doc}`study_folder`: studies, conditions, and replicates.
+- {doc}`own_analysis`: analyze the trajectories with your own tools.

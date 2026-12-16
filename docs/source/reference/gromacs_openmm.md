@@ -17,14 +17,14 @@ thermostat, friction, and barostat of the first segment.
 |---|---|---|---|
 | `thermostat: LangevinMiddle` | `LangevinMiddleIntegrator(T, 1/τ, dt)` | `integrator = sd`, `tau-t = τ`, `ref-t = T`, `tcoupl = no` | 1:1. Both integrate the Langevin equation with friction 1/τ. The splitting schemes differ (BAOAB in OpenMM, leap-frog in GROMACS), at order dt². |
 | `thermostat: Langevin` | `LangevinIntegrator(T, 1/τ, dt)` | as above | 1:1, as above |
-| `thermostat: NoseHoover` | not supported: `validate` refuses it | `integrator = md`, `tcoupl = nose-hoover` | differs: runs only on GROMACS |
-| `thermostat: Andersen` | not supported: `validate` refuses it | `integrator = md-vv`, `tcoupl = andersen` | differs: runs only on GROMACS |
+| `thermostat: NoseHoover` | not supported; `validate` refuses it | `integrator = md`, `tcoupl = nose-hoover` | differs (runs only on GROMACS) |
+| `thermostat: Andersen` | not supported; `validate` refuses it | `integrator = md-vv`, `tcoupl = andersen` | differs (runs only on GROMACS) |
 | `thermostat_timescale` τ (ps) | friction = 1/τ | `tau-t` = τ | 1:1 |
 | `time_step` (fs) | integrator step | `dt` (ps) | 1:1 |
-| `barostat: MC` | `MonteCarloBarostat(P, T, barostat_frequency)` | `pcoupl = c-rescale`, `pcoupltype = isotropic`, `tau-p = 5 ps`, compressibility 4.5e-5 bar⁻¹ | approximate. GROMACS has no Monte Carlo barostat. Stochastic cell rescaling samples the same NPT ensemble. |
-| `barostat: MCA` | not supported: `validate` refuses it | `pcoupl = c-rescale`, `pcoupltype = anisotropic` | differs: runs only on GROMACS |
+| `barostat: MC` | `MonteCarloBarostat(P, T, barostat_frequency)` | `pcoupl = c-rescale`, `pcoupltype = isotropic`, `tau-p = 5 ps`, compressibility 4.5e-5 bar⁻¹ | approximate. GROMACS does not have a Monte Carlo barostat. Stochastic cell rescaling samples the same NPT ensemble. |
+| `barostat: MCA` | not supported; `validate` refuses it | `pcoupl = c-rescale`, `pcoupltype = anisotropic` | differs (runs only on GROMACS) |
 | `ensemble: NPT` / `NVT` | a barostat in NPT, none in NVT | `pcoupl` as above in NPT, `pcoupl = no` in NVT | 1:1. An NPT phase without `barostat:` runs `MC`. |
-| `barostat_frequency` (steps) | steps between Monte Carlo volume moves | not used: c-rescale keeps GROMACS's coupling interval (`nstpcouple`), with a warning when the value is not 25 | differs |
+| `barostat_frequency` (steps) | steps between Monte Carlo volume moves | not used; c-rescale keeps GROMACS's coupling interval (`nstpcouple`), with a warning when the value is not 25 | differs |
 | `pressure` (atm) | atm | `ref-p` in bar (× 1.01325) | 1:1 |
 
 ## Seeds
@@ -46,7 +46,7 @@ the step count again at each stage.
 The two engines use different random number generators, so one seed does
 not give the same trajectory on OpenMM and on GROMACS. On OpenMM's CPU,
 OpenCL, and CUDA platforms, a replicate run again does not give the same
-trajectory either, even on one machine: CPU threads, PME, and GPUs add up
+trajectory either, even on one machine, because CPU threads, PME, and GPUs add up
 forces in a different order on each run, so two runs of a replicate differ
 from the first minimization on. (The slow Reference platform is
 deterministic.) They agree statistically, not frame by frame. OpenMM has a
@@ -68,17 +68,17 @@ measured single-point energy of one build on both engines, see
 
 The cutoff, switch, PME, and dispersion correction are the same on both
 engines; the physics audit checks them against the force field file
-(`nonbonded.settings`). The PME accuracy differs: the GROMACS run files ask
+(`nonbonded.settings`). The PME accuracy differs, because the GROMACS run files ask
 for a tighter reciprocal-space error than OpenMM uses.
 
 ## Equilibration
 
 | What | OpenMM | GROMACS | Match |
 |---|---|---|---|
-| Minimization with `freeze_solute: true` (the default) | protein and substrate heavy atoms held fixed | `em.mdp` sets `define = -DPOSRES_EM`: position restraints of 1e5 kJ/mol/nm² on the protein and ligand heavy atoms, whatever the equilibration stages restrain | approximate. The same atoms are held; in GROMACS they can move by about 0.01 nm. |
+| Minimization with `freeze_solute: true` (the default) | protein and substrate heavy atoms held fixed | `em.mdp` sets `define = -DPOSRES_EM`, applying position restraints of 1e5 kJ/mol/nm² on the protein and ligand heavy atoms, whatever the equilibration stages restrain | approximate. The same atoms are held; in GROMACS they can move by about 0.01 nm. |
 | Position restraints | a harmonic force on the selected atoms | `define = -DPOSRES_...` with restraint `.itp` files | 1:1 for the protein, ligand, and polymer groups, with one force constant per group and one protein group; `validate` refuses other position restraints on GROMACS |
 | Distance restraints (`restraints:`) | applied in every phase | not applied | `validate` refuses enabled distance restraints with `engine: gromacs` |
-| Temperature ramp | the target changes every `temperature_interval_steps` steps | `annealing`, a piecewise-linear schedule that changes the target over one step at each boundary | 1:1: the same target at every step |
+| Temperature ramp | the target changes every `temperature_interval_steps` steps | `annealing`, a piecewise-linear schedule that changes the target over one step at each boundary | 1:1 (the same target at every step) |
 
 ## Output
 
@@ -89,8 +89,8 @@ for a tighter reciprocal-space error than OpenMM uses.
 
 ## What `grompp` may warn about
 
-PolyzyMD passes no `-maxwarn` to `gmx grompp`, so every warning stops the
-run. A neutral system built by PolyzyMD gives no warning. To accept a warning
+PolyzyMD does not pass `-maxwarn` to `gmx grompp`, so every warning stops the
+run. A neutral system built by PolyzyMD does not emit a warning. To accept a warning
 that you have read and understood, set `grompp_flags: "-maxwarn 1"` in the
 `gromacs:` section of the config.
 
@@ -104,7 +104,7 @@ stops a local run. To run such a build on your own computer, call
 ## Engine parity: are the two systems the same?
 
 One PolyzyMD build can run on OpenMM or on GROMACS. This section gives the
-evidence that both engines receive the same system: what the continuous
+evidence that both engines receive the same system, including what the continuous
 integration (CI) tests compare on every pull request, and a single-point
 energy of the quickstart system on both engines, with the steps to repeat it.
 For the checks that every build passes, see {doc}`physics_checks`.
@@ -114,25 +114,25 @@ For the checks that every build passes, see {doc}`physics_checks`.
 The workflow
 [`.github/workflows/engine-parity.yml`](https://github.com/joelaforet/polyzymd/actions/workflows/engine-parity.yml)
 installs GROMACS from Ubuntu and runs the tests below. The audit tests build a small
-system that holds every component type: Trp-cage, a substrate, polymer chains
-of two monomers, DMSO, water, and NaCl (`tests/_support/small_system.py`).
+system that holds every component type (Trp-cage, a substrate, polymer chains
+of two monomers, DMSO, water, and NaCl; `tests/_support/small_system.py`).
 
 | Test | What it compares |
 |---|---|
-| `test_both_engines_read_back_the_same_system` in `tests/audit/test_components_and_engines.py` | The OpenMM `System` and the GROMACS `.top`/`.itp` files of one build, atom for atom: every bond, angle, torsion, Lennard-Jones parameter, 1-4 exception, constraint, mass, and charge. A single parameter that differs fails the test. |
+| `test_both_engines_read_back_the_same_system` in `tests/audit/test_components_and_engines.py` | The OpenMM `System` and the GROMACS `.top`/`.itp` files of one build, atom for atom, checking every bond, angle, torsion, Lennard-Jones parameter, 1-4 exception, constraint, mass, and charge. A single parameter that differs fails the test. |
 | `test_both_engines_run_with_the_same_settings`, same file | Constraints (`h-bonds`), nonbonded method (PME), dispersion correction, cutoff, and switching distance, read from the OpenMM `System` and from the GROMACS `.mdp`. |
-| `tests/audit/test_engine_parity.py` | The whole physics audit passes on the exported GROMACS files. Then each file is edited the way a person might (a bond constant in an `.itp`; the time step, length, temperature, barostat, constraints, integrator, thermostat time constant, annealing or restraint switches of an `.mdp`; a missing stage file), and the right check fails. |
+| `tests/audit/test_engine_parity.py` | The whole physics audit passes on the exported GROMACS files. Then each file is edited the way a person might (a bond constant in an `.itp`; the time step, length, temperature, barostat, constraints, integrator, thermostat time constant, annealing, or restraint switches of an `.mdp`; a missing stage file), and the right check fails. |
 | `tests/exporters/test_gromacs_staged_restraints.py` | Each equilibration stage's `.mdp` is compiled with `gmx grompp` and read back with `gmx dump`, so the test sees the position restraints GROMACS will apply, not the files PolyzyMD meant to write. |
 | `tests/config/test_solutes.py` | The config's solutes and solvent, each with its own force field and charges, which both exports start from. |
 
-These tests compare parameters and settings, not energies. CI computes no
-energy on either engine.
+These tests compare parameters and settings, not energies. CI does not compute
+energies on either engine.
 
 ### Single-point energy of the quickstart system
 
-The shipped quickstart system (`examples/quickstart/config.yaml`: Trp-cage,
+The shipped quickstart system (`examples/quickstart/config.yaml`, Trp-cage,
 TIP3P water, 0.15 M NaCl, 6,138 atoms) was built once and exported both
-ways: the OpenMM `System` that `polyzymd run` integrates, and the GROMACS
+ways, producing the OpenMM `System` that `polyzymd run` integrates and the GROMACS
 files that `polyzymd build --format gromacs` writes. Both engines then
 evaluated the energy of the same coordinates, read from the exported `.gro`
 file.

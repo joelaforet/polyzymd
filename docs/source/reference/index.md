@@ -95,7 +95,7 @@ PolyzyMD checks that it does what you ask:
 PolyzyMD does not validate the science of a simulation. The force fields,
 charge models, and water model are your choice, and whether a result agrees
 with experiment is yours to establish. A built polymer chain or a packed box is
-a starting structure, not an equilibrated one: equilibrate before you analyze,
+a starting structure, not an equilibrated one; equilibrate before you analyze,
 and check it ({doc}`../explanation/convergence_detection`).
 
 ## Verification records

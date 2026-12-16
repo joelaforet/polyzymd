@@ -4,7 +4,7 @@
 ```
 
 Put N- or O-linked glycans on a protein and give them GLYCAM06j parameters.
-For a first walk-through, do {doc}`../tutorials/glycosylated_protein`.
+For a first walk-through, see {doc}`../tutorials/glycosylated_protein`.
 
 ## Step 1: Get the glycan files
 
@@ -19,12 +19,12 @@ Each file needs:
 - **GLYCAM06 residue names** (`0YB`, `4YB`, `VMB`, ...). GLYCAM06j finds its
   templates by them.
 - **The `ROH` reducing end** as residue 1. Its O1 and HO1 leave when the
-  first sugar bonds to the protein. A file without `ROH` is refused: its
-  anomeric carbon has nothing to leave.
-- **`CONECT` records for every bond.** GlyGen's files have none. Add them in
-  PyMOL (load the file, `save` it with `set pdb_conect_all, on`) and check the
-  result: PolyzyMD compares every glycan residue's bonds with its GLYCAM
-  template and names any missing bond.
+  first sugar bonds to the protein. A file without `ROH` is refused, because
+  its anomeric carbon has no leaving group.
+- **`CONECT` records for every bond.** GlyGen's files do not include them. Add
+  them in PyMOL (load the file, `save` it with `set pdb_conect_all, on`) and
+  check the result. PolyzyMD compares every glycan residue's bonds with its
+  GLYCAM template and names any missing bond.
 
 ## Step 2: Name the sites
 
@@ -44,20 +44,20 @@ as a map from accession to residues:
       glycan: {force_field: [GLYCAM_06j-1.xml], charges: {method: library}}
 ```
 
-- `reaction` decides which atoms bond and leave: `N-glycosylation` bonds C1
-  to the Asn ND2 (HD22 and the `ROH` group leave); `O-glycosylation` bonds C1
-  to a Ser OG or Thr OG1.
-- The bonding atoms default, so you rarely write them: the protein atom is
-  Asn ND2, Ser OG or Thr OG1 (`atom_name`), and the glycan atom is C1
-  (`fragment_atom_name`) of the first residue in the file that has one
-  (`fragment_resnum`; residue 1 of a GLYCAM-Web or GlyGen file is the `ROH`
-  aglycone, so this is the reducing-end sugar). Give any of the three to
+- `reaction` decides which atoms bond and leave. `N-glycosylation` bonds C1
+  to the Asn ND2 (HD22 and the `ROH` group leave), and `O-glycosylation` bonds
+  C1 to a Ser OG or Thr OG1.
+- The bonding atoms have defaults, so you rarely need to write them. The
+  protein atom is Asn ND2, Ser OG, or Thr OG1 (`atom_name`), and the glycan
+  atom is C1 (`fragment_atom_name`) of the first residue in the file that has
+  one (`fragment_resnum`; residue 1 of a GLYCAM-Web or GlyGen file is the `ROH`
+  aglycone, so this is the reducing-end sugar). Specify any of the three to
   override it; the build record lists the atoms used.
 - `chains: [A, C, E]` puts the same glycans on every listed chain, for a
   homo-oligomer such as the BG505 SOSIP trimer.
 
 The BG505 trimer, with 60 gp120/gp41 glycans and 3 Fab glycans, is three
-entries: one for chains A, C and E, one for B, D and F, and one for the Fab
+entries: one for chains A, C, and E, one for B, D, and F, and one for the Fab
 light chains.
 
 ### Sites from a table
@@ -86,8 +86,8 @@ Both forms expand to the same records, one per site.
 polyzymd validate -c config.yaml --plans
 ```
 
-Every site gets a row: its segment (`G001`, `G002`, ...), the residue, the
-glycan file and reaction, and the atoms added and removed. Add
+Every site gets a row showing its segment (`G001`, `G002`, ...), the residue,
+the glycan file and reaction, and the atoms added and removed. Add
 `--format agent` for JSON.
 
 ## Step 4: Build
@@ -107,8 +107,8 @@ GLYCAM06j, including the 1-4 pairs that GLYCAM06j leaves unscaled.
 - **A residue name GLYCAM06j does not define.** Rename the residues, or
   rebuild the glycan with GLYCAM-Web.
 - **A glycan on another force field** builds, with the warning
-  `parameters.glycan_force_field`. GLYCAM06j is recommended: a comparison with
-  Sage 2.3.0 found similar charges but stiffer glycosidic angles and different
-  torsion minima (see {doc}`../explanation/modified_residues`). To use another
+  `parameters.glycan_force_field`. GLYCAM06j is recommended, because a
+  comparison with Sage 2.3.0 found similar charges but stiffer glycosidic
+  angles and different torsion minima (see {doc}`../explanation/modified_residues`). To use another
   force field on purpose, accept the warning in `modeling_exceptions` with
   your reason.

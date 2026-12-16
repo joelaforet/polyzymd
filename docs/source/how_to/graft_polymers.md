@@ -69,8 +69,8 @@ record.
 ## What the build does
 
 The whole grafted chain and the Lys side chain from CB outward form one site
-(segment `P001`): Sage 2.3.0 parameters and NAGL charges on a capped model,
-like any other attached group. Grafted chains count toward the polymer mass
+(segment `P001`). It receives Sage 2.3.0 parameters and NAGL charges on a
+capped model, like any other attached group. Grafted chains count toward the polymer mass
 fraction and are listed apart from soluble chains in
 `composition.polymer_sequences`. To separate their contacts from those of the
 soluble chains, see {doc}`analyze_modified_proteins`.

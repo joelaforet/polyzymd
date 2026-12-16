@@ -1,9 +1,9 @@
-API Overview
+API overview
 ============
 
 PolyzyMD is organized into the following modules:
 
-Package Structure
+Package structure
 -----------------
 
 ::
@@ -50,64 +50,64 @@ Every analysis that ``polyzymd analyze`` offers is a function in
 ``polyzymd.analyses.functions`` run through ``polyzymd.analyses.study.Study``.
 
 
-Key Classes
+Key classes
 -----------
 
 Configuration
 ~~~~~~~~~~~~~
 
-- :py:class:`~polyzymd.config.schema.SimulationConfig` - Main configuration container
-- :py:class:`~polyzymd.config.schema.EnzymeConfig` - Enzyme settings
-- :py:class:`~polyzymd.config.schema.PolymerConfig` - Polymer settings
-- :py:class:`~polyzymd.config.schema.OutputConfig` - Output directory settings
+- :py:class:`~polyzymd.config.schema.SimulationConfig` (main configuration container)
+- :py:class:`~polyzymd.config.schema.EnzymeConfig` (enzyme settings)
+- :py:class:`~polyzymd.config.schema.PolymerConfig` (polymer settings)
+- :py:class:`~polyzymd.config.schema.OutputConfig` (output directory settings)
 
 Building
 ~~~~~~~~
 
-- :py:class:`~polyzymd.builders.system_builder.SystemBuilder` - Main system builder
-- :py:class:`~polyzymd.builders.enzyme.EnzymeBuilder` - Enzyme preparation
-- :py:class:`~polyzymd.builders.polymer.PolymerBuilder` - Polymer generation
+- :py:class:`~polyzymd.builders.system_builder.SystemBuilder` (main system builder)
+- :py:class:`~polyzymd.builders.enzyme.EnzymeBuilder` (enzyme preparation)
+- :py:class:`~polyzymd.builders.polymer.PolymerBuilder` (polymer generation)
 
 Simulation
 ~~~~~~~~~~
 
-- :py:class:`~polyzymd.simulation.runner.SimulationRunner` - Run simulations
-- :py:class:`~polyzymd.simulation.continuation.ContinuationManager` - Continue from checkpoint
-- :py:class:`~polyzymd.simulation.progress.SimulationProgress` - Track segment completion across jobs
+- :py:class:`~polyzymd.simulation.runner.SimulationRunner` (run simulations)
+- :py:class:`~polyzymd.simulation.continuation.ContinuationManager` (continue from checkpoint)
+- :py:class:`~polyzymd.simulation.progress.SimulationProgress` (track segment completion across jobs)
 
 Workflow
 ~~~~~~~~
 
-- :py:class:`~polyzymd.workflow.daisy_chain.DaisyChainSubmitter` - Self-resubmitting SLURM job submission
-- :py:class:`~polyzymd.workflow.slurm.SlurmConfig` - SLURM configuration
+- :py:class:`~polyzymd.workflow.daisy_chain.DaisyChainSubmitter` (self-resubmitting SLURM job submission)
+- :py:class:`~polyzymd.workflow.slurm.SlurmConfig` (SLURM configuration)
 
 Restraints
 ~~~~~~~~~~
 
-- :py:class:`~polyzymd.core.restraints.RestraintDefinition` - Restraint specification
-- :py:class:`~polyzymd.core.restraints.AtomSelection` - Atom selection
-- :py:class:`~polyzymd.core.restraints.RestraintFactory` - Create restraints from config
+- :py:class:`~polyzymd.core.restraints.RestraintDefinition` (restraint specification)
+- :py:class:`~polyzymd.core.restraints.AtomSelection` (atom selection)
+- :py:class:`~polyzymd.core.restraints.RestraintFactory` (create restraints from config)
 
 Analysis
 ~~~~~~~~
 
-- :py:class:`~polyzymd.analyses.study.Study` - Every replicate of every condition as MDAnalysis universes
-- :py:func:`~polyzymd.analyses.functions.hydrogen_bonds` - Hydrogen-bond counts between two groups
-- :py:func:`~polyzymd.analyses.functions.residue_occlusion` - Polymer-protein contacts by occluded SASA
-- :py:class:`~polyzymd.analyses.timeseries.Timeseries` - Per-frame values of every replicate, from ``Study.timeseries``
-- :py:class:`~polyzymd.analyses.timeseries.ReplicateValues` - One value or labeled array per replicate, with ``summary()`` and ``compare()``
-- :py:class:`~polyzymd.analyses.universe.UniverseProvider` - Loads a replicate's universe and records its input files
-- :py:class:`~polyzymd.config.analysis_settings.PlotSettings` - Figure format, style preset, theme and condition colors
+- :py:class:`~polyzymd.analyses.study.Study` (every replicate of every condition as MDAnalysis universes)
+- :py:func:`~polyzymd.analyses.functions.hydrogen_bonds` (hydrogen-bond counts between two groups)
+- :py:func:`~polyzymd.analyses.functions.residue_occlusion` (polymer-protein contacts by occluded SASA)
+- :py:class:`~polyzymd.analyses.timeseries.Timeseries` (per-frame values of every replicate, from ``Study.timeseries``)
+- :py:class:`~polyzymd.analyses.timeseries.ReplicateValues` (one value or labeled array per replicate, with ``summary()`` and ``compare()``)
+- :py:class:`~polyzymd.analyses.universe.UniverseProvider` (loads a replicate's universe and records its input files)
+- :py:class:`~polyzymd.config.analysis_settings.PlotSettings` (figure format, style preset, theme, and condition colors)
 
 Comparison
 ~~~~~~~~~~
 
-- :py:class:`~polyzymd.analyses.protocols.ProtocolReport` - The report of ``polyzymd analyze`` and of ``summary()`` and ``compare()``
+- :py:class:`~polyzymd.analyses.protocols.ProtocolReport` (the report of ``polyzymd analyze`` and of ``summary()`` and ``compare()``)
 
-Quick Reference
+Quick reference
 ---------------
 
-Load Configuration
+Load configuration
 ~~~~~~~~~~~~~~~~~~
 
 .. code-block:: python
@@ -117,7 +117,7 @@ Load Configuration
     config = SimulationConfig.from_yaml("config.yaml")
     print(config.enzyme.name)
 
-Build System
+Build system
 ~~~~~~~~~~~~
 
 .. code-block:: python
@@ -127,7 +127,7 @@ Build System
     builder = SystemBuilder(config)
     interchange = builder.build(replicate=1)
 
-Run Simulation
+Run simulation
 ~~~~~~~~~~~~~~
 
 .. code-block:: python

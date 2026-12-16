@@ -1,15 +1,15 @@
-# Attach a dye, a label or another group
+# Attach a dye, a label, or another group
 
 ```{index} !attach, !conjugation, !click chemistry, !thiol-maleimide, !dye, !label
 ```
 
-Bond a small molecule to a protein residue: a fluorescent dye, a biotin, a
-lipid tail or any group you can write as SMILES.
+Bond a small molecule to a protein residue, such as a fluorescent dye, a
+biotin, a lipid tail, or any group you can write as SMILES.
 
 ## Step 1: Write the group
 
-Give the group as SMILES with `*` on the atom that bonds to the protein, and a
-residue name of up to three characters:
+Specify the group as SMILES with `*` on the atom that bonds to the protein, and
+a residue name of up to three characters:
 
 ```yaml
 fragment: {smiles: "*C(=O)CCCCCCC", resname: OC8}   # an octanoyl group
@@ -20,8 +20,8 @@ A group can also come from a PDB file with `CONECT` records
 
 ## Step 2: Prepare the residue
 
-PolyzyMD changes nothing you did not write. A Lys must lose a proton before
-its NZ can form an amide, so write that step first:
+PolyzyMD does not change anything you did not specify. A Lys must lose a proton
+before its NZ can form an amide, so write that step first:
 
 ```yaml
     modifications:
@@ -43,7 +43,7 @@ its NZ can form an amide, so write that step first:
 
 Without `reaction`, the `*` atom bonds to `atom_name` and one hydrogen leaves
 each side. With a reaction, the reaction decides which atoms bond, which
-leave and which bonds change order. mBuild names these reactions:
+leave, and which bonds change order. mBuild names these reactions:
 
 | `reaction` | Protein atom | Group |
 |---|---|---|
@@ -60,7 +60,7 @@ reaction: "[N:1]([H:2])[H].[C:3](=[O:4])[O][N]>>[N:1]([H:2])[C:3]=[O:4]"
 ```
 
 A click that closes a ring forms two bonds. Add `merge: true` to make the
-group part of the residue instead of a residue of its own:
+group part of the residue instead of a separate residue:
 
 ```yaml
       - attach:

@@ -3,7 +3,7 @@
 This section is for developers and scientific contributors who want to extend
 PolyzyMD, understand the codebase, or add new capabilities.
 
-## Start Here
+## Start here
 
 - [Set Up a Contributor Environment](setup.md)
 - [Contributing to PolyzyMD](contributing.md)
@@ -19,7 +19,7 @@ run on every replicate by `Study.timeseries` or `Study.per_replicate`.
 it; [Study API](../reference/study_api.md) describes
 the study API in full.
 
-## Contributor Mindset
+## Contributor mindset
 
 Use this section when you need to understand internal design, extension points,
 or project maintenance patterns. For command lookup, switch to

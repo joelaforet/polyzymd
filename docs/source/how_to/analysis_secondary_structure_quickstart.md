@@ -30,7 +30,7 @@ classes:
 - `simplified` (default): `helix`, `strand`, and `coil`.
 - `full`: the eight DSSP classes, such as `alpha_helix` and `3_10_helix`.
 
-MDTraj gives `NA` to a residue that it cannot assign, for example a residue
+MDTraj assigns `NA` to a residue that it cannot classify, for example a residue
 without a backbone atom. PolyzyMD counts it as `unassigned` and prints a
 warning. For each replicate, the value of a class for a residue is the fraction
 of production frames in that class. For the table of classes, see
@@ -47,7 +47,7 @@ Before you run the analysis, check these points:
 
 ## From the command line
 
-In a {term}`study`, give the study folder. The study names the conditions,
+In a {term}`study`, pass the study folder. The study names the conditions,
 the control, and the equilibration window. The results go to
 `<study>/results/secondary_structure/`:
 
@@ -55,7 +55,7 @@ the control, and the equilibration window. The results go to
 polyzymd analyze secondary_structure --study my_study
 ```
 
-For a quick look without a study, give the `config.yaml` of each condition
+For a quick look without a study, pass the `config.yaml` of each condition
 instead. The results then go to the current folder:
 
 ```bash
@@ -65,8 +65,8 @@ polyzymd analyze secondary_structure -c noPoly/config.yaml -c SBMA50/config.yaml
 
 The first `-c` is the control. One pass over each replicate gives every class
 of the scheme. By default, the scheme is `simplified` and the report shows
-`helix`. This is the fraction of residue-frames in helix: the mean over
-residues of the helix fraction of each residue. PolyzyMD compares each
+`helix`. This is the fraction of residue-frames in helix, computed as the mean
+over residues of each residue's helix fraction. PolyzyMD compares each
 condition with the control by Welch's t test. It corrects the p values with the
 {term}`Benjamini-Hochberg` method.
 
@@ -152,7 +152,7 @@ print(rows["helix"].compare(control="No polymer").to_agent_text())  # residue by
 
 `dssp_occupancy(atoms, frames)` returns one row for each class of
 `DSSP_SIMPLIFIED` (helix, strand, coil, and unassigned), with one column for
-each residue. For the eight classes, give `simplified=False` and
+each residue. For the eight classes, pass `simplified=False` and
 `parts=list(DSSP_CLASSES)`. `DSSP_GROUPS` lists the full classes that each
 simplified class joins. `parts=` makes each row a separate result.
 `over_labels("mean")` turns a residue profile into one value per replicate. To

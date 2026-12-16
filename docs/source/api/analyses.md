@@ -7,8 +7,8 @@ listed in {doc}`../reference/analysis_functions`, and
 
 | Module | What it holds |
 |---|---|
-| `polyzymd.analyses.study` | `Study`, `Condition`, and `Replicate`: every replicate of every condition as an MDAnalysis `Universe` with its equilibration window removed |
-| `polyzymd.analyses.project` | `Project`: the studies of `project.yaml`, and their stored results in one table |
+| `polyzymd.analyses.study` | `Study`, `Condition`, and `Replicate`, representing every replicate of every condition as an MDAnalysis `Universe` with its equilibration window removed |
+| `polyzymd.analyses.project` | `Project`, representing the studies of `project.yaml` and their stored results in one table |
 | `polyzymd.analyses.timeseries` | `Study.timeseries` and `Study.per_replicate`, the stored `Timeseries` and `ReplicateValues`, their summaries and comparisons |
 | `polyzymd.analyses.figures` | Figures drawn from stored values |
 | `polyzymd.analyses.reference` | Reference structures (frame, centroid, average, or file) for RMSD, RMSF, and native contacts |
@@ -123,5 +123,5 @@ listed in {doc}`../reference/analysis_functions`, and
 
 ## Related API pages
 
-- {doc}`analyses_shared`: trajectory loading, statistics, plotting, and selection helpers
-- {doc}`config`: `PlotSettings` and the other plot settings models
+- {doc}`analyses_shared` (trajectory loading, statistics, plotting, and selection helpers)
+- {doc}`config` (`PlotSettings` and the other plot settings models)

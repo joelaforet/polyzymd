@@ -89,8 +89,8 @@ comparison:
   first condition when it reads the file, and stores them in each report.
   A different first condition can change the control, and then makes the
   stored reports stale for `polyzymd study freeze`.
-- When the control of a stratum has no values, for example no polymer atoms
-  for a polymer analysis, the conditions of that stratum are summarized and
+- When the control of a stratum doesn't have any values, for example no polymer
+  atoms for a polymer analysis, the conditions of that stratum are summarized and
   not compared, with a warning. The other strata are compared.
 - `--label` with conditions of several strata must include the control of
   each; PolyzyMD names the controls to add.
@@ -139,7 +139,7 @@ publishing: 3 gaps (polyzymd study check --publish)
 - With `--production`, it reads the trajectory headers and segments of each
   replicate, but no frames. This takes seconds for a few replicates and
   minutes for long chains of segments. When it cannot read a replicate's
-  trajectory, the condition line has no production part and no warning.
+  trajectory, the condition line doesn't include a production length or a warning.
 - The production length of each condition gives the longest equilibration
   window that you can use. It also shows whether the conditions were
   simulated for the same time.
@@ -176,8 +176,8 @@ The results of each run go to `my_study/results/<run>/`:
 | `figures/` | The figures |
 | `slurm/` | The scripts and logs of `--submit` |
 
-Two runs of one analysis keep separate stored results. So a change from
-`contacts` to `contacts_4A` recomputes nothing.
+Two runs of one analysis keep separate stored results. So switching from
+`contacts` to `contacts_4A` doesn't recompute anything.
 
 The console shows only the report and the warnings. The full log, with
 library messages, goes to `my_study/logs/polyzymd-analyze-<time>.log`. The
@@ -210,8 +210,9 @@ warning: the conditions were analyzed up to different times (No polymer 456.4 ns
 A production segment that `progress.json` records as running is still being
 written. By default `analyze` leaves it out, so a stored result never depends
 on where the last write stopped. A replicate whose only production segment is
-still running then has no frames to read: it is left out of its condition, the
-report lists it under `excluded_replicates`, and the report is `partial`.
+still running then doesn't have any frames to read. It is left out of its
+condition, the report lists it under `excluded_replicates`, and the report is
+`partial`.
 Replicates you name with `replicates:` or `--replicates` are kept, so such a
 replicate is then an error rather than a gap. When
 every replicate of a condition is in that state, `analyze` stops and says so.
@@ -311,7 +312,7 @@ Each key of `selections:` is a keyword argument of the function. Here,
 | `labels: returned` | For a `per_replicate` function that returns `(labels, values)`, such as one value per residue |
 | `parts: [area, contacts]` | For a function that measures several quantities in one pass; see below |
 | `missing: .nan` | With `labels: returned`, the value for a label that other replicates returned and this replicate did not; see below |
-| `allow_empty: true` | Passes a selection that matches no atoms as an empty `AtomGroup`; see below |
+| `allow_empty: true` | Passes a selection that doesn't match any atoms as an empty `AtomGroup`; see below |
 
 | `kind` | PolyzyMD calls the function | The function returns |
 |---|---|---|
@@ -332,8 +333,8 @@ report, with a message.
 **`allow_empty: true`** An example is a polymer selection in a control
 without polymer. The function then decides the value, for example `0.0` when
 `len(polymer) == 0`. Without `allow_empty`, such a replicate stops the run,
-with a message. The shipped `contacts` and `hydrogen_bonds` analyses need no
-such setting: they report 0 for a replicate without polymer.
+with a message. The shipped `contacts` and `hydrogen_bonds` analyses don't need
+this setting because they report 0 for a replicate without polymer.
 
 ### Label per-frame values by time
 
@@ -362,7 +363,7 @@ recomputes the results at the next analysis:
   function reads there.
 
 No other file counts. Notes, figures, PDFs, or a copied trajectory in
-`analyses/` change no result, and PolyzyMD reads none of them. The analysis
+`analyses/` don't change any result, and PolyzyMD doesn't read them. The analysis
 log names the files that it leaves out, so a data file outside `data/` is
 easy to find. Hidden folders (`.git`, `.pixi`, `.venv`), `results/`,
 `logs/`, `deposit/`, `conditions/`, `figures/`, job folders, and the folders
@@ -381,7 +382,7 @@ file before it reads any trajectory.
 
 `Study("study.yaml")` reads the stored results without loading any
 trajectory. So a figure script or notebook in `figures/` works on a copy of
-the study folder that has no trajectories:
+the study folder that doesn't have trajectories:
 
 ```python
 import polyzymd as pz

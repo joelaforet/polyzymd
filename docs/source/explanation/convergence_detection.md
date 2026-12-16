@@ -17,7 +17,7 @@ statistic.
 The pymbar equilibration diagnostic was added with the study API.
 ```
 
-## What Is Convergence in MD?
+## What is convergence in MD?
 
 A simulation has *converged* when its observable of interest has stopped
 drifting and is sampling from a stationary distribution. In the RMSD context,
@@ -27,11 +27,11 @@ a fluctuating plateau rather than continuing to increase or decrease.
 Convergence is **not the same as equilibration**. Equilibration refers to the
 initial transient period after simulation launch, during which the system
 relaxes from its starting configuration. Convergence refers to the state of
-the production region itself: whether the trajectory has sampled long enough
+the production region itself, meaning whether the trajectory has sampled long enough
 that running averages are stable and the statistical properties of the
 observable are no longer evolving.
 
-## Why It Matters
+## Why it matters
 
 Conclusions drawn from non-converged simulations of an equilibrium property are
 unreliable. If the RMSD is still drifting upward, the mean RMSD and its
@@ -52,7 +52,7 @@ replicate-level quantities. PolyzyMD computes every metric whatever the
 diagnostic says; the diagnostic tells you how to read the result.
 ```
 
-## Visual Indicators of Convergence
+## Visual indicators of convergence
 
 Before any automated tool, researchers assess convergence by inspecting
 timeseries plots. Signs that a trajectory has converged include:
@@ -124,7 +124,7 @@ tests are identical with it on or off.
   test in PolyzyMD comes from the spread between independent replicates, and
   no single-replicate diagnostic replaces that.
 
-## Relationship to Equilibration Time
+## Relationship to equilibration time
 
 The equilibration window and the diagnostic address related but distinct
 concerns:
@@ -139,7 +139,7 @@ concerns:
   window, still looks like it is relaxing. It can help *inform* the choice of
   window, but PolyzyMD never changes the window itself.
 
-In practice the two are complementary: set the window conservatively from
+In practice the two are complementary. Set the window conservatively from
 visual inspection of the time series, then read the diagnostic as an
 independent consistency check.
 
@@ -167,7 +167,7 @@ Root Mean Square Deviation Possible?" *Journal of Computational Biology*
 
 Analysis of RMSD-based convergence criteria and their reliability.
 
-## See Also
+## See also
 
 - {doc}`/how_to/analysis_rmsd_quickstart`: RMSD quick start
 - {doc}`/explanation/analysis_rmsd_best_practices`: RMSD interpretation and best practices

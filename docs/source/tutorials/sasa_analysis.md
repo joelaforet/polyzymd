@@ -6,7 +6,7 @@
 - **You will learn:** how the atoms in a SASA calculation (its context) show
   how much of the protein a polymer shields, and how to compute a new
   quantity from two time series in Python.
-- **You need:** the project of {doc}`analysis_complete_workflow`, with the
+- **You need:** the project from {doc}`analysis_complete_workflow`, with the
   `Water` and `SBMA` conditions. No new simulation.
 - **Time:** about 10 minutes.
 :::
@@ -19,7 +19,7 @@ between the conditions.
 
 You learn these steps:
 
-1. Give an analysis settings in `project.yaml`.
+1. Configure analysis settings in `project.yaml`.
 2. Report two results of SASA with `--run`.
 3. Compute a new quantity from two time series with `Timeseries.transform`.
 4. Find the figures to check first.
@@ -32,7 +32,7 @@ project folder, `~/pz_quickstart`, with the conditions `Water` and `SBMA`.
 :::{admonition} Environment setup
 :class: tip
 
-Run every command of this tutorial in the `build` environment. From the
+Run every command in this tutorial in the `build` environment. From the
 repository root, activate it once:
 
 ```bash
@@ -63,9 +63,9 @@ polymer covers part of the protein surface.
 
 Trp-cage with two SBMA 5-mers, as `examples/polymer` builds them (the
 system of the `SBMA` condition) (left), and the same view without the chains (right), with the
-surface of every protein atom the chains cover in vermillion: atoms whose
+surface of every protein atom the chains cover colored vermillion (atoms whose
 SASA is smaller with `protein or resname SBM` in the context than with
-`protein` alone. In this structure the chains cover 171 Å² of the
+`protein` alone). In this structure the chains cover 171 Å² of the
 1874 Å² of the protein, computed with the SASA code of `polyzymd analyze
 sasa`.
 ```
@@ -201,9 +201,9 @@ warning: condition Water has the same mean_covered in every replicate, so its in
 verdict: SBMA larger mean_covered than Water (delta +348.4 A^2, 95% CI 210.4 to 486.4, p_adj 0.008367, p 0.008367, n 3 vs 3; little power: Water has the same value in every replicate)
 ```
 
-Python also prints warnings of MDAnalysis and one that says the bytecode of
-`np.subtract` is hashed, because it has no source file. They do not change
-the values.
+Python also prints warnings from MDAnalysis and a warning that the bytecode of
+`np.subtract` is hashed, because it doesn't have a source file. They do not
+change the values.
 
 `SBMA` covers about 350 Å² of the protein surface. Step 3 compared the SASA
 of `SBMA` with that of `Water`. The covered area subtracts the SASA of the

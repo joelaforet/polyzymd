@@ -1,4 +1,4 @@
-# Analysis Shared Utilities
+# Analysis shared utilities
 
 This reference page documents contributor-facing utilities in
 `polyzymd.analyses.shared`. These modules provide reusable building blocks for

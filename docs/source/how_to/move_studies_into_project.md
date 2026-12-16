@@ -15,8 +15,8 @@ old/
 └── rml333/    study.yaml  analyses/  results/
 ```
 
-In this paper, each study is one enzyme at one temperature: `lipa363` is
-lipase A at 363 K. That is one layout, not a rule. A study holds every
+In this paper, each study is one enzyme at one temperature. For example,
+`lipa363` is lipase A at 363 K. That is one layout, not a rule. A study holds every
 condition that shares one analysis frame (residue numbering, reference
 structures, regions, equilibration window, and control). So one study can
 vary the temperature and the polymer composition together, with factors such
@@ -41,7 +41,7 @@ works too. The quickstart uses it.
 :::
 
 **You need:** the old study folders, and their simulation configs where the old
-`study.yaml` files point. The trajectories need not be on this machine.
+`study.yaml` files point. The trajectories don't need to be on this machine.
 
 ## 1. Create the project
 
@@ -81,7 +81,7 @@ Each `study.yaml` is full of `TODO`s to fill in.
 ## 2. Add the conditions of each study
 
 For each old study, add its conditions in the order the old `study.yaml` lists
-them: the first is the control. `--config` copies the config, with the input
+them. The first condition is the control. `--config` copies the config, with the input
 files it names, into the new study:
 
 ```bash
@@ -112,7 +112,7 @@ for study in ("lipa363", "calb343", "rml333"):
 `conditions:` in `Paper_1/lipa363/study.yaml` lists them in order.
 
 To record what varies between conditions, for trend tests and plots, give
-each polymer condition its factor (the control has none):
+each polymer condition its factor (the control doesn't have one):
 
 ```yaml
 conditions:
@@ -165,8 +165,8 @@ regions:
   active_site_5A: resid 10 11 74-80 101-105 128-137 153-159
 ```
 
-Give the same region the same name in every study: `core` is LipA's core in
-`lipa363` and RML's in `rml333`.
+Give the same region the same name in every study. For example, `core` is
+LipA's core in `lipa363` and RML's core in `rml333`.
 
 ## 6. Move the analyses
 
@@ -227,7 +227,8 @@ cp -r old/lipa363/results Paper_1/lipa363/
 `add-condition --config` wrote where each condition's runs are into the
 study's `data.local.yaml` when it found them in the config's
 `scratch_directory`. The copied configs write new runs into `Paper_1/runs/`.
-If `polyzymd project check` finds no runs for a condition, for each study run:
+If `polyzymd project check` doesn't find any runs for a condition, run this
+command for each study:
 
 ```bash
 polyzymd study locate /path/to/the/runs --study Paper_1/lipa363
@@ -243,9 +244,9 @@ polyzymd project check Paper_1
 
 **Success looks like:** one `analysis <run>: studies ...` line per project
 analysis, naming the studies that run it, then each study's check with its
-structures, regions, and conditions, and no `error:` line. A name a study does
-not define is an error naming the study and the analysis: define it in that
-study, or limit the analysis with `studies:`.
+structures, regions, and conditions, and no `error:` line. If a study doesn't
+define a referenced name, `check` reports an error naming the study and the
+analysis. Define the name in that study, or limit the analysis with `studies:`.
 
 Then rerun the analyses:
 

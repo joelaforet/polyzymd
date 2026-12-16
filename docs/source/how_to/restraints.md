@@ -12,15 +12,15 @@ The restraint of the shipped example `examples/ligand_restraint`: benzene
 (orange) in the cavity of T4 lysozyme L99A. A flat-bottom restraint holds
 benzene's atom `C1x` within 6.5 Å of the Cβ of Ala 99 (blue); the dashed line
 joins the two atoms, and the shaded sphere marks the 6.5 Å inside which the
-restraint applies no force. Side chains within 5 Å of benzene are gray.
+restraint doesn't apply any force. Side chains within 5 Å of benzene are gray.
 ```
 
-A distance restraint acts in every phase of the run, production included. It
-has no per-stage setting. To hold a substrate in one equilibration stage only,
-use a position restraint in that stage instead: see
-{ref}`restrain-substrate-one-stage`.
+A distance restraint acts in every phase of the run, production included, and
+doesn't have a per-stage setting. To hold a substrate in one equilibration
+stage only, use a position restraint in that stage instead (see
+{ref}`restrain-substrate-one-stage`).
 
-Distance restraints need `engine: openmm`: the GROMACS engine does not apply
+Distance restraints require `engine: openmm`. The GROMACS engine doesn't apply
 them, so `validate` refuses an enabled restraint with `engine: gromacs`.
 Position restraints work on both engines. On GROMACS, see
 {doc}`../reference/configuration` for the groups it can restrain.
@@ -69,10 +69,10 @@ solute entry (a solute without a `name` is named after its type, such as
 
 ```{important}
 The atoms of a small molecule carry an `x` suffix in the built system. An SDF
-file usually has no atom names, so OpenFF names each atom by its element
+file usually doesn't have atom names, so OpenFF names each atom by its element
 symbol, its count among the atoms of that element in the SDF's atom order, and
 `x`: `C1x`, `C2x`, ..., `O1x`, `H1x`. Write `name C1x`, not `name C1`. `C1x` is
-the first carbon of the SDF, which need not be the atom a crystal structure
+the first carbon of the SDF, which isn't necessarily the atom a crystal structure
 calls `C1`. An SDF that names every atom in an `atom.prop._Name` data field,
 with no two names alike, keeps its names. `polyzymd validate` checks each
 `name` in a small-molecule selection against the SDF and lists the names the
@@ -96,7 +96,7 @@ table below. The most useful selectors are:
 | `resid` | residue number | `resid 76` |
 | `resname` | residue name | `resname LIG` |
 | `name` | atom name | `name OG` |
-| `pdbindex` | Position in the built system, counted from 1 (MDAnalysis `bynum`, PyMOL `index`). It is not the PDB ATOM serial: the built PDB has a TER record after every chain and molecule, and each TER takes a serial, so serials run ahead of positions after the first chain. Analyses read `pdbindex` the same way. | `pdbindex 2740` |
+| `pdbindex` | Position in the built system, counted from 1 (MDAnalysis `bynum`, PyMOL `index`). It is not the PDB ATOM serial. The built PDB has a TER record after every chain and molecule, and each TER takes a serial, so serials run ahead of positions after the first chain. Analyses read `pdbindex` the same way. | `pdbindex 2740` |
 | `index` | OpenMM atom index, 0-indexed | `index 2739` |
 | `chain` | chain identifier | `chain A` |
 
@@ -110,13 +110,13 @@ Combine them with `and`, `or`, `not`, and parentheses. Write a range as
   such as `index 6 x`, is refused with an error that names the selection.
 - Each restraint selection must match exactly one atom. Otherwise the build
   stops with `Restraint '<name>' requires exactly one atom per selection. Got
-  <n> for atom1, <m> for atom2`. A selection that matches no atom stops with
+  <n> for atom1, <m> for atom2`. A selection that doesn't match any atom stops with
   `No atoms match selection: '<selection>' in component '<component>'`,
   followed by the atom names of that component.
 
 ```{warning}
 Set `component` to the solute that holds the atom. A selection inside the wrong
-component matches no atom, or another atom with the same residue number and name.
+component doesn't match any atom, or matches another atom with the same residue number and name.
 ```
 
 ```{important}
@@ -133,7 +133,7 @@ analysis definitions accordingly.
 For a small molecule, the names follow from its SDF (see
 {ref}`restraint-ligand-atom-names`). For anything else, or to check a name,
 build the system and inspect `solvated_system.pdb`. A restraint whose selection
-matches no atom stops the build before it writes any file, so set
+doesn't match any atom stops the build before it writes any file, so set
 `enabled: false` on the restraint for this first build:
 
 ```bash
@@ -141,7 +141,7 @@ pixi run -e build polyzymd build -c config.yaml
 ```
 
 Then open the solvated structure in PyMOL and read the atom's `index` (for example
-`iterate sele, print(index)`), not its `ID`: `ID` is the PDB serial, which skips a
+`iterate sele, print(index)`), not its `ID`. `ID` is the PDB serial, which skips a
 number at every TER record, so after the first chain it is larger than `pdbindex`.
 Use the built system, not the original ligand or protein input file.
 
@@ -200,7 +200,7 @@ simulation_phases:
       # ... no position_restraints: the substrate moves freely
 ```
 
-Production has no position restraints. The OpenMM run log prints
+Production doesn't have position restraints. The OpenMM run log prints
 `Removing N position restraint force(s) for next stage` when a stage ends.
 See {doc}`equilibration` for the other groups.
 
@@ -248,19 +248,19 @@ restraints:
 
 ## Troubleshooting
 
-### no atoms match the selection
+### No atoms match the selection
 
 The error lists the atom names of the component. A small-molecule atom name
 ends in `x` (`C1x`, not `C1`; see {ref}`restraint-ligand-atom-names`). Check
 residue numbering, atom names, and chain identity in the built PDB.
-Remember that the protein is renumbered from 1: a PDB whose first residue is
+Remember that the protein is renumbered from 1. A PDB whose first residue is
 number 5 shifts every `resid` down by 4 relative to the crystal numbering.
 
-### selection matches more than one atom
+### Selection matches more than one atom
 
 Make the selection more specific by adding `name`, `chain`, or `pdbindex`.
 
-### restraint seems to do nothing
+### Restraint seems to do nothing
 
 Check that:
 

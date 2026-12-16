@@ -35,8 +35,8 @@ at the version that made the build.
 }
 ```
 
-`10.5281/zenodo.23680214` is PolyzyMD's concept DOI on Zenodo: it always resolves to the
-newest release. Each release also has a DOI of its own, listed on its Zenodo
+`10.5281/zenodo.23680214` is PolyzyMD's concept DOI on Zenodo; it always resolves to the
+newest release. Each release also has its own DOI, listed on its Zenodo
 page; version 1.3.0 is
 [`10.5281/zenodo.23680215`](https://doi.org/10.5281/zenodo.23680215).
 
@@ -74,7 +74,7 @@ more method, add an entry there and the reference here.
   Gilson, M. K. and Eastman, P. K. (2018). Escaping atom types in force fields
   using direct chemical perception. *Journal of Chemical Theory and
   Computation*, 14(11), 6076-6092. doi:10.1021/acs.jctc.8b00640, and its
-  release, doi:10.5281/zenodo.597754; Interchange, which has no paper, with
+  release, doi:10.5281/zenodo.597754; Interchange, which does not have a paper, with
   its release, doi:10.5281/zenodo.8147764; and the Open Force Field
   Initiative with Wang, L., Behara, P. K., Thompson, M. W., Gokey, T.,
   Wang, Y., Wagner, J. R., Cole, D. J., Gilson, M. K., Shirts, M. R. and
@@ -96,32 +96,32 @@ more method, add an entry there and the reference here.
 - Martínez, L., Andrade, R., Birgin, E. G. and Martínez, J. M. (2009).
   PACKMOL: a package for building initial configurations for molecular
   dynamics simulations. *Journal of Computational Chemistry*, 30(13),
-  2157-2164. doi:10.1002/jcc.21224. Used by every build: Packmol places the
+  2157-2164. doi:10.1002/jcc.21224. Used by every build, as Packmol places the
   water, co-solvents, and polymer chains.
 - Machado, M. R. and Pantano, S. (2020). Split the charge difference in two!
   A rule of thumb for adding proper amounts of ions in MD simulations.
   *Journal of Chemical Theory and Computation*, 16(3), 1367-1372.
-  doi:10.1021/acs.jctc.9b00953. Used by `solvent.ions.ionic_strength`: the
+  doi:10.1021/acs.jctc.9b00953. Used by `solvent.ions.ionic_strength`, where the
   neutralizing charge is split between Na+ and Cl-, so the counter-ions count
   toward the ionic strength.
 - Klein, C., Sallai, J., Jones, T. J., Iacovella, C. R., McCabe, C. and
   Cummings, P. T. (2016). A hierarchical, component based approach to
   screening properties of soft matter. In *Foundations of Molecular Modeling
   and Simulation* (Molecular Modeling and Simulation), 79-92. Springer
-  Singapore. doi:10.1007/978-981-10-1128-3_5. Used by dynamic polymers:
+  Singapore. doi:10.1007/978-981-10-1128-3_5. Used by dynamic polymers, where
   mBuild builds the coordinates of each chain, and applies the mutations and
   modifications of a protein (`mbuild.biopolymers`). PolyzyMD installs mBuild
   from github.com/joelaforet/mbuild (tag `biopolymers-v0.1.0`); the build
   record names its commit.
 - openff-pablo, <https://github.com/openforcefield/openff-pablo> (v0.2.2).
-  The audit's independent reading of a modified protein: it reads the built
+  The audit's independent reading of a modified protein; it reads the built
   structure into OpenFF with residue definitions for the attached groups and
-  crosslinks. It has no journal article; "Methods to cite" names it with its
+  crosslinks. It does not have a journal article; "Methods to cite" names it with its
   version, and the build record names its commit.
 
 ## Force fields, water, ions, and charge models
 
-The build cites each force-field file by its name: ff14SB for
+The build cites each force-field file by its name, citing ff14SB for
 `ff14sb_off_impropers_*.offxml` (the OpenFF port of Amber ff14SB), the Sage
 paper for `openff-2.*.offxml`, and the Parsley paper for `openff-1.*.offxml`.
 The Sage paper describes 2.0.0; PolyzyMD cites it for every Sage 2 release.
@@ -194,7 +194,7 @@ For any other file, cite its source.
   `AshGC (OpenFF NAGL model <file>)`.
 - Other OpenFF NAGL models,
   <https://github.com/openforcefield/openff-nagl-models>. Models before 1.0
-  have no journal article; cite the model file the build names and its
+  do not have a journal article; cite the model file the build names and its
   release.
 - Wang, Y., Pulido, I., Takaba, K., Kaminow, B., Scheen, J., Wang, L. and
   Chodera, J. D. (2024). EspalomaCharge: machine learning-enabled ultrafast
@@ -275,7 +275,7 @@ turn that count into an error bar.
   Molecular Science 1:5067. doi:10.33011/livecoms.1.1.5067
 - Hurlbert, S. H. (1984). Pseudoreplication and the design of ecological field
   experiments. Ecological Monographs 54:187-211. doi:10.2307/1942661 (the
-  experimental unit: trends over a condition factor are fitted on condition
+  experimental unit; trends over a condition factor are fitted on condition
   means)
 - Lazic, S. E. (2010). The problem of pseudoreplication in neuroscientific
   studies: is it affecting your analysis? BMC Neuroscience 11:5.

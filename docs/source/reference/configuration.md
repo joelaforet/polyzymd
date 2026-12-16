@@ -5,7 +5,7 @@
 
 This document describes all configuration options for PolyzyMD YAML files.
 
-## Configuration Structure
+## Configuration structure
 
 A complete configuration file has these sections:
 
@@ -25,7 +25,7 @@ openmm: { ... }             # Optional (has defaults; read when engine is openmm
 gromacs: { ... }            # Optional (has defaults; read when engine is gromacs)
 ```
 
-PolyzyMD assumes no force field, charge model, or water model. Every solute
+PolyzyMD does not assume a force field, charge model, or water model. Every solute
 and the solvent name their own, so each choice is on record in the config
 that built the system. The physics audit then checks that the built system
 carries exactly these choices; see {doc}`physics_checks` and
@@ -75,7 +75,7 @@ charged with `nagl` must name the same model in this release. Co-solvent
 charges are cached per model, so a change never reuses charges from another
 model.
 
-`nagl` and OpenFF charging need no extra program. `am1bcc` depends on
+`nagl` and OpenFF charging do not need an extra program. `am1bcc` depends on
 AmberTools, which is not in every pixi environment (in particular macOS NumPy 2
 environments). `validate` refuses `nagl` for elements other than H, C, N, O,
 F, P, S, Cl, Br, and I, and a method whose software is not installed.
@@ -119,18 +119,18 @@ release, not for production. The example names the newest candidate the
 pixi environments install (`openff-forcefields` 2026.09.0); earlier
 candidates such as `openff_no_water-3.0.0-alpha0.offxml` are still accepted. It parameterizes the whole protein component,
 mutations and modifications included, and NAGL charges the whole molecule, so
-the protein takes no `modification_parameters` and has no per-site domains.
+the protein does not take `modification_parameters` and does not have per-site domains.
 The one exception is a benchmarking hybrid: `modification_parameters` with a
 GLYCAM06j `glycan` set and nothing else gives each glycan GLYCAM06j (see the
 Rosemary how-to).
 It must be the protein's only force field file. The audit warns that it is an
 alpha release (`parameters.rosemary_alpha`). OpenFF pairs Rosemary with OPC3
-water: set `solvent.water.model: opc3`, or the build fails
+water; set `solvent.water.model: opc3`, or the build fails
 `solvent.rosemary_water` (see {doc}`../how_to/rosemary`).
 
 PolyzyMD reads the force field file, not its name, to decide which charges
-apply: a file with protein library charges (ff14SB) takes
-`{method: library}`; a file that charges with NAGL and has no protein library
+apply. A file with protein library charges (ff14SB) takes
+`{method: library}`; a file that charges with NAGL and does not have protein library
 charges (Rosemary, under any name or path) takes `{method: nagl, model: ...}`.
 The declared model is the one used, even if the file names another. PolyzyMD
 1.4 charges every NAGL component with one model per build, so the protein's
@@ -169,9 +169,9 @@ residues, read from `glycan_library` (default `structures/glycans`, files
 
 | Entry | Fields |
 |-------|--------|
-| mutation | `to`: a CCD code, `{smiles, resname}` (a side chain, `*` bonds to CA) or `{ccd_file}`; `stereo`: `L` or `D` |
+| mutation | `to`: a CCD code, `{smiles, resname}` (a side chain, `*` bonds to CA), or `{ccd_file}`; `stereo`: `L` or `D` |
 | `deprotonate`, `protonate` | `atom_name`: the atom that loses or gains H |
-| `attach` | `type` (glycan, polymer, generic), `atom_name` (a glycan defaults to Asn ND2, Ser OG or Thr OG1), `fragment` (`{smiles, resname}`, `{pdb_path}`, `{ccd, link_atom}` or `{polymer}`), `reaction` (mBuild named reaction or SMARTS), `attach_at` (polymer fragments), `fragment_atom_name` and `fragment_resnum` (a glycan defaults to C1 of the first residue with one), `leaving_atom_names`, `fragment_leaving_atom_names`, `merge`, `bond_order`, `name` (4 characters; default `G001`, `P001`, `M001` in order) |
+| `attach` | `type` (glycan, polymer, generic), `atom_name` (a glycan defaults to Asn ND2, Ser OG, or Thr OG1), `fragment` (`{smiles, resname}`, `{pdb_path}`, `{ccd, link_atom}`, or `{polymer}`), `reaction` (mBuild named reaction or SMARTS), `attach_at` (polymer fragments), `fragment_atom_name` and `fragment_resnum` (a glycan defaults to C1 of the first residue with one), `leaving_atom_names`, `fragment_leaving_atom_names`, `merge`, `bond_order`, `name` (4 characters; default `G001`, `P001`, `M001` in order) |
 
 A mutation to one of the 20 canonical residues (or its D form) stays on
 ff14SB. Every other mutation and every attachment makes a site: the side chain
@@ -180,8 +180,8 @@ the backbone keeps ff14SB. An OpenFF set takes NAGL charges on a capped model
 of the site; GLYCAM06j (glycans only) takes its own library charges.
 `polyzymd validate --plans` (`--format agent` for JSON) applies every change to
 the PDB and lists one row per site before anything is built.
-Each attachment is a segment of its own (`G001`, `P001`, `M001`) whose residues are
-numbered from 1, so select protein residues by segment: `segid PROT and resid 141-148`.
+Each attachment gets its own segment (`G001`, `P001`, `M001`) whose residues are
+numbered from 1, so select protein residues by segment, such as `segid PROT and resid 141-148`.
 Sites in `mutations:` and `modifications:` use the residue numbers of the input PDB; the
 written structures number the protein from 1 (as an unmodified build does), and restraints
 and analysis selections use those written numbers.
@@ -259,7 +259,7 @@ PolyzyMD supports two modes for polymer generation: **cached** (load from pre-bu
 For a complete guide on dynamic polymer generation, see {doc}`../how_to/dynamic_polymers`.
 ```
 
-### Basic Configuration (Cached Mode)
+### Basic configuration (cached mode)
 
 ```yaml
 solutes:
@@ -283,7 +283,7 @@ solutes:
 
 The entry is one item of `solutes:`; all its keys are indented under the `-`.
 
-### Dynamic Generation Configuration
+### Dynamic generation configuration
 
 To build chains from monomer SMILES (without pre-built SDF files), give each
 monomer as its repeat unit with `*` on the two linking atoms, and the caps
@@ -321,7 +321,7 @@ retains its C=C double bond:
     cache_directory: ".polymer_cache"
 ```
 
-### All Polymer Options
+### All polymer options
 
 | Field | Type | Required | Default | Description |
 |-------|------|----------|---------|-------------|
@@ -361,7 +361,7 @@ sequence:
   fixed: {7: NHS}      # NHS in the middle of the 13 positions; the rest drawn
 ```
 
-### Packing Options (`packing`)
+### Packing options (`packing`)
 
 | Field | Type | Required | Default | Description |
 |-------|------|----------|---------|-------------|
@@ -399,11 +399,11 @@ A rhombic-dodecahedron brick is one edge long along `x` and `y`, but only
 `sqrt(2)/2` (0.707) edges tall along `z`. The missing corners are supplied by
 the periodic images. If the solute's bounding box would come closer than
 `solvent.box.tolerance` to a brick face, the edge grows until it fits. The
-build log and `build --dry-run` print the edge, the brick and the clearance to
+build log and `build --dry-run` print the edge, the brick, and the clearance to
 each brick face.
 ```
 
-### Monomer Specification
+### Monomer specification
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
@@ -415,19 +415,19 @@ each brick face.
 
 ### Charges
 
-Cached chains carry their charges in the SDF files: write
+Cached chains carry their charges in the SDF files; write
 `charges: {method: preset}`. Dynamically generated chains are charged when
-they are made: write `nagl` (with `model`), `am1bcc`, or `espaloma`. `validate`
+they are made; write `nagl` (with `model`), `am1bcc`, or `espaloma`. `validate`
 refuses any other combination, so the config never names a charge source the
 build did not use. See [Charges](#charges).
 
-### No Polymers
+### No polymers
 
 Leave the polymer entry out of `solutes:`.
 
 ---
 
-## Solvent Configuration
+## Solvent configuration
 
 ```yaml
 solvent:
@@ -451,8 +451,8 @@ solvent:
 `force_field` names the file that parameterizes water, ions, and co-solvents;
 Sage carries the TIP3P water and the ion parameters. With `water.model: opc3`,
 the water and ions take their parameters from `opc3.offxml` instead (see
-[Water Models](#water-models)). `water.model` is
-required: PolyzyMD assumes no water model. Water and co-solvents carry
+[Water models](#water-models)). `water.model` is
+required; PolyzyMD does not assume a water model. Water and co-solvents carry
 segment ID `SOL` (co-solvents are told apart by residue name) and ions `ION`.
 
 `nacl_concentration` sets the number of NaCl pairs. With `neutralize: true`,
@@ -461,7 +461,7 @@ added on top of the salt, as OpenMM `Modeller` and `gmx genion -neutral` do.
 
 `ionic_strength` (mol/L) replaces `nacl_concentration` when the target is the
 ionic strength of the whole box, for example to match a buffer. The counter-ions
-then count toward it: for a total of N monovalent ions and a solute charge Q,
+then count toward it. For a total of N monovalent ions and a solute charge Q,
 the build adds (N - Q)/2 Na+ and (N + Q)/2 Cl-, the split of Machado and
 Pantano (J. Chem. Theory Comput. 2020, 16, 1367; cite it when you use
 `ionic_strength`, see {doc}`references`). N comes from
@@ -470,13 +470,13 @@ water-equivalent count as the NaCl pairs, and is never below |Q|, so the box
 is always neutral. Charged co-solvents, such as a surfactant, count toward it
 with their charge z (I = 1/2 sum c z^2), as do counter-ions written in their
 SMILES; NaCl fills the rest and neutralizes the box. This is the formal ionic
-strength of the molecules added: a surfactant above its critical micelle
+strength of the molecules added; a surfactant above its critical micelle
 concentration binds part of its counter-ions, which the formula does not
 model. It needs `neutralize: true`. Example: 50 mM sodium phosphate at pH 7.5 has an
 ionic strength of about 0.13 M, so `ionic_strength: 0.13` gives the box that
 buffer's ionic strength with NaCl.
 
-NaCl is the only salt the build adds: `validate`, `build`, `run`, and `submit`
+NaCl is the only salt the build adds; `validate`, `build`, `run`, and `submit`
 refuse a non-zero `kcl_concentration` or `mgcl2_concentration`.
 
 `box.padding` is the distance from the **solute** to the box edge. The edge of
@@ -494,7 +494,7 @@ volume and `target_density`, so a deterministic box means deterministic
 solvent counts.
 
 (water-models)=
-### Water Models
+### Water models
 
 PolyzyMD builds two water models. Both are rigid three-site models without
 virtual sites; GROMACS runs them with `settles`.
@@ -509,7 +509,7 @@ other force field (protein, then `solvent.force_field`, then `opc3.offxml`),
 so its water and ion parameters replace those of `solvent.force_field`; its
 SMIRKS match only water and monatomic ions, so co-solvents, polymers, and
 ligands keep `solvent.force_field`. The ions therefore always come from the
-water model's own set: the build record lists `opc3.offxml` as the last force
+water model's own set. The build record lists `opc3.offxml` as the last force
 field of the water and of the ions, and the audit rebuilds both from the same
 files in the same order. Each water is packed with the model's own rigid
 geometry (OPC3: O-H 0.978882 Å, H-H 1.598507 Å, read from `opc3.offxml`), and
@@ -519,13 +519,13 @@ TIP3P.
 `validate`, `build`, `run`, and `submit` refuse any other `model`. A config of
 an existing run with another model still loads for `status` and analysis.
 
-### Box Shapes
+### Box shapes
 
 | Shape | Description |
 |-------|-------------|
-| `cube` | Cube: three equal edges at right angles |
+| `cube` | Three equal edges at right angles |
 | `rhombic_dodecahedron` | Same edge, 71 % of the cube volume (default) |
-| `rectangular` | Three edges at right angles: the solute's extent along each axis plus `2 * padding` of that axis |
+| `rectangular` | Three edges at right angles, sized to the solute's extent along each axis plus `2 * padding` of that axis |
 
 The cube and the rhombic dodecahedron use the same edge, so they keep the
 solute equally far from its periodic copies in any orientation. The rhombic
@@ -549,7 +549,7 @@ if it turns during the run. See {doc}`../how_to/elongated_protein_box`.
 
 PolyzyMD supports adding co-solvents to a water primary solvent. Give the amount of each as a **mole fraction**, a **molar concentration**, or a **count** of molecules.
 
-#### Specification Methods
+#### Specification methods
 
 | Method | Field | Description | Effect on Water |
 |--------|-------|-------------|-----------------|
@@ -559,7 +559,7 @@ PolyzyMD supports adding co-solvents to a water primary solvent. Give the amount
 
 **Important:** Use exactly ONE method per co-solvent. The previous `volume_fraction` key has been removed and is rejected instead of converted automatically. Existing configs that used `volume_fraction` must be updated explicitly to either `mole_fraction` or `concentration`; PolyzyMD does not infer mole fractions from volume fractions.
 
-#### Mole Fraction Method
+#### Mole fraction method
 
 Use this when you want a specific molecule fraction of the neutral solvent mixture to be the co-solvent (e.g., "10 mol% DMSO").
 
@@ -593,7 +593,7 @@ Where:
 
 Mole-fraction co-solvents replace water in the neutral solvent mass budget. If you specify 10 mol% DMSO, DMSO molecules account for about 10% of neutral solvent molecules after rounding. Naming-template placeholders render mole fractions as mol-percent tokens with the `molpct` suffix; for example, `mole_fraction: 0.30` for DMSO renders as `dmso_30molpct`, and `{solvent_composition}` renders as `water_tip3p_dmso_30molpct`.
 
-#### Concentration Method
+#### Concentration method
 
 Use this when you want a specific molar concentration (e.g., "2 M urea for protein denaturation studies").
 
@@ -618,9 +618,9 @@ Where:
 
 **Source:** [`src/polyzymd/builders/solvent.py`](https://github.com/joelaforet/polyzymd/blob/main/src/polyzymd/builders/solvent.py)
 
-With `concentration` or `count`, the co-solvent molecules are added on top of the water, which slightly increases the density. Their mass does not reduce the water count. Ions do: the water fills the solvent mass that is left after all Na+ and Cl- ions. So a charged co-solvent, whose counter-ions or neutralizing ions are added as Na+ or Cl-, also reduces the water. For example, 8 dodecyl sulfate anions by `count` add 8 Na+ and give about 10 fewer waters than the same box without them.
+With `concentration` or `count`, the co-solvent molecules are added on top of the water, which slightly increases the density. Their mass does not reduce the water count. Ions do, because the water fills the solvent mass that is left after all Na+ and Cl- ions. So a charged co-solvent, whose counter-ions or neutralizing ions are added as Na+ or Cl-, also reduces the water. For example, 8 dodecyl sulfate anions by `count` add 8 Na+ and give about 10 fewer waters than the same box without them.
 
-#### Built-in Co-solvent Library
+#### Built-in co-solvent library
 
 PolyzyMD includes a library of common co-solvents with pre-defined SMILES and densities. Density values are retained as metadata and are sourced from [PubChem](https://pubchem.ncbi.nlm.nih.gov/), a public database of chemical compounds. Each compound has a unique Compound Identification Number (CID) that can be used to look up detailed information including density, structure, and safety data.
 
@@ -639,7 +639,7 @@ PolyzyMD includes a library of common co-solvents with pre-defined SMILES and de
 | `dioxane` | `C1COCCO1` | 1.033 | `DIO` | [CID 31275](https://pubchem.ncbi.nlm.nih.gov/compound/31275) |
 | `ethylene_glycol` | `C(CO)O` | 1.114 | `EDO` | [CID 174](https://pubchem.ncbi.nlm.nih.gov/compound/174) |
 
-A co-solvent's residue name must not be an amino-acid, nucleic-acid, water, or ion name, because selections such as `protein` would then include it. Without `residue_name`, a custom co-solvent gets the first three letters of its name, or, when those clash, the first two letters and the next letter or digit that does not clash (`methylurea` becomes `MEH`, not `MET`); the dry run prints it. `validate` and `build` refuse a `residue_name` you set that clashes. Library co-solvents whose short name clashed use the PDB chemical-component code (glycerol is `GOL`, not `GLY`). Topologies built before PolyzyMD 1.3 still have the old names (`GLY` glycerol, `MET` methanol, `ACE` acetone and acetonitrile, `ETH` ethylene glycol); an older build has the clash when one of these residues has no `CA` atom, which MDAnalysis shows with `[r for r in u.select_atoms("resname GLY MET").residues if "CA" not in r.atoms.names]`.
+A co-solvent's residue name must not be an amino-acid, nucleic-acid, water, or ion name, because selections such as `protein` would then include it. Without `residue_name`, a custom co-solvent gets the first three letters of its name, or, when those clash, the first two letters and the next letter or digit that does not clash (`methylurea` becomes `MEH`, not `MET`); the dry run prints it. `validate` and `build` refuse a `residue_name` you set that clashes. Library co-solvents whose short name clashed use the PDB chemical-component code (glycerol is `GOL`, not `GLY`).
 
 For library co-solvents, you only need to specify the `name`, the amount, and
 `charges: {method: preset}`:
@@ -651,7 +651,7 @@ co_solvents:
     charges: {method: preset}
 ```
 
-#### Custom Co-solvents
+#### Custom co-solvents
 
 For molecules not in the library, you must provide the SMILES string:
 
@@ -670,7 +670,7 @@ co_solvents:
     charges: {method: am1bcc}
 ```
 
-#### Multiple Co-solvents
+#### Multiple co-solvents
 
 You can combine multiple co-solvents. Each can use either specification method independently:
 
@@ -684,7 +684,7 @@ co_solvents:
     charges: {method: preset}
 ```
 
-**Warning:** When using multiple co-solvents with `mole_fraction`, ensure the total is less than 1.0 (100%). The remaining mole fraction is filled with water. Non-water primary solvents and 100% DMSO systems are out of scope for now; model solvent mixtures as water primary solvent plus `co_solvents` entries with `mole_fraction < 1.0`.
+**Warning:** When using multiple co-solvents with `mole_fraction`, make sure the total is less than 1.0 (100%). The remaining mole fraction is filled with water. Non-water primary solvents and 100% DMSO systems are out of scope for now; model solvent mixtures as water primary solvent plus `co_solvents` entries with `mole_fraction < 1.0`.
 
 ```{warning}
 **YAML List Syntax**
@@ -711,32 +711,32 @@ co_solvents:
 The `-` character starts a **new list item**. All fields belonging to the same item must be indented to the same level *without* a leading `-`.
 ```
 
-#### Assumptions and Limitations
+#### Assumptions and limitations
 
 - **Ideal composition:** Mole fractions are converted to molecule counts by a weighted average molar mass. Real solutions may deviate from ideal density behavior.
 - **Room temperature densities:** Library densities are approximate values at ~25C.
 - **PACKMOL placement:** Co-solvent molecules are placed randomly by PACKMOL and may require equilibration to achieve uniform distribution.
 
-### Solvent Parameterization
+### Solvent parameterization
 
-PolyzyMD uses **pre-computed partial charges** for all solvent molecules to ensure consistency and performance.
+PolyzyMD uses **pre-computed partial charges** for all solvent molecules for consistency and performance.
 
-#### Why Pre-computed Charges?
+#### Why pre-computed charges?
 
-When adding many copies of the same solvent molecule (e.g., 1000 DMSO molecules), each molecule should have **identical partial charges**. However, charge calculation methods like AM1BCC have numerical variability - running the calculation twice on the same molecule can produce slightly different charges.
+When adding many copies of the same solvent molecule (e.g., 1000 DMSO molecules), each molecule should have **identical partial charges**. However, charge calculation methods like AM1BCC have numerical variability, because running the calculation twice on the same molecule can produce slightly different charges.
 
 If charges were computed independently for each solvent molecule:
 1. **Inconsistency**: Identical molecules would have different parameters (physically incorrect)
 2. **Performance**: AM1BCC is expensive; computing it 1000x is wasteful
 3. **Force field issues**: Parameter variability can cause OpenFF Interchange errors
 
-#### How It Works
+#### How it works
 
 PolyzyMD solves this by computing charges **once** and reusing them:
 
 1. **Built-in solvents**: Pre-computed SDF files are bundled with the package (in `src/polyzymd/data/solvents/`)
 2. **User cache**: Custom solvents are cached in `~/.polyzymd/solvent_cache/` after first use
-3. **Lookup order**: Memory cache → Bundled SDFs → User cache → Generate and cache
+3. **Lookup order**: Memory cache, then bundled SDFs, then user cache, then generate and cache
 
 ```
 # Lookup order for get_solvent_molecule("dmso")
@@ -746,7 +746,7 @@ PolyzyMD solves this by computing charges **once** and reusing them:
 4. Generate from SMILES, charge with the co-solvent's charges method, save to user cache
 ```
 
-#### Available Pre-computed Solvents
+#### Available pre-computed solvents
 
 All 12 library co-solvents plus water models have pre-computed charges:
 
@@ -767,7 +767,7 @@ All 12 library co-solvents plus water models have pre-computed charges:
 | Dioxane | `dioxane.sdf` | AM1BCC |
 | Ethylene Glycol | `ethylene_glycol.sdf` | AM1BCC |
 
-#### Custom Solvents
+#### Custom solvents
 
 When you use a custom co-solvent (not in the library), PolyzyMD:
 
@@ -781,7 +781,7 @@ When you use a custom co-solvent (not in the library), PolyzyMD:
    molecule, even under the same `name`.
 
 A charged molecule can carry Na+ or Cl- counter-ions in its SMILES
-(`...[O-].[Na+]`). PolyzyMD splits them off: the co-solvent molecule has no
+(`...[O-].[Na+]`). PolyzyMD splits them off so the co-solvent molecule does not contain
 ion atoms, and each counter-ion is added as a Na+ or Cl- ion like the salt
 ions. Without the counter-ion, `solvent.ions.neutralize: true` adds the ions
 that cancel the net charge of the solute and co-solvents together. Both
@@ -797,7 +797,7 @@ co_solvents:
     charges: {method: nagl, model: "openff-gnn-am1bcc-1.0.0.pt"}   # or am1bcc (needs AmberTools)
 ```
 
-#### Managing the Cache
+#### Managing the cache
 
 You can inspect and manage the solvent cache programmatically:
 
@@ -818,7 +818,7 @@ The user cache location is `~/.polyzymd/solvent_cache/`. You can safely delete t
 
 ---
 
-## Restraints Configuration
+## Restraints configuration
 
 ```yaml
 restraints:
@@ -858,7 +858,7 @@ protein group. `validate` refuses other position restraints on GROMACS, and
 refuses `ligand_heavy` without a small-molecule solute or `polymer_heavy` without a polymer solute
 on both engines.
 
-### Restraint Types
+### Restraint types
 
 | Type | Description |
 |------|-------------|
@@ -869,7 +869,7 @@ on both engines.
 
 ---
 
-## Modeling Exceptions
+## Modeling exceptions
 
 Every build runs the physics audit ({doc}`physics_checks`). A check that fails
 stops the build; a check that warns is reported. When a failure or a warning
@@ -896,7 +896,7 @@ stale entry does not stay in a published config unnoticed.
 
 ---
 
-## Thermodynamics Configuration
+## Thermodynamics configuration
 
 ```yaml
 thermodynamics:
@@ -911,13 +911,13 @@ stages too. `polyzymd validate` warns when a constant-temperature stage, or the
 end of a ramp in the last stage, differs from this one, and marks that stage in
 its summary.
 
-`pressure` is the pressure of every `NPT` phase: each `NPT` equilibration stage
-and an `NPT` production, with both engines. `NVT` phases run no barostat, so it
+`pressure` is the pressure of every `NPT` phase, including each `NPT` equilibration stage
+and an `NPT` production, with both engines. `NVT` phases do not run a barostat, so it
 does not apply to them.
 
 ---
 
-## Simulation Phases Configuration
+## Simulation phases configuration
 
 ```yaml
 simulation_phases:
@@ -950,14 +950,14 @@ simulation_phases:
   
 ```
 
-Equilibration cannot be skipped: list at least one stage in
+Equilibration cannot be skipped; list at least one stage in
 `equilibration_stages`, with a duration above 0 ns. Any duration above 0 is
 accepted. The quickstart uses one stage of 0.002 ns.
 
 ### Minimization (`simulation_phases.minimization`)
 
 Energy minimization runs before the first equilibration stage. It is a
-runtime-only setting: changing it does not alter the built system or its
+runtime-only setting; changing it does not alter the built system or its
 {term}`build config hash`.
 
 ```yaml
@@ -970,8 +970,8 @@ simulation_phases:
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `freeze_solute` | bool | true | Freeze every protein and substrate **heavy** atom (the `solute_heavy` atom group) during minimization; only solvent, polymers, and the solute hydrogens relax. The prepared heavy-atom structure enters equilibration with its coordinates unchanged; PolyzyMD verifies a zero heavy-atom displacement and records it, together with `hydrogen_max_displacement_angstrom`, in `minimization/phase.json`. Solute hydrogens stay mobile on purpose so the minimizer places them on the force field's X–H constraint lengths rather than keeping the input PDB's |
-| `max_iterations` | int | 0 | Maximum minimizer iterations; 0 runs until the RMS force is below `tolerance`. After minimizing, PolyzyMD checks the RMS force and the most stretched bond: a capped run that stopped unconverged, or any state with a bond stretched more than 50 % over its equilibrium length, is minimized again to convergence once, and the run stops with the offending atoms named if that fails. The outcome (`rms_force`, `max_force`, `worst_bond_stretch`, `converged`, `reminimized`) is recorded in `minimization/phase.json` |
+| `freeze_solute` | bool | true | Freeze every protein and substrate **heavy** atom (the `solute_heavy` atom group) during minimization; only solvent, polymers, and the solute hydrogens relax. The prepared heavy-atom structure enters equilibration with its coordinates unchanged; PolyzyMD verifies a zero heavy-atom displacement and records it, together with `hydrogen_max_displacement_angstrom`, in `minimization/phase.json`. Solute hydrogens stay mobile on purpose so the minimizer places them on the force field's X-H constraint lengths rather than keeping the input PDB's |
+| `max_iterations` | int | 0 | Maximum minimizer iterations; 0 runs until the RMS force is below `tolerance`. After minimizing, PolyzyMD checks the RMS force and the most stretched bond. A capped run that stopped unconverged, or any state with a bond stretched more than 50 % over its equilibrium length, is minimized again to convergence once, and the run stops with the offending atoms named if that fails. The outcome (`rms_force`, `max_force`, `worst_bond_stretch`, `converged`, `reminimized`) is recorded in `minimization/phase.json` |
 | `tolerance` | float | 10.0 | Energy tolerance in kJ/mol/nm |
 
 See {doc}`../explanation/simulation_safeguards` for why the solute is frozen.
@@ -994,10 +994,10 @@ stages continue to require an explicit `duration`.
 |----------|-------------|
 | `NVT` | Constant volume, temperature |
 | `NPT` | Constant pressure, temperature |
-| `NVE` | Not run: both engines keep the thermostat on, so `validate` refuses it |
+| `NVE` | Not supported; both engines keep the thermostat on, so `validate` refuses it |
 
 PolyzyMD runs the ensemble each phase names. An `NVT` equilibration stage or
-production runs no barostat, so the box keeps the volume the phase before it
+production does not run a barostat, so the box keeps the volume the phase before it
 ended with. An `NPT` one runs the barostat at `thermodynamics.pressure`. Every
 production segment after the first runs the ensemble of the first (see
 {doc}`../how_to/run_longer`). To keep the density an `NPT` stage reached while
@@ -1022,7 +1022,7 @@ ramps to the new temperature and set production to `NVT`.
 
 ---
 
-## Output Configuration
+## Output configuration
 
 Environment variables (`$USER`, `$HOME`, `${VAR}`) and `~` are automatically expanded in path fields. `validate` refuses a path that names an unset variable. Earlier versions did not expand `~` in input and output paths and wrote runs to a folder named `~` beside the config; while `~/...` does not exist, that folder is used, with a warning.
 
@@ -1050,7 +1050,7 @@ them, and a config that gives one prints a warning. Both engines always write
 checkpoints and energies; OpenMM writes DCD trajectories and GROMACS writes
 XTC.
 
-### Naming Template Variables
+### Naming template variables
 
 A config with another placeholder is refused, and `validate` refuses a
 template without `{replicate}`, since the replicates would share one folder.
@@ -1079,7 +1079,7 @@ The removed `volume_fraction` field is not part of naming-template resolution.
 
 ---
 
-## Force Fields
+## Force fields
 
 There is no `force_field:` section. Each solute names its own force field files
 in `force_field:`, and `solvent.force_field` names the file for water, ions,
@@ -1095,12 +1095,10 @@ solvent:
 ```
 
 `validate` refuses a name that is not an installed force field or an
-`.offxml` file. PolyzyMD recommends none: choose the force fields for your
+`.offxml` file. PolyzyMD does not recommend a specific force field; choose the force fields for your
 system and cite them. Installed files include
 `ff14sb_off_impropers_0.0.4.offxml` (Amber ff14SB, ported to OpenFF) and the
 OpenFF Sage releases (`openff-2.0.0.offxml` to `openff-2.3.0.offxml`).
-A config of 1.3.0rc4 or earlier that named no small-molecule force field was
-built with `openff-2.0.0.offxml`; name that file to build the same physics.
 
 Each component is parameterized by its own files alone. The
 `parameters.bonded`, `parameters.nonbonded`, `parameters.one_four`, and
@@ -1112,7 +1110,7 @@ fails the build.
 ### Two force fields in one system
 
 A system with a protein and other molecules is built from two force-field
-files: the protein's and the one the small molecule, the polymers, and the
+files, the protein's and the one the small molecule, the polymers, and the
 solvent share. PolyzyMD loads both into one OpenFF `ForceField` and
 parameterizes the whole solvated system in one `create_interchange()` call. In
 that call the file loaded last, the small-molecule file, would also give the
@@ -1134,14 +1132,14 @@ together. See {doc}`../explanation/physics_audit`.
 
 ---
 
-## OpenMM Engine Configuration
+## OpenMM engine configuration
 
 The optional `openmm:` block selects the OpenMM platform. It is used when
 `engine` is `openmm`.
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `platform` | `str` | `"CUDA"` | OpenMM platform: `CUDA`, `OpenCL`, `CPU`, `Reference`, or `HIP`; `validate` refuses other names. PolyzyMD never falls back to another platform. |
+| `platform` | `str` | `"CUDA"` | OpenMM platform: `CUDA`, `OpenCL`, `CPU`, `Reference`, or `HIP`; `validate` refuses other names. PolyzyMD does not fall back to another platform. |
 | `device_index` | `str \| null` | `null` | GPU device index. |
 | `precision` | `str` | `"mixed"` | Floating-point precision on CUDA: `single`, `mixed`, or `double`. |
 
@@ -1156,7 +1154,7 @@ platform and the property values it used under `openmm_platform` in
 ---
 
 (config-gromacs)=
-## GROMACS Engine Configuration
+## GROMACS engine configuration
 
 :::{versionadded} 1.3.0
 :::
@@ -1170,7 +1168,7 @@ script that `build --format gromacs` writes pass `ntmpi`, `ntomp`, `gpu`
 scripts that `polyzymd submit` and `polyzymd recover` write when the engine is
 GROMACS (`engine: gromacs` in the config, or `--engine gromacs`).
 
-### Minimal Example
+### Minimal example
 
 ```yaml
 gromacs:
@@ -1179,7 +1177,7 @@ gromacs:
   ntomp: 8
 ```
 
-### GPU Example
+### GPU example
 
 ```yaml
 gromacs:
@@ -1195,7 +1193,7 @@ gromacs:
 `gpu: true` adds `-nb gpu`, `-pme gpu`, and `-bonded gpu` unless
 `mdrun_flags` sets those flags. It never adds `-update gpu`. See the notes.
 
-### Full Field Reference
+### Full field reference
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
@@ -1215,7 +1213,7 @@ gromacs:
 | `ntomp` | `int` | `8` | OpenMP threads per rank for `gmx mdrun -ntomp`. Sets SLURM `--cpus-per-task`. Must be >= 1. |
 | `gpu` | `bool` | `false` | Request GPU via SLURM. When false, the `--gres=gpu` directive is omitted entirely. |
 | `gpus` | `int` | `1` | Number of GPUs to request when `gpu` is true. Ignored when `gpu` is false. Must be >= 1. |
-| `memory` | `str` | `"16G"` | SLURM `--mem` allocation for GROMACS jobs: a number with an optional `K`, `M`, `G`, or `T`. |
+| `memory` | `str` | `"16G"` | SLURM `--mem` allocation for GROMACS jobs, written as a number with an optional `K`, `M`, `G`, or `T`. |
 
 ### Notes
 
@@ -1253,10 +1251,10 @@ Use one of the two, not both.
   `command_prefix: "singularity exec --rocm /path/to/gromacs.sif"`. The value
   cannot hold shell variables such as `$PWD`; `validate` refuses them.
 - `mpi_launcher_flags` goes after the `mpirun` that PolyzyMD writes for a
-  real-MPI binary: `mpi_launcher_flags: "-genv I_MPI_FABRICS shm:tcp"` gives
+  real-MPI binary, so `mpi_launcher_flags: "-genv I_MPI_FABRICS shm:tcp"` gives
   `mpirun -genv I_MPI_FABRICS shm:tcp gmx_mpi mdrun ...`.
 
-With `command_prefix` and a real-MPI binary, PolyzyMD writes no `mpirun`,
+With `command_prefix` and a real-MPI binary, PolyzyMD does not write `mpirun`,
 ignores `mpi_launcher_flags`, and logs a warning.
 
 ### `env_exports` and `setup_commands`
@@ -1299,7 +1297,7 @@ jobs, see {doc}`../how_to/run_gromacs`.
 
 ---
 
-## Complete Example
+## Complete example
 
 Start from one of these complete configs:
 
@@ -1317,12 +1315,12 @@ page into one of these configs.
 
 ---
 
-## See Also
+## See also
 
-- {doc}`../how_to/dynamic_polymers` - Dynamic polymer generation from SMILES
-- {doc}`../how_to/run_gromacs` - Run GROMACS simulations
-- {doc}`../how_to/polymers` - Polymer setup guide
-- {doc}`../how_to/restraints` - Atom selection and restraints
-- {doc}`cli_reference` - CLI documentation
-- {doc}`physics_checks` - The checks every build must pass
-- {doc}`../how_to/rewrite_config_rc5` - Rewrite a 1.2 config for 1.3
+- {doc}`../how_to/dynamic_polymers` (dynamic polymer generation from SMILES)
+- {doc}`../how_to/run_gromacs` (run GROMACS simulations)
+- {doc}`../how_to/polymers` (polymer setup guide)
+- {doc}`../how_to/restraints` (atom selection and restraints)
+- {doc}`cli_reference` (CLI documentation)
+- {doc}`physics_checks` (the checks every build must pass)
+- {doc}`../how_to/rewrite_config_rc5` (rewrite a 1.2 config for 1.3)

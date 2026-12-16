@@ -49,7 +49,7 @@ These are the Alpine values of October 2026. CURC renames partitions and QoS
 values from time to time; if `sbatch` refuses one, list what you may use with
 the `sacctmgr` command below and check a job with `sbatch --test-only`. A job
 that stays pending with the reason `AssocMaxJobsLimit` was given an account
-that cannot run jobs: use another account.
+that cannot run jobs. Use another account.
 
 Alpine GPU partitions are often full. `sbatch --test-only` with your flags
 and `--wrap true` prints an estimated start time without submitting; `al40`
@@ -63,8 +63,8 @@ CURC documents a grace period of up to 120 s, with `SIGTERM` sent first (see
 [Blanca: other considerations](https://curc.readthedocs.io/en/latest/clusters/blanca/blanca.html#other-considerations)).
 In October 2026, `sacctmgr` showed `GraceTime=00:00:00` for the `preemptable`
 QoS and `GraceTime=120` for the Blanca partitions, and two preempted PolyzyMD
-jobs left no sign of a `SIGTERM`. PolyzyMD does not depend on the grace
-period: SLURM puts a preempted job back in the queue (the job script allows
+jobs didn't show any sign of a `SIGTERM`. PolyzyMD doesn't depend on the grace
+period because SLURM puts a preempted job back in the queue (the job script allows
 requeueing), and the requeued job continues from the replicate's newest
 restart state, saved every minute.
 
@@ -118,12 +118,12 @@ GROMACS inputs. To submit an OpenMM config with `--engine gromacs`, add
 
 ## Submit simulations
 
-`submit` checks that each replicate has a complete build. If a replicate has
-none, it stops before it writes any job script and prints the `polyzymd build`
+`submit` checks that each replicate has a complete build. If a replicate doesn't
+have one, it stops before writing any job script and prints the `polyzymd build`
 command to run.
 
 The Alpine presets (`aa100`, `al40`, and `testing`) set a lab allocation as the
-account. Give your own allocation with `--account`:
+account. Pass your own allocation with `--account`:
 
 ```bash
 ml slurm/alpine
@@ -175,13 +175,13 @@ pixi run -e build polyzymd submit \
 ```
 
 For OpenMM, `--pixi-env auto` selects `sim-cuda-12-4` on Blanca. This
-environment has no OpenFF, so the job loads the build and cannot make one.
+environment doesn't include OpenFF, so the job loads the build and can't make one.
 
 ### Blanca GPU features
 
 `--constraint` takes the feature names of the Blanca GPU nodes: `A40`,
 `A100`, `L40`, `h100` (lower case), `V100`, and `rtx6000`. `L40` also selects
-some nodes whose GPUs are L40S. There is no `L40S` feature: an L40S node
+some nodes whose GPUs are L40S. There is no `L40S` feature. An L40S node
 without the `L40` feature cannot be selected by name, and
 `--constraint L40S` fails with *"Invalid feature specification"*. For
 example, `--constraint "A40|A100|L40"`. `sinfo -N -o "%N %f %G"` lists each
@@ -208,7 +208,7 @@ in a row uses all its attempts and stops with
 A running chain keeps the exclude list of its current script until its next
 submission.
 
-To use a different list, give `--exclude`. For example, test a node again after
+To use a different list, pass `--exclude`. For example, test a node again after
 CURC upgrades its driver:
 
 ```bash
@@ -219,9 +219,9 @@ pixi run -e build polyzymd submit \
     --replicates 1
 ```
 
-`--exclude` replaces the preset's list. It does not add to it. Give
-`--exclude ""` to exclude no node. Leave out the option to keep the preset's
-list.
+`--exclude` replaces the preset's list. It does not add to it. Pass
+`--exclude ""` to avoid excluding any nodes. Leave out the option to keep the
+preset's list.
 
 ## Run GROMACS
 
@@ -245,14 +245,14 @@ test gave `gmx_binary` a wrapper script that loads the module.
 
 On the Blanca compute nodes, `gromacs/2024.2` provides `gmx`, a thread-MPI
 build with CUDA, and `gmx_mpi`. The login node cannot load this module. The
-job loads it: `polyzymd submit` starts the job with `sbatch --export=NONE`
+job loads it instead. `polyzymd submit` starts the job with `sbatch --export=NONE`,
 and the job script runs `module_load`.
 
 ### Recipes
 
 Each recipe gives the `gromacs:` block of `config.yaml` and the submit
 command. Build the replicates first (see {ref}`cu-boulder-build`).
-Blanca has mixed GPU types, so give `--constraint` for GPU jobs. See
+Blanca has mixed GPU types, so pass `--constraint` for GPU jobs. See
 {doc}`run_gromacs` for the reason.
 
 **Blanca, 1 GPU, site module.** The equivalent of the 7 October test, with

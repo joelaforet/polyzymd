@@ -4,7 +4,7 @@
 ```
 
 Use this page to continue a finished OpenMM replicate for more nanoseconds.
-The longer run is the same simulation: it continues from the saved state of
+The longer run is the same simulation. It continues from the saved state of
 the last segment, with the same build, thermostat, and frame spacing. Its new
 frames join the old ones as one trajectory.
 
@@ -29,8 +29,8 @@ later, run to the new length.
 1. Open the condition's `config.yaml`.
 2. Look at `output.naming_template`. Configs that `polyzymd study
    add-condition --new` writes leave the length out of the folder name; skip
-   this step for them. A template with `{duration}`, such as the default of
-   a config that sets no template,
+   this step for them. A template with `{duration}`, such as the default when
+   a config doesn't set a template,
    `{enzyme}_{substrate}_{polymer_type}_{duration}ns_{temperature}K_run{replicate}`,
    puts the production length in the replicate's folder name, and a new
    `duration` would point PolyzyMD at a new, empty folder. Write the current
@@ -70,8 +70,8 @@ Submit the replicate again:
 polyzymd submit -c config.yaml -r 1 --preset <preset> --pixi-env <environment>
 ```
 
-Give the `sim-cuda-*` environment that the replicate ran with, as
-{doc}`hpc_slurm` explains: the newest one that the nodes' driver supports.
+Pass the `sim-cuda-*` environment that the replicate ran with, which is the
+newest one the nodes' driver supports (see {doc}`hpc_slurm`).
 
 Each job continues from the last segment and resubmits itself until the new
 total is reached. `submit` skips complete replicates, and refuses one whose
@@ -88,8 +88,8 @@ left nothing but a binary checkpoint needs the same OpenMM build.
 On a cluster, `submit` does not compare a started replicate with its build.
 Each new segment takes its thermostat, friction, and barostat from the
 parameters file of the segment before it, not from the config. So a change to
-another setting is not refused there: it is ignored, or it makes the chain
-inconsistent. Edit only the template, `duration` and `samples`.
+another setting isn't refused there. Instead, it is ignored or makes the chain
+inconsistent. Edit only the template, `duration`, and `samples`.
 
 ## Check the result
 
@@ -107,7 +107,7 @@ that has a new segment no longer matches it. Changing the folder template
 also changes the condition's config hash, which has the same effect.
 
 To compare a longer replicate with replicates of the old length over the same
-time, give `--until` (for example `--until 1000ns`), or set `until:` in the
+time, pass `--until` (for example `--until 1000ns`), or set `until:` in the
 study file.
 
 ## Limits

@@ -17,10 +17,10 @@ averaged **over**.
 
 | Quantity | PolyzyMD name | Distance measured from | Averaged over | Result |
 |---|---|---|---|---|
-| RMSD | `rmsd` | the reference structure | atoms, at one frame | one number per frame: a timeseries |
+| RMSD | `rmsd` | the reference structure | atoms, at one frame | one number per frame (a timeseries) |
 | Deviation | `rmsd_per_residue` | the reference structure | frames, for one atom | one number per atom or residue |
 | Fluctuation | `rmsf` | the atom's own mean position | frames, for one atom | one number per atom or residue |
-| Offset | `offset` | the reference structure, for the mean position | nothing: one mean | one number per atom or residue |
+| Offset | `offset` | the reference structure, for the mean position | nothing (one mean) | one number per atom or residue |
 
 PolyzyMD first superposes every production frame on the reference by the
 `alignment_selection` atoms. In the equations, $\mathbf{r}_i(t)$ is the
@@ -41,7 +41,7 @@ $$
 $$
 
 The deviation and the RMSF are both averages over time. They differ only in
-the point that each distance is measured from: the reference, or the atom's
+the point that each distance is measured from, either the reference or the atom's
 own mean position. Split each displacement into two parts:
 
 $$
@@ -73,7 +73,7 @@ GROMACS writes the RMSF with `gmx rmsf -o` and the deviation with
 structure"). PolyzyMD's values agree with `gmx rmsf` to the 4 decimals in nm
 that GROMACS writes; see {doc}`../reference/analysis_rmsf_verification`. The "per-residue
 RMSD" of other tools, such as cpptraj's `rmsd perres`, is a different
-quantity: one value per residue and per frame, a timeseries.
+quantity, giving one value per residue and per frame as a timeseries.
 
 The reference decides two things: the structure that the frames are
 superposed on, and the point that the offset and the deviation are measured
@@ -89,10 +89,10 @@ Take one dimension and a reference position of 0 Å for three atoms:
 | B | stays at 3 | 3 | 0 | 3 | 3 |
 | C | jiggles between 2 and 4 | 3 | 1 | 3 | √10 ≈ 3.16 |
 
-A and C are equally floppy: the same RMSF. B and C have moved equally far from
-the reference: the same offset. The deviation alone cannot tell these cases
-apart, and neither can a lower deviation: B's deviation is smaller than C's
-although B has drifted just as far, only because it does not move.
+A and C are equally floppy, with the same RMSF. B and C have moved equally far from
+the reference, with the same offset. The deviation alone cannot tell these cases
+apart, and neither can a lower deviation. B's deviation is smaller than C's
+although B has drifted just as far, only because B does not move.
 
 ### Which quantity answers which question
 
@@ -134,7 +134,7 @@ the effect it is meant to show.
 Low RMSF often indicates a relatively rigid region, such as a buried core or
 structured secondary element. High RMSF often indicates a flexible region,
 such as a loop, terminus, or mobile binding-site element. These are
-interpretations, not automatic conclusions: RMSF depends on the fitted atoms,
+interpretations, not automatic conclusions. RMSF depends on the fitted atoms,
 the equilibration window, the force field, and the sampling.
 
 RMSF is related to crystallographic B-factors by
@@ -205,7 +205,7 @@ the residue set, not the formula:
 
 ## Comparing conditions
 
-Every comparison uses one value per replicate: the replicate is the sampling
+Every comparison uses one value per replicate. The replicate is the sampling
 unit, so the number of frames never narrows an interval. For one-value results
 (the core, region, and plain-mean values), each condition is compared with the
 control by Welch's t test. The {term}`Benjamini-Hochberg` correction runs over
@@ -221,7 +221,7 @@ in the JSON report.
 With three to five replicates, the power at each residue is low. The count of
 significant residues is a lower bound on how many differ. It is not evidence
 that the others do not. A large apparent effect can coexist with a
-non-significant p value: the data are then not sufficient to reject the null
+non-significant p value. In that case, the data are not sufficient to reject the null
 hypothesis at the chosen threshold, which does not prove there is no effect.
 
 When reviewing RMSF differences, prefer cautious language:
@@ -334,7 +334,7 @@ thermostability in variants of lipase A from *Bacillus subtilis*." *PLoS ONE*
 
 ## See also
 
-- [RMSF quickstart](../how_to/analysis_rmsf_quickstart.md) — commands and minimal setup
-- [Reference structure selection](analysis_reference_selection.md) — choose the reference and fitted atoms
-- [RMSF implementation verification](../reference/analysis_rmsf_verification.md) — what the implementation is checked against
-- [Statistics best practices](analysis_statistics_best_practices.md) — foundational statistics for MD
+- [RMSF quickstart](../how_to/analysis_rmsf_quickstart.md) for commands and minimal setup.
+- [Reference structure selection](analysis_reference_selection.md) to choose the reference and fitted atoms.
+- [RMSF implementation verification](../reference/analysis_rmsf_verification.md) for what the implementation is checked against.
+- [Statistics best practices](analysis_statistics_best_practices.md) for foundational statistics for MD.

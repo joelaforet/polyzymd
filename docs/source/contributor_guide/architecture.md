@@ -57,7 +57,7 @@ The figure shows the stages of `SystemBuilder.build_from_config` and the
 module that does each one.
 
 ```{figure} ../_static/diagrams/build_pipeline.svg
-:alt: The system builder turns a cleaned PDB into an enzyme, adds the charged ligand, sizes the box, optionally packs polymers, solvates, parameterizes with OpenFF Interchange and exports an OpenMM bundle or GROMACS files, each with build_provenance.json.
+:alt: The system builder loads a cleaned PDB file into an internal protein representation, adds the charged ligand, sizes the box, optionally packs polymers, solvates, parameterizes with OpenFF Interchange, and exports an OpenMM bundle or GROMACS files, each with build_provenance.json.
 :width: 100%
 
 The build runs left to right. The box is sized from the protein and ligand
@@ -87,7 +87,7 @@ production frame (`study.timeseries`) or once per replicate
 of how it was made, reduces it to one value per replicate, and computes
 intervals and tests across conditions with the replicate as the sampling unit.
 
-This design keeps trajectory processing separate from ensemble interpretation:
+This design keeps trajectory processing separate from statistical comparison across replicates and conditions.
 MDAnalysis handles per-trajectory analysis idioms, while PolyzyMD handles study
 structure, result identity, aggregation, comparison, and CLI integration.
 
@@ -106,7 +106,7 @@ src/polyzymd/analyses/
 └── shared/          # selections, statistics, plotting and loader utilities
 ```
 
-The public surface for analysis code is `polyzymd.Study` (also
+The public interface for analysis code is `polyzymd.Study` (also
 `polyzymd.analyses.study.Study`), `polyzymd.analyses.functions`, and
 `polyzymd.analyses.analyze`. Modules and functions whose names start with `_`
 are private.
@@ -122,7 +122,7 @@ stride, and loads each replicate's `Universe`. It also owns replicate
 discovery, the record that decides whether a stored result is reused, storage,
 aggregation, cross-condition comparison, and CLI output.
 
-MDAnalysis owns the per-trajectory analysis idioms: selecting atoms, iterating
+MDAnalysis owns the per-trajectory analysis idioms, including selecting atoms, iterating
 frames, and running `AnalysisBase`-compatible work such as
 `HydrogenBondAnalysis`. A per-frame function runs through MDAnalysis
 `AnalysisFromFunction`.
@@ -153,7 +153,7 @@ For code examples, see {doc}`../how_to/study_api`.
   `summary()` and `compare()`, which give Student t intervals, Welch's or
   Student's t tests, Benjamini-Hochberg correction, and effect sizes.
 - `analyses/shared/inferential_statistics.py` provides the statistical
-  primitives such as t-tests and effect sizes.
+  functions such as t-tests and effect sizes.
 - `analyses/protocols.py` defines the `ProtocolReport` that both
   `polyzymd analyze` and Python comparisons return.
 
@@ -216,7 +216,7 @@ usable even when optional heavy dependencies are absent.
 Analysis is the primary extensibility axis. A new analysis is a function of
 MDAnalysis atom groups or a `Universe` that returns a number, or one number per
 label, and the study API runs it on every replicate. Nothing has to be
-registered: the function is passed to `study.timeseries` or
+registered; the function is passed to `study.timeseries` or
 `study.per_replicate`, and the shipped analyses in `analyses/functions.py` are
 written the same way.
 
@@ -250,11 +250,11 @@ into module-level details or API reference pages.
 
 ## Related pages
 
-- contributor workflows: {doc}`contributing`
-- adding an analysis: {doc}`adding_an_analysis`
-- chain conventions: {doc}`../explanation/residue_assignment`
-- SLURM usage: {doc}`../how_to/hpc_slurm`
-- API reference: {doc}`../api/index`
+- {doc}`contributing` (contributor workflows)
+- {doc}`adding_an_analysis` (adding an analysis)
+- {doc}`../explanation/residue_assignment` (chain conventions)
+- {doc}`../how_to/hpc_slurm` (SLURM usage)
+- {doc}`../api/index` (API reference)
 
 <!-- IMAGE OPPORTUNITY: Add a left-to-right architecture diagram showing
 `config -> builders -> simulation/workflow -> analyses -> comparison -> plots`,

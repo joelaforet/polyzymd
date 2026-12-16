@@ -144,7 +144,7 @@ For extension-specific guidance, use the pages in
 
 ## Writing documentation
 
-The docs follow [Diataxis](https://diataxis.fr/): put a new page in the
+The docs follow [Diataxis](https://diataxis.fr/). Put a new page in the
 section that matches what its reader is doing.
 
 | Section | The reader wants to | A page here |
@@ -152,13 +152,13 @@ section that matches what its reader is doing.
 | Tutorials | learn, by doing a whole lesson with a known result | starts from nothing, says what it teaches and how long it takes |
 | How-to guides | do one task they already understand | starts from the task, gives the steps, links to the reference |
 | Reference | look up a fact | lists every key, command, file, or check, and the evidence behind them |
-| Explanation | understand why | discusses design and reasoning; has no steps to follow |
+| Explanation | understand why | discusses design and reasoning; does not have steps to follow |
 
 - Titles are in sentence case ("Run a simulation longer"); proper names keep
   their capitals (PolyzyMD, OpenMM, GROMACS, OpenFF, SLURM).
-- Admonitions, one purpose each: `note` for context, `tip` for a shortcut or
+- Use one admonition type per purpose. Use `note` for context, `tip` for a shortcut or
   the environment to use ("Environment setup"), `important` for a step that
-  must not be skipped, `warning` for anything that loses data or time.
+  must not be skipped, and `warning` for anything that loses data or time.
 - Add each new page to the toctree of its section's `index.md`, under the
   group (`:caption:`) it belongs to; the caption labels the group in the
   sidebar.
@@ -177,9 +177,9 @@ Check that your change:
 
 ## Related pages
 
-- contributor environment: {doc}`setup`
-- architecture overview: {doc}`architecture`
-- packaging notes: {doc}`packaging`
+- {doc}`setup` (contributor environment)
+- {doc}`architecture` (architecture overview)
+- {doc}`packaging` (packaging notes)
 
 <!-- IMAGE OPPORTUNITY: Add a contributor workflow figure showing `branch ->
 edit -> test -> docs build -> PR`, with a small inset for the co-solvent data

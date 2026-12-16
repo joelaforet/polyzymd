@@ -5,7 +5,7 @@
 
 - **You will learn:** why a mean needs replicates, and how a study-level
   analysis reports it with an interval and stores what produced it.
-- **You need:** the project of {doc}`../get_started/quickstart`.
+- **You need:** the project from {doc}`../get_started/quickstart`.
 - **Time:** about 10 minutes on a laptop CPU, 3 of them simulating.
 :::
 
@@ -30,14 +30,14 @@ project folder, `~/pz_quickstart`.
 :::{admonition} Environment setup
 :class: tip
 
-Run every command of this tutorial in the `build` environment. It includes
+Run every command in this tutorial in the `build` environment. It includes
 the analysis tools. From the repository root, activate it once:
 
 ```bash
 pixi shell -e build
 ```
 
-**On the NVIDIA GPU of this machine:** in step 1, run
+**On a local NVIDIA GPU.** In step 1, run
 `polyzymd build -c trpcage/conditions/water/config.yaml -r 2-3` in `build`,
 then `polyzymd run -c trpcage/conditions/water/config.yaml -r 2-3` in your
 `sim-cuda-*` shell, as in the quickstart. The analyses run in `build`.
@@ -114,8 +114,8 @@ Read the report in this order:
    value of each replicate.
 3. `verdict:` gives the result in one line.
 
-`core_rmsf` is one number for each replicate: the root of the mean square
-fluctuation of the residues. The simulations are only picoseconds long, so
+`core_rmsf` is one number per replicate, the root mean square fluctuation of
+the residues. The simulations are only picoseconds long, so
 the values are small. They show the steps, not the physics of Trp-cage.
 
 ## Step 4: Report another result
@@ -181,7 +181,7 @@ of the report, see {doc}`../reference/analysis_protocol_report`.
 
 ## When a quick look with `-c` is enough
 
-You can also give a config instead of a study:
+You can also pass a config instead of a study:
 
 ```bash
 mkdir ~/quick_look
@@ -192,10 +192,10 @@ polyzymd analyze rmsf -c ~/pz_quickstart/trpcage/conditions/water/config.yaml --
 It prints the same report. The results go into the current folder, in
 `polyzymd_results/` and `figures/`. No study records them.
 
-Use `-c` for a quick look: to check one simulation while it runs, or to try a
-setting before you add it to a study. Use `--study` or `--project` for the
-results that you keep. The study then holds the conditions, the control, the
-window, the settings, and the results together, and `polyzymd project freeze`
+Use `-c` for a quick look, such as checking one simulation while it runs or
+trying a setting before adding it to a study. Use `--study` or `--project` for
+the results that you keep. The study then holds the conditions, the control,
+the window, the settings, and the results together, and `polyzymd project freeze`
 can publish them.
 
 ## What you did

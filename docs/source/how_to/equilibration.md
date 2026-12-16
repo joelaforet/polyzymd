@@ -16,7 +16,7 @@ Multi-stage equilibration is useful when:
 ## Basic rule
 
 PolyzyMD requires `simulation_phases.equilibration_stages`. Equilibration
-cannot be skipped: list at least one stage, with a duration above 0 ns. Any
+cannot be skipped. List at least one stage with a duration above 0 ns. Any
 duration above 0 is accepted. The quickstart uses one stage of 0.002 ns.
 
 (minimization-constraints)=
@@ -26,8 +26,8 @@ Energy minimization always runs before the first equilibration stage. By
 default it holds every protein and substrate **heavy** atom fixed and relaxes
 water, ions, polymers, and the solute hydrogens, so the heavy-atom structure
 you prepared enters heating exactly as built. The hydrogens are left mobile on
-purpose: with `constraints=HBonds` their bond lengths are set by the force
-field, and freezing them would carry the input PDB's X–H lengths into a
+purpose. With `constraints=HBonds`, their bond lengths are set by the force
+field, and freezing them would carry the input PDB's X-H lengths into a
 constrained integrator that cannot satisfy them. Keep this default unless you
 have a specific reason to let the protein relax before restraints are applied:
 
@@ -54,10 +54,10 @@ hundredths of an ångström. When it is off by more than 0.01 Å, PolyzyMD puts
 the atoms back onto the exact constraint lengths with OpenMM
 `applyConstraints` and logs one INFO line, for example
 `Minimized state was 0.02681 A off its constraints (> 0.010 A); put back onto them with applyConstraints (1.2e-07 A remains)`.
-This happens in most builds and needs nothing from you. Only if more than
-0.01 Å remains after the correction does the log give a WARNING. With
-`freeze_solute: true`, PolyzyMD also checks that the correction moved no
-solute heavy atom by more than 0.02 Å; if it did, the run stops with an
+This happens in most builds and does not require any action from you. Only if
+more than 0.01 Å remains after the correction does the log give a WARNING. With
+`freeze_solute: true`, PolyzyMD also checks that the correction did not move
+any solute heavy atom by more than 0.02 Å; if it did, the run stops with an
 error.
 
 ## Simple three-stage example
@@ -131,11 +131,11 @@ Available groups include:
 - `protein_heavy`
 - `protein_backbone`
 - `protein_calpha`
-- `ligand_heavy` (the substrate heavy atoms: list it in one stage to hold the
+- `ligand_heavy` (the substrate heavy atoms; list it in one stage to hold the
   substrate in that stage only)
 - `polymer_heavy`
 - `solute` (protein + substrate, hydrogens included), `solute_heavy` (the same
-  without hydrogens: the set frozen during minimization)
+  without hydrogens, which is the set frozen during minimization)
 - `solvent`, `water_only`, `ions_only`, `cosolvents_only`
 
 ### Free equilibration stage
@@ -229,16 +229,16 @@ after the fact that every stage of a restart chain ran under the same software.
 
 ## Troubleshooting
 
-### simulation blows up during heating
+### Simulation blows up during heating
 
 Try a smaller `time_step`, a lower starting temperature, or stronger initial
 position restraints.
 
-### temperature overshoots the target
+### Temperature overshoots the target
 
 Use a smaller `temperature_increment` or a larger `temperature_interval_steps`.
 
-### protein moves too much while polymers relax
+### Protein moves too much while polymers relax
 
 Keep `protein_heavy` restraints for longer or reduce them more gradually.
 

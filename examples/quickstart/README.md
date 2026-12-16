@@ -11,7 +11,7 @@ laptop CPU in about two minutes.
 | `config_gromacs.yaml` | The same system on GROMACS |
 
 The quickstart tutorial adds this config to a new project as a condition,
-then runs and analyzes it. From the folder that holds this one:
+then runs and analyzes it. From the `examples/` folder:
 
 ```bash
 polyzymd project init paper --study trpcage
@@ -28,5 +28,5 @@ For a real study, lengthen `duration` (in ns) and run on a GPU. The test
 `tests/test_quickstart_example.py` runs these commands for both engines.
 
 The other folders of `examples/` add one feature each: `polymer/` (chains
-built from SMILES, OpenMM and GROMACS), `cosolvent/` (2 M urea) and
+built from SMILES, OpenMM and GROMACS), `cosolvent/` (2 M urea), and
 `ligand_restraint/` (T4 lysozyme with benzene and a distance restraint).

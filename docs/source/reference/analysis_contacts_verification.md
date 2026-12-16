@@ -9,7 +9,7 @@ method, and what its values were checked against.
 does the following for each frame:
 
 1. Compute each protein residue's SASA with the protein alone, as
-   `residue_sasa` does: MDTraj `shrake_rupley(mode="atom")` on the protein
+   `residue_sasa` does, using MDTraj `shrake_rupley(mode="atom")` on the protein
    atoms, one frame per call, summed per residue.
 2. Move each polymer molecule, a bonded fragment of the polymer selection, by
    the box vector that brings its centroid to the periodic image nearest the
@@ -28,19 +28,19 @@ It then averages over the production frames. `residue_contacts`, behind
 
 ## Agreement with an independent occlusion script
 
-The analysis scripts of a study of polymer-coated lipases compute the same
+The analysis scripts from a polymer-coated lipase study compute the same
 occlusion with their own code, which calls MDTraj directly and moves each
-intact oligomer to its nearest image the same way. In September 2026 the
-per-frame, per-residue SASA values those scripts stored for one 363 K
+intact oligomer to its nearest image the same way. In September 2026, the
+per-frame, per-residue SASA values stored by those scripts for one 363 K
 *B. subtilis* lipase A replicate with a 50:50 SBMA-EGMA polymer (179 residues,
-2,697 protein atoms, 7,722 polymer atoms) were compared with
+2,697 protein atoms, and 7,722 polymer atoms) were compared with
 `residue_occlusion` on the same frames:
 
 | Check | Result |
 |---|---|
 | The script's first frame of a 10-frame MDTraj call, protein alone and with polymer | Every residue agrees within 3 × 10⁻⁵ Å² |
 | Its later frames of that call, against `residue_occlusion`, one frame per call | Every residue about 0.1 percent larger in the script |
-| Its later frames, against the same 10 frames given to MDTraj in one call on one thread | Every residue of all 10 frames agrees within 3 × 10⁻⁵ Å² |
+| Its later frames, against the same 10 frames passed to MDTraj in one call on one thread | Every residue of all 10 frames agrees within 3 × 10⁻⁵ Å² |
 | Contact on each residue and frame, 10 frames | 1,790 of 1,790 residue-frames agree |
 
 The script passed 10 frames to each MDTraj call, and MDTraj 1.11.1 returns
@@ -66,8 +66,8 @@ values, which exist only for the 20 standard amino acids and their
 protonation states. The nearest-image move assumes each polymer molecule is
 whole in the trajectory; the protein is used as loaded.
 
-## See Also
+## See also
 
-- [Contacts Quick Start](../how_to/analysis_contacts_quickstart.md) — commands and settings
-- [SASA implementation verification](analysis_sasa_verification.md) — the MDTraj batching defect
-- [Shipped analysis functions](analysis_functions.md) — what each function measures
+- [Contacts Quick Start](../how_to/analysis_contacts_quickstart.md) (commands and settings)
+- [SASA implementation verification](analysis_sasa_verification.md) (the MDTraj batching defect)
+- [Shipped analysis functions](analysis_functions.md) (what each function measures)
