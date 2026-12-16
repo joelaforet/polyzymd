@@ -162,6 +162,37 @@ Common tasks
 
       Contribute to PolyzyMD
 
+New in 1.4
+----------
+
+Version 1.4 adds covalent protein modifications, polymer grafting, and
+first-class OpenFF Rosemary support.
+
+.. grid:: 1 1 3 3
+   :gutter: 2
+
+   .. grid-item-card:: Covalent protein modifications
+      :link: tutorials/glycosylated_protein
+      :link-type: doc
+
+      Add mutations, glycans (GLYCAM06j), and small-molecule attachments in
+      YAML, preview site plans, and audit every parameter.
+
+   .. grid-item-card:: OpenFF Rosemary and OPC3
+      :link: how_to/rosemary
+      :link-type: doc
+
+      Parameterize whole proteins, polymers, and covalent modifications with
+      OpenFF Rosemary (`openff-3.0.0-rc1.offxml`) in OPC3 water, with an
+      optional GLYCAM06j override for glycans.
+
+   .. grid-item-card:: Graft polymers onto proteins
+      :link: how_to/graft_polymers
+      :link-type: doc
+
+      Build covalent polymer-protein conjugates from star-sited monomer SMILES
+      with sequence control and site-level charge audits.
+
 New in 1.3
 ----------
 

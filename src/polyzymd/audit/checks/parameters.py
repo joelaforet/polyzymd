@@ -282,14 +282,19 @@ def rosemary_alpha(context: AuditContext) -> list[Finding]:
     Proteins on library charges (ff14SB) get no finding, so their reports are
     unchanged. Its water is checked by ``solvent.rosemary_water``.
     """
-    from polyzymd.config.schema import is_rosemary
+    from polyzymd.config.schema import is_rosemary_prerelease
 
     findings = []
     for component, force_fields in rosemary_proteins(context):
-        if is_rosemary(force_fields):
+        if is_rosemary_prerelease(force_fields):
+            kind = (
+                "release candidate"
+                if any("-rc" in str(ff) for ff in force_fields)
+                else "alpha release"
+            )
             detail = (
-                f"{' + '.join(force_fields)} is an OpenFF Rosemary alpha release, not for "
-                "production. It parameterizes the whole protein, modifications included."
+                f"{' + '.join(force_fields)} is an OpenFF Rosemary {kind}, not a final "
+                "production release. It parameterizes the whole protein, modifications included."
             )
             findings.append(Finding("parameters.rosemary_alpha", component.name, "WARN", detail))
         else:
