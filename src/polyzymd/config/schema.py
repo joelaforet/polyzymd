@@ -1697,8 +1697,17 @@ class AtomSelectionConfig(_ConfigModel):
     """
 
     component: str = Field(..., description="Name of the solute the atom belongs to")
-    selection: str = Field(..., description="Atom selection, e.g. 'resid 77 and name OG'")
+    selection: str = Field(
+        ..., min_length=1, description="Atom selection, e.g. 'resid 77 and name OG'"
+    )
     description: str | None = Field(None, description="Human-readable description")
+
+    @field_validator("selection")
+    @classmethod
+    def _non_blank_selection(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("selection must not be blank")
+        return value
 
 
 class RestraintConfig(_ConfigModel):
@@ -1715,12 +1724,19 @@ class RestraintConfig(_ConfigModel):
     """
 
     type: RestraintType = Field(..., description="Restraint type")
-    name: str = Field(..., description="Restraint identifier")
+    name: str = Field(..., min_length=1, description="Restraint identifier")
     atom1: AtomSelectionConfig = Field(..., description="First atom selection")
     atom2: AtomSelectionConfig = Field(..., description="Second atom selection")
     distance: float = Field(..., gt=0.0, description="Distance threshold (Angstrom)")
     force_constant: float = Field(10000.0, gt=0.0, description="Force constant (kJ/mol/nm^2)")
     enabled: bool = Field(True, description="Whether restraint is active")
+
+    @field_validator("name")
+    @classmethod
+    def _non_blank_name(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("name must not be blank")
+        return value
 
 
 #: The docs page listing every physics check and how to accept a failing one.
@@ -2958,6 +2974,17 @@ class SimulationConfig(_ConfigModel):
                     "nucleic-acid, water or ion name, so selections such as 'protein' would "
                     "include it. Set residue_name to another 3-letter name, such as the "
                     "molecule's PDB chemical-component code, or leave it out."
+                )
+        for solute in self.solutes:
+            if (
+                isinstance(solute, SmallMoleculeSolute)
+                and solute.residue_name.upper() in reserved_residue_names()
+            ):
+                raise ValueError(
+                    f"Small-molecule solute '{solute.name}' has residue_name "
+                    f"'{solute.residue_name}', an amino-acid, nucleic-acid, water, or ion name, "
+                    "so selections such as 'protein' would include it. Set residue_name to "
+                    "another 3-letter name, such as the molecule's PDB chemical-component code."
                 )
         self._require_buildable_settings(engine)
         self._require_box_padding()
