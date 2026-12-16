@@ -36,7 +36,7 @@ of the calculation and the checks, see
 
 ## From the command line
 
-In a {term}`study`, give the study folder. The study names the conditions,
+In a {term}`study`, pass the study folder. The study names the conditions,
 the control, and the equilibration window. The results go to
 `<study>/results/sasa/`:
 
@@ -44,7 +44,7 @@ the control, and the equilibration window. The results go to
 polyzymd analyze sasa --study my_study
 ```
 
-For a quick look without a study, give the `config.yaml` of each condition
+For a quick look without a study, pass the `config.yaml` of each condition
 instead. The results then go to the current folder:
 
 ```bash
@@ -125,15 +125,15 @@ The JSON report records the settings, with the contexts, under
 `provenance.settings`.
 
 ```{note}
-PolyzyMD gives each frame to MDTraj in a separate call, so a large context over
-a long trajectory takes time. Add `--stride 5` to measure every fifth
-production frame. Or run the command in a SLURM job, not on a login node.
+PolyzyMD passes each frame to MDTraj in a separate call, so a large context
+over a long trajectory takes time. Add `--stride 5` to measure every fifth
+production frame, or run the command in a SLURM job instead of on a login node.
 ```
 
 ```{note}
-`--stride` applies to every result of the command. PolyzyMD gives MDTraj one
+`--stride` applies to every result of the command. PolyzyMD passes MDTraj one
 frame per call because of a defect in MDTraj 1.11.1. In one call, MDTraj
-returns about 0.1 % too much area for each frame after the first frame of each
+returns about 0.1% too much area for each frame after the first frame of each
 thread. See {doc}`../reference/analysis_sasa_verification`.
 ```
 
@@ -144,7 +144,7 @@ Add `--no-plots` to skip them.
 
 | Figure | What it shows |
 |---|---|
-| `sasa_timeseries_<context>` | The total SASA of each replicate against time, with the mean of each condition and its 95 % interval |
+| `sasa_timeseries_<context>` | The total SASA of each replicate against time, with the mean of each condition and its 95% interval |
 | `sasa_comparison_<context>` | Each condition's mean with its interval and every replicate value |
 | `sasa_distribution_<context>` | Each condition's distribution of per-frame values, pooled and per replicate |
 | `sasa_profile_<context>` | For `<context>_residues`: each residue's SASA per replicate and each condition's mean with its interval |

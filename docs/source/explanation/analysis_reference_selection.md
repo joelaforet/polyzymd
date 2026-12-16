@@ -39,7 +39,7 @@ that in-between frame.
 
 The average structure is the ensemble mean, so the offset of each atom is close
 to zero and the deviation is close to the RMSF. The average structure may be
-geometrically unphysical, since averaged coordinates need not keep realistic
+geometrically unphysical, since averaged coordinates do not need to keep realistic
 bond lengths or side-chain conformations, but that does not affect the
 fluctuation about it. For a stationary trajectory in one basin, RMSF about the
 average approximates a thermal fluctuation. Across several long-lived states it
@@ -102,7 +102,7 @@ atoms and add a systematic offset to every value.
 
 | Question | Mode |
 |---|---|
-| Which residues are flexible in this condition? | Any mode; read `rmsf`. `average` or `centroid` keep the reference inside the sampled ensemble |
+| Which residues are flexible in this condition? | Any mode; read `rmsf`. `average` or `centroid` keeps the reference inside the sampled ensemble |
 | How far does each condition's structure drift from a known structure? | `external`; read `offset` and `rmsd_per_residue` |
 | Does a condition keep a specific sampled geometry? | `frame`, with the frame's meaning stated |
 

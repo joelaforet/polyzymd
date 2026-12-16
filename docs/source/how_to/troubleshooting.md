@@ -141,7 +141,7 @@ The same rule applies to every list, such as `co_solvents`, `monomers`, and
 1. Check that the SDF file has correct bond orders, formal charges, and
    explicit hydrogens.
 2. Use `charges: {method: nagl, model: "openff-gnn-am1bcc-1.0.0.pt"}`
-   ({term}`NAGL`). It needs no extra program.
+   ({term}`NAGL`). It doesn't need any extra program.
 3. For a polymer that NAGL cannot charge, compute the charges outside
    PolyzyMD, store them in the cached SDF files, and use
    `charges: {method: preset}`. A small molecule takes `nagl`, `am1bcc`, or
@@ -218,7 +218,7 @@ warning. Minimization removes it.
 
 ### `ValueError: No atoms match selection: 'resid 76 and name OG'`
 
-A restraint selection matches no atom.
+A restraint selection doesn't match any atom.
 
 1. Use the residue numbers of the built system. PolyzyMD renumbers the
    protein residues from 1. See {doc}`../explanation/residue_assignment`.
@@ -250,8 +250,8 @@ too large, or a system that is not stable.
 
 The minimizer holds constrained distances only approximately; PolyzyMD puts
 the atoms back onto the exact lengths before heating, and normally logs that
-as one INFO line. This WARNING means the correction left more than 0.01 Å:
-check the input structure around the atoms with the largest hydrogen
+as one INFO line. This WARNING means the correction left more than 0.01 Å.
+Check the input structure around the atoms with the largest hydrogen
 displacement in `minimization/phase.json`. See
 {ref}`minimization-constraints`.
 
@@ -263,8 +263,8 @@ end in such a strained state. The measurements are in
 `minimization/phase.json`.
 
 1. Run the same command again; a second minimization usually converges.
-2. If it fails again, look at the bond the error names, and at its atoms in
-   the built structure: an overlap the build left behind shows up here.
+2. If it fails again, look at the bond the error names and at its atoms in
+   the built structure. Any overlap the build left behind shows up here.
 3. If you set `minimization.max_iterations`, remove it so that minimization
    runs to convergence.
 
@@ -277,7 +277,7 @@ named atoms, or rebuild it.
 
 ### `CUDA out of memory`
 
-The GPU has no more memory. Make the system smaller:
+The GPU ran out of memory. Make the system smaller:
 
 ```yaml
 solvent:
@@ -387,11 +387,11 @@ a row, not three failures in the whole simulation.
 ### `Segment N was hard-killed ... Moved to production_N.hardkilled-...`
 
 A segment stopped without a grace period, for example after `SIGKILL`, an
-out-of-memory kill, or a node failure. It left no `INTERRUPTED` marker and no
-`restart_state.xml`. PolyzyMD cannot tell how much of the segment is good. It
+out-of-memory kill, or a node failure. It didn't leave an `INTERRUPTED` marker
+or a `restart_state.xml`. PolyzyMD cannot tell how much of the segment is good. It
 renames the folder and runs segment `N` again from the last good state.
 
-You need to do nothing. The renamed folder keeps the frames that were
+You don't need to do anything. The renamed folder keeps the frames that were
 written. Delete it when you no longer need it. If this happens often, lower
 the time limit so that segments end before the scheduler kills them.
 
@@ -404,10 +404,10 @@ mkdir -p /scratch/$USER/simulations
 chmod 755 /scratch/$USER/simulations
 ```
 
-### `submit --dry-run` wrote no scripts
+### `submit --dry-run` didn't write any scripts
 
-`--dry-run` only prints the submission plan. It writes no file. To write the
-scripts without submitting them, use `--generate-only`. See
+`--dry-run` only prints the submission plan. It doesn't write any files. To
+write the scripts without submitting them, use `--generate-only`. See
 {doc}`../reference/cli_reference`.
 
 ## Continuation
@@ -435,11 +435,11 @@ wrote it (pixi_environment 'sim-cuda-12-4' -> 'sim-cuda-12-0')
 
 A binary `.chk` checkpoint reloads only under the OpenMM build that wrote it.
 The chain moved to another environment between segments, and the previous
-segment left no portable state file.
+segment didn't leave a portable state file.
 
 1. Submit with the recorded environment. `runtime_platform.json` in the
    replicate folder names the `pixi_environment` and `openmm_version` of the
-   chain. Give that environment with `--pixi-env`.
+   chain. Pass that environment with `--pixi-env`.
 2. If the environment must change, rename the segment folder that cannot be
    recovered. Do not delete it. PolyzyMD then runs the segment again from the
    last portable state.

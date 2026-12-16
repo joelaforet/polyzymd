@@ -9,7 +9,7 @@ files that no passing check vouches for.
 This page explains the failures the checks catch, how the checks work, and
 what they do not check. {doc}`../reference/physics_checks` lists every check.
 
-## Failures that raise no error
+## Failures that do not raise an error
 
 A build can differ from its config while every step succeeds. For example:
 
@@ -28,7 +28,7 @@ config finds them.
 ## The config states every scientific choice
 
 The audit can only compare the system with what the config says. A default
-that PolyzyMD fills in is a choice nobody made. Therefore PolyzyMD has no
+that PolyzyMD fills in is a choice nobody made. Therefore PolyzyMD does not have
 scientific defaults:
 
 - every solute names its `force_field` files and its `charges`;
@@ -36,7 +36,7 @@ scientific defaults:
 - `solvent` names its `force_field` and its water `model`;
 - each component has a `type`, and the type is never guessed.
 
-The choice of force field is the user's. PolyzyMD recommends none. It checks
+The choice of force field is the user's. PolyzyMD does not recommend one. It checks
 that the system carries what the config names, and it records the files, their
 hashes, and the model versions.
 
@@ -61,7 +61,7 @@ charge source. The audit then rebuilds each component's molecules from those
 inputs alone, with OpenFF directly. It never calls PolyzyMD's builders, so a
 mistake in the builder cannot repeat in the check. It compares the built
 system with the rebuild term by term: every bond, angle, torsion, improper,
-Lennard-Jones, and 1-4 parameter, every constraint, every library, NAGL or
+Lennard-Jones, and 1-4 parameter, every constraint, every library, NAGL, or
 preset charge, and every mass. A water box has thousands of copies of one molecule; the audit compares
 each copy, so one wrong copy fails the check.
 
@@ -78,10 +78,10 @@ and that no bonded term joins two molecules.
 ### Covalently modified proteins
 
 A protein with modifications (a glycan, a dye, an attached polymer, a
-non-canonical residue) is one component with several domains: the protein on
-ff14SB, and one domain per modification site on the parameter set its type
-names. Every term belongs to one domain: the one all its atoms belong to, or
-else the site it touches, so the bond from CA to CB and the chi1 torsion of a
+non-canonical residue) is one component with several domains, consisting of the protein on
+ff14SB and one domain per modification site on the parameter set its type
+names. Every term belongs to one domain, either the one all its atoms belong to or
+the site it touches, so the bond from CA to CB and the chi1 torsion of a
 modified residue belong to the site, and its backbone (N, H, CA, HA, C, O)
 stays on ff14SB like its neighbors'. A term touching two sites belongs to
 neither and fails `parameters.coverage`.
@@ -102,7 +102,7 @@ build made the changes the config declares (`modifications.declared`), the
 modified residues' backbones are ff14SB's (`parameters.modified_backbone`), a
 glycan on a force field other than GLYCAM06j is reported
 (`parameters.glycan_force_field`), and so is a mutation that leaves an Asp,
-Glu or His side chain in an unusual state at pH 7
+Glu, or His side chain in an unusual state at pH 7
 (`modifications.protonation_state`).
 
 ### The system is checked against the config
@@ -131,14 +131,14 @@ audit takes about one minute on a cluster node.
 
 ## When a check fails
 
-A check that fails stops the build. For OpenMM, nothing is committed: there is
+A check that fails stops the build. For OpenMM, nothing is committed, so there is
 no `system.xml` to run. The full record is kept as
 `build_provenance.failed.json` and `build_provenance.failed.md`; a GROMACS
 build keeps its record, marked failed. The error
 lists each failing check with its component and detail, and names the two ways
 forward: correct the config or the inputs, or accept the departure.
 
-A check can also warn: the build goes on, and the warning is recorded.
+A check can also warn, in which case the build goes on and the warning is recorded.
 
 Some departures are deliberate. Crystal waters kept inside a protein, for
 example, warn under `geometry.buried_water`. To accept a failure or a warning
@@ -182,7 +182,7 @@ The checks continue after the build:
   `progress.json`. A segment whose System differs stops before its first step,
   the chain is not resubmitted, and `polyzymd status` shows
   `SYSTEM DIVERGED FROM THE AUDITED BUILD` with the action `inspect`. A run
-  that started before 1.3.0 has no audited build to compare with; its
+  that started before 1.3.0 does not have an audited build to compare with; its
   record says so, and it goes on.
 
 (physics-audit-tests)=
@@ -237,7 +237,7 @@ A wrong config is built faithfully, and recorded.
 
 An agent that sets up and runs simulations can make the same mistakes a
 person makes, faster and at a larger scale. The audit gives an agent and the
-person who supervises it the same guarantee: what ran is what the config says,
+person who supervises it the same guarantee. What ran is what the config says,
 or the run did not start. Each refusal names the check, the component, and the
 fix, so an agent can act on it. A deliberate departure must be written into
 the config with a reason, where anyone who reads the config sees it. `polyzymd status
@@ -245,10 +245,10 @@ the config with a reason, where anyone who reads the config sees it. `polyzymd s
 
 ## Related pages
 
-- {doc}`../reference/physics_checks` — every check, its status, and component
-- {ref}`engine-parity` — engine parity tests and a single-point energy on both engines
-- {doc}`../reference/data_requirements` — the build record and run files
-- {doc}`../reference/configuration` — solutes, charges, and `modeling_exceptions`
-- {doc}`../how_to/rewrite_config_rc5` — rewrite a config for 1.3.0
-- {doc}`simulation_safeguards` — the build and run safeguards that came before
-- {doc}`../how_to/own_protocol` — run an audited build with your own protocol
+- {doc}`../reference/physics_checks` for every check, its status, and its component.
+- {ref}`engine-parity` for engine parity tests and a single-point energy on both engines.
+- {doc}`../reference/data_requirements` for the build record and run files.
+- {doc}`../reference/configuration` for solutes, charges, and `modeling_exceptions`.
+- {doc}`../how_to/rewrite_config_rc5` to rewrite a config for 1.3.0.
+- {doc}`simulation_safeguards` for the build and run safeguards that came before.
+- {doc}`../how_to/own_protocol` to run an audited build with your own protocol.

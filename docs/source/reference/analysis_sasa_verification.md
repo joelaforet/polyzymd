@@ -11,8 +11,8 @@ frame:
 1. Build, once per universe and context, an MDTraj topology with one atom per
    context atom, in index order, carrying its name, its residue, and its element
    from the MDAnalysis universe.
-2. Give the frame's context coordinates, converted from Å to nm, to
-   `mdtraj.shrake_rupley(mode="atom")` in a call of their own, with the probe
+2. Pass the frame's context coordinates, converted from Å to nm, to
+   `mdtraj.shrake_rupley(mode="atom")` in its own call, with the probe
    radius and the number of sphere points. MDTraj takes each atom's radius from
    its element.
 3. Sum the per-atom areas of the target atoms, over the whole target for
@@ -23,7 +23,7 @@ frame:
 `mdtraj.shrake_rupley` puts `n_sphere_points` points on a sphere around each
 atom of the **context**. The radius of the sphere is the radius of the atom
 from the MDTraj element table plus the probe radius. MDTraj counts the points
-that are inside no sphere of another context atom. The SASA of an atom is the
+that are not inside any other context atom's sphere. The SASA of an atom is the
 area of its sphere times the fraction of free points. The SASA of the
 **target** is the sum over the target atoms. Context atoms that are not in the
 target, such as polymer atoms, cover part of the target surface but are not
@@ -64,7 +64,7 @@ atoms):
 
 The single-frame value agrees with the independent calculation to within
 0.005 percent, and the later copies are 5 to 8 Å² too large. PolyzyMD therefore
-gives MDTraj one frame per call. That costs speed, because MDTraj's parallel
+passes MDTraj one frame per call. That costs speed, because MDTraj's parallel
 loop runs over frames, but it makes every frame's area independent of the
 others.
 
@@ -85,11 +85,11 @@ others.
 ## Scope
 
 These checks cover the tested selections and trajectories. The areas depend on
-MDTraj's radius table, which has no entry for some elements; such atoms are
+MDTraj's radius table, which does not have an entry for some elements; such atoms are
 refused rather than given a guessed radius. Periodic images are not
 considered, so atoms occlude each other only within the coordinates as loaded.
 
-## See Also
+## See also
 
-- [SASA Quick Start](../how_to/analysis_sasa_quickstart.md) — commands and settings
-- [Shipped analysis functions](analysis_functions.md) — what each function measures
+- [SASA Quick Start](../how_to/analysis_sasa_quickstart.md) (commands and settings)
+- [Shipped analysis functions](analysis_functions.md) (what each function measures)

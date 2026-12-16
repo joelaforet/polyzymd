@@ -6,8 +6,8 @@
 Add a small molecule, such as a docked substrate or a crystal ligand, to a
 protein simulation, and keep it in the binding site.
 
-The shipped example `examples/ligand_restraint` is a complete system: T4
-lysozyme L99A with benzene in its cavity and a restraint that keeps it there.
+The shipped example `examples/ligand_restraint` is a complete system with T4
+lysozyme L99A, benzene in its cavity, and a restraint that keeps it there.
 Start from its config to try the steps below:
 
 ```bash
@@ -18,8 +18,8 @@ polyzymd study add-condition "Benzene" --config ~/polyzymd/examples/ligand_restr
 
 PolyzyMD places the ligand exactly where its SDF puts it. The SDF must hold:
 
-- the pose, in the coordinates of your prepared protein PDB: a docking result
-  for that same PDB, or the ligand of a crystal structure;
+- the pose in the coordinates of your prepared protein PDB, from a docking
+  result for that same PDB or from a crystal structure;
 - every hydrogen, and the bond orders.
 
 For a crystal ligand, {ref}`ligand-sdf-from-crystal` makes the SDF from the
@@ -68,9 +68,9 @@ Write `name C1x` in a selection, not `name C1`. See
 ## Step 5: Keep the ligand in the site
 
 A docked ligand can leave its site during equilibration or production. To keep
-it there, add a distance restraint between a ligand atom and a protein atom of
-the site. {doc}`restraints` shows how; a flat-bottom restraint applies no force
-while the ligand stays within the distance you set.
+it there, add a distance restraint between a ligand atom and a protein atom in
+the binding site. {doc}`restraints` shows how. A flat-bottom restraint doesn't
+apply any force while the ligand stays within the distance you set.
 
 Distance restraints need `engine: openmm`.
 

@@ -8,13 +8,13 @@ and assigns partial charges with the method in `charges`.
 ```{figure} ../_static/renders/polymer_system.webp
 :figclass: pz-render
 :class: dark-light
-:alt: Two coiled polymer chains drawn as thick blue sticks with red, blue and yellow sulfonate and ammonium groups, beside a small protein drawn as a gray cartoon, in water shown as small light spheres with a few purple sodium and yellow chloride ions.
+:alt: Two coiled polymer chains drawn as thick blue sticks with red, blue, and yellow sulfonate and ammonium groups, beside a small protein drawn as a gray cartoon, in water shown as small light spheres with a few purple sodium and yellow chloride ions.
 
-The shipped example `examples/polymer`: two SBMA 5-mers built from star-sited
-SMILES (carbons blue; the sulfonate S yellow and O red, the ammonium N blue)
-beside Trp-cage (gray), in water with Na⁺ (purple) and Cl⁻ (yellow). These are
-the coordinates as built, before any simulation; water and ions in front of
-the chains and the protein are cut away.
+The shipped example `examples/polymer` has two SBMA 5-mers built from
+star-sited SMILES (carbons blue; the sulfonate S yellow and O red, the ammonium
+N blue) beside Trp-cage (gray), in water with Na⁺ (purple) and Cl⁻ (yellow).
+These are the coordinates as built, before any simulation; water and ions in
+front of the chains and the protein are cut away.
 ```
 
 For the keys that both modes share, such as `monomers`, `length`, `count`, and
@@ -41,7 +41,7 @@ Alternatively, prefix each command with `pixi run -e build`.
 
 ## Write the monomers as star-sited SMILES
 
-Give each monomer as its **repeat unit**, as it is in the chain, with `*` on
+Write each monomer as its **repeat unit**, as it is in the chain, with `*` on
 the two atoms that bond to the neighboring repeat units. For a vinyl,
 acrylate, or methacrylate monomer these are the two carbons of the C=C double
 bond, which is a single bond in the chain:
@@ -53,7 +53,7 @@ bond, which is a single bond in the chain:
 | sulfobetaine methacrylate (SBMA) | `C=C(C)C(=O)OCC[N+](C)(C)CCCS(=O)(=O)[O-]` | `[*]CC([*])(C)C(=O)OCC[N+](C)(C)CCCS(=O)(=O)[O-]` |
 
 The first `*` bonds toward the head of the chain, the second toward the tail.
-Charges in the SMILES are kept: an SBMA repeat unit keeps its N+ and O-.
+Charges in the SMILES are preserved, so an SBMA repeat unit keeps its N+ and O-.
 
 The notebook {doc}`../tutorials/star_sited_monomers` draws a monomer with its
 atom indices and puts the `*` on the atoms you name.
@@ -64,7 +64,7 @@ Each chain has two ends. `end_groups` lists the caps each end can get, as
 SMILES with one `*` on the atom that bonds to the chain, and the probability
 of each. Every chain draws its head cap and its tail cap from these lists. The
 probabilities of each end sum to 1. A fixed cap is one option with probability
-1.0. There is no default: the caps are part of the molecule you simulate.
+1.0. There is no default, because the caps are part of the molecule you simulate.
 
 | Cap | Option |
 |---|---|
@@ -76,8 +76,8 @@ probabilities of each end sum to 1. A fixed cap is one option with probability
 with a `residue_name` is its own residue; a cap without one joins the residue
 of the repeat unit it caps.
 
-`length` counts the two ends: `length: 5` is a head cap, three repeat units, and
-a tail cap. This holds for every cap, a hydrogen included, so `length` is at
+`length` counts the two ends, so `length: 5` is a head cap, three repeat units,
+and a tail cap. This holds for every cap, a hydrogen included, so `length` is at
 least 3.
 
 ### Chain ends that keep the monomer's double bond
@@ -125,8 +125,8 @@ solutes:
 ```
 
 A chain drawn as `AABAB` has an SBMA head end, the repeat units SBMA, EGMA,
-SBMA, and an EGMA tail end: five residues, SBM SBM EGM SBM EGM. Its file is
-`SBMA-EGMA_seq=AABAB_5-mer_charged.sdf`.
+SBMA, and an EGMA tail end, giving five residues (SBM SBM EGM SBM EGM). Its
+file is `SBMA-EGMA_seq=AABAB_5-mer_charged.sdf`.
 
 For hydrogen caps on both ends, write:
 
@@ -149,7 +149,7 @@ For hydrogen caps on both ends, write:
 | `max_retries` | The number of builds tried, each with new monomer conformers, before a chain with a pierced ring or overlapping atoms is refused (default 10). |
 | `cache_directory` | The folder of the generated chains (default `.polymer_cache`, relative to the config). |
 
-{term}`NAGL` predicts {term}`AM1-BCC` charges and needs no extra program.
+{term}`NAGL` predicts {term}`AM1-BCC` charges and does not need an extra program.
 Its `model` is required, such as `openff-gnn-am1bcc-1.0.0.pt`, the model
 Sage 2.3.0 names. The `am1bcc` method needs AmberTools, and `espaloma` needs
 espaloma-charge. The PolyzyMD environments include neither.
@@ -174,7 +174,7 @@ the backbone stereocenter its own label, with the same `residue_name`:
       - {label: "Y", probability: 0.5, name: "MMA-y", residue_name: "MMA", smiles: "[*]C[C@]([*])(C)C(=O)OC"}
 ```
 
-Each repeat unit then draws its configuration independently: equal
+Each repeat unit then draws its configuration independently. Equal
 probabilities give an atactic chain, and one label with probability 1 gives an
 isotactic chain. To build a strictly alternating (syndiotactic) chain in dynamic
 mode, specify the sequence with `sequence: {mode: explicit}` (see the
@@ -182,13 +182,13 @@ configuration reference), or provide pre-built chains in `cached` mode.
 
 :::{warning}
 A repeat unit written without its stereocenter gets one configuration from the
-builder: within one chain every unit of that monomer has the same
+builder. Within one chain every unit of that monomer has the same
 configuration, but two monomers, or the same monomer in two chains, can differ.
-The tacticity of such chains is not controlled; give stereo letters to control
-it.
+The tacticity of such chains is not controlled; specify stereo markers to
+control it.
 :::
 
-The same holds for a double bond: written with `/` and `\` (for example
+The same holds for a double bond. Written with `/` and `\` (for example
 `[*]/C=C(/C)C(=O)OC`, the Z end), its configuration is kept; written without
 them (`[*]C=C(C)C(=O)OC`), the builder picks one. Each chain's SDF records the
 configuration of every stereocenter and double bond as built.
@@ -235,10 +235,10 @@ For each chain, the build does these steps:
    instead (see the configuration reference). The sequence is the head cap's label, the repeat units'
    labels, and the tail cap's label, read from head to tail, so `AAB...` and
    `BAA...` are different chains.
-2. It joins the units: each bond between two units replaces the `*` of both.
-   Repeat units join head to tail: the second `*` of one unit bonds to the
-   first `*` of the next. The bond orders and formal charges are those of your
-   SMILES.
+2. It joins the units so each bond between two units replaces the `*` of both.
+   Repeat units join head to tail, where the second `*` of one unit bonds to
+   the first `*` of the next. The bond orders and formal charges are those of
+   your SMILES.
 3. It builds the 3D structure with mBuild's `Polymer`. The sequence seeds the
    structure, so the same sequence always gives the same coordinates.
 4. It assigns partial charges with the method in `charges`, then relaxes the
@@ -296,9 +296,9 @@ environment, which installs the right one.
 
 ## See also
 
-- {doc}`polymers`: the keys that both modes share, and how the chains are
+- {doc}`polymers` for the keys that both modes share and how the chains are
   placed.
-- {doc}`../tutorials/star_sited_monomers`: write star-sited SMILES with a
+- {doc}`../tutorials/star_sited_monomers` to write star-sited SMILES with a
   notebook.
-- {doc}`../reference/configuration`: every key of the config.
-- {doc}`run_gromacs`: run the system with GROMACS.
+- {doc}`../reference/configuration` for every key of the config.
+- {doc}`run_gromacs` to run the system with GROMACS.

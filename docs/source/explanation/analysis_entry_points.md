@@ -19,7 +19,7 @@ which one to reach for, and why the others exist.
 `polyzymd analyze` and `polyzymd.analyses.analyze` are the same code path. They
 build a study from the simulation config paths, run the shipped function of the
 named analysis on every replicate, and return a `ProtocolReport` in which every
-number states its unit, its interval, and the method of the interval, its
+number states its unit, its interval, the method of the interval, its
 replicate count, and a provenance block. Nothing has to be written first, and
 this is the right default for the analyses PolyzyMD ships.
 
@@ -43,7 +43,7 @@ analysis measures what you need; see {doc}`../how_to/study_api`.
 ## Loading trajectories yourself
 
 `replicate.universe()` gives the `Universe` of one replicate of a study, with
-its production segments in order, and `replicate.frames` the production frame
+its production segments in order, and `replicate.frames` gives the production frame
 indices after the equilibration window. Use it for work that does not fit one
 function per frame or per replicate, such as a principal component basis fitted
 on all replicates at once.
@@ -54,7 +54,7 @@ and fills in the element attribute from the atom type if possible, otherwise
 from the atom name.
 
 Loading a file with `mda.Universe()` directly leaves the element attribute empty
-when the topology file has none, and does not chain the production segments.
+when the topology file does not include elements, and does not chain the production segments.
 It is not a general-purpose route.
 
 ## See also

@@ -34,7 +34,7 @@ works too. The quickstart uses it.
 ## What is measured
 
 On every frame, the analysis counts the hydrogen bonds with MDAnalysis
-`HydrogenBondAnalysis`: a donor within 3.5 Å of an acceptor and a
+`HydrogenBondAnalysis`, using a donor within 3.5 Å of an acceptor and a
 donor-hydrogen-acceptor angle of at least 150°. It chooses the donors and
 acceptors from the covalent bonds of the force field. For the rule and the
 files it reads, see {doc}`../reference/analysis_hydrogen_bonds_verification`.
@@ -42,16 +42,16 @@ files it reads, see {doc}`../reference/analysis_hydrogen_bonds_verification`.
 ```{important}
 Keep these files beside the trajectory in any copy of a run you analyze, such
 as a copy thinned to fewer frames: `<segment>_system.xml` for OpenMM, and
-`prod.tpr` with `<prefix>.top` and its `.itp` files for GROMACS. Without them
-the protein has no bonds, and the analysis stops with an error naming the
-files. A run without them can still be analyzed by giving `donors`,
-`hydrogens` and `acceptors` as selections, which pairs each hydrogen with a
-donor within 1.2 Å instead of by bonds.
+`prod.tpr` with `<prefix>.top` and its `.itp` files for GROMACS. Without them,
+the protein does not have bond information, and the analysis stops with an
+error naming the missing files. You can still analyze a run without them by
+passing `donors`, `hydrogens`, and `acceptors` as selections, which pairs each
+hydrogen with a donor within 1.2 Å instead of by bonds.
 ```
 
 ## From the command line
 
-In a {term}`study`, give the study folder. The study names the conditions,
+In a {term}`study`, pass the study folder. The study names the conditions,
 the control, and the equilibration window. The results go to
 `<study>/results/hydrogen_bonds/`:
 
@@ -59,7 +59,7 @@ the control, and the equilibration window. The results go to
 polyzymd analyze hydrogen_bonds --study my_study
 ```
 
-For a quick look without a study, give the `config.yaml` of each condition
+For a quick look without a study, pass the `config.yaml` of each condition
 instead. The results then go to the current folder:
 
 ```bash
@@ -70,18 +70,18 @@ polyzymd analyze hydrogen_bonds -c SBMA50/config.yaml -c SBMA100/config.yaml \
 The first `-c` is the control. The analysis measures the summaries of
 `--set summaries=...`, by default `protein_polymer`, the hydrogen bonds
 between the protein (chain A) and the polymer (chain C). By default the report shows
-`protein_polymer_mean_hbonds`: for each replicate, the mean number of hydrogen
-bonds per frame. The replicate values are summarized per condition, and every
-other condition is compared with the control by Welch's t test with the
-Benjamini-Hochberg correction.
-A replicate where a summary's second group matches no atoms, such as every
-replicate of a no-polymer control for `protein_polymer`, has no hydrogen bond
-with it: its values are 0 (0 events, no lifetime), and a warning names it.
-That 0 is not a measurement, so every comparison with its condition is
-`not testable`, with the reason. One such replicate marks the whole
-condition, so its other replicates are not compared either. A replicate
-where the first group matches no atoms is left out with a warning, and a
-first group that matches no atoms in any replicate is refused.
+`protein_polymer_mean_hbonds`, which is the mean number of hydrogen bonds per
+frame for each replicate. The replicate values are summarized per condition,
+and every other condition is compared with the control by Welch's t test with
+the Benjamini-Hochberg correction.
+A replicate where a summary's second group does not match any atoms, such as
+every replicate of a no-polymer control for `protein_polymer`, has zero
+hydrogen bonds with it. Its values are 0 (0 events, no lifetime), and a warning
+names it. That 0 is not a measurement, so every comparison with its condition
+is `not testable` (with the reason). One such replicate marks the whole
+condition, so its other replicates are not compared either. A replicate where
+the first group does not match any atoms is left out with a warning, and a
+first group that does not match any atoms in any replicate is refused.
 
 Groups and summaries are named. `groups` maps a name to an MDAnalysis
 selection, and each summary is `between: [a, b]`, the bonds with one partner
@@ -115,7 +115,7 @@ event; with `lifetime_key=atom`, a pair is one donor atom and one acceptor
 atom. As for contacts, the lifetime depends on the frame spacing and on
 `tolerance_ps`; see {doc}`../explanation/analysis_contact_lifetimes`.
 
-In `<s>_pairs`, a pair is a protein residue and a monomer type: `149-SBM` is
+In `<s>_pairs`, a pair is a protein residue and a monomer type, so `149-SBM` is
 residue 149 with any SBM monomer. A pair that never forms in a replicate has
 the value 0 there. A per-residue or per-pair comparison is corrected over
 every entry of every compared condition, and the JSON report keeps every row.
@@ -164,8 +164,8 @@ an excerpt from a lipase with an SBMA-EGMA polymer:
 }
 ```
 
-Check it before interpreting a comparison: an atom missing there cannot form
-a hydrogen bond in the analysis.
+Check it before interpreting a comparison, because an atom missing there cannot
+form a hydrogen bond in the analysis.
 
 ## Figures
 
@@ -214,7 +214,7 @@ For the arguments and return values of each function, see
 {doc}`../reference/analysis_functions`.
 
 For a specific set of hydrogen bonds, such as the ones of a catalytic triad,
-pass explicit atoms: {doc}`analysis_triad_quickstart` shows how.
+pass explicit atoms. {doc}`analysis_triad_quickstart` shows how.
 
 ## Next steps
 

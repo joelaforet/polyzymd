@@ -5,8 +5,8 @@
 
 In this tutorial you put a glycan on a protein, build the system, check that
 the build is what you asked for, and run it. You start from an idea
-("chitobiose on Asn60 of ubiquitin"), a prepared PDB file and a glycan file,
-and end with a simulation whose every parameter the audit has checked.
+("chitobiose on Asn60 of ubiquitin"), a prepared PDB file, and a glycan file,
+and end with a simulation where the audit has checked every parameter.
 
 - *You learn:* how a modification is written in the config, how to see its
   plan before building, and how the build record shows what was applied.
@@ -40,8 +40,8 @@ accession, G42666HT. Three things about this file matter:
   find their parameters;
 - its first residue is `ROH`, the hydroxyl on the anomeric carbon, which
   leaves when the glycan bonds to the protein;
-- it lists every bond in `CONECT` records. Files downloaded from GlyGen have
-  none; {doc}`../how_to/glycosylate` shows how to add them.
+- it lists every bond in `CONECT` records. Files downloaded from GlyGen don't
+  have them; {doc}`../how_to/glycosylate` shows how to add them.
 
 ## Step 3: Write the modification
 
@@ -88,7 +88,7 @@ polyzymd build -c config_glycan.yaml
 ```
 
 The build applies the change, relaxes the glycan, gives every atom its
-parameters, solvates and writes `ubq_glycan-mod<hash>_300K_run1/`. The `-mod`
+parameters, solvates, and writes `ubq_glycan-mod<hash>_300K_run1/`. The `-mod`
 token in the folder name keeps a modified protein's runs apart from an
 unmodified protein of the same name.
 
@@ -130,14 +130,14 @@ the one the audit passed (`production_0/production_0_system_check.json`,
 
 You wrote a modification as one entry of the config, saw its plan, built it,
 and read the audit that proves the build carries what you declared. The same
-pattern scales: the BG505 SOSIP trimer with its 63 glycans is three `attach`
-entries, one per kind of chain, each with a `glycans:` map. See
-{doc}`../how_to/glycosylate`.
+pattern scales up. For example, the BG505 SOSIP trimer with its 63 glycans
+needs only three `attach` entries, one per chain type, each with a `glycans:`
+map. See {doc}`../how_to/glycosylate`.
 
 Next:
 
-- {doc}`../how_to/glycosylate` for more glycans, O-glycans and site tables;
-- {doc}`../how_to/attach_groups` for dyes, labels and click chemistry;
+- {doc}`../how_to/glycosylate` for more glycans, O-glycans, and site tables;
+- {doc}`../how_to/attach_groups` for dyes, labels, and click chemistry;
 - {doc}`../how_to/mutate` for mutations;
 - {doc}`../how_to/analyze_modified_proteins` to select the protein and its
   attachments in analyses.

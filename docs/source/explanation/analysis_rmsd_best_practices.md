@@ -1,7 +1,7 @@
 # RMSD: what it measures and how to read it
 
 The root mean square deviation (RMSD) measures how far a set of atoms is from
-a reference structure at each frame. It gives one value per frame: a time
+a reference structure at each frame. It gives one value per frame as a time
 series. RMSD is a distance from one chosen structure. It does not measure
 stability, free energy, or activity.
 
@@ -43,8 +43,8 @@ Each replicate's value is the mean RMSD over its frames after the
 
 ## The reference decides the question
 
-`reference_mode` takes one of four values. If you give `reference_file` and
-no mode, the mode is `external`. Otherwise the default is `centroid`.
+`reference_mode` takes one of four values. If you pass `reference_file` without
+a mode, the mode is `external`. Otherwise the default is `centroid`.
 
 | Mode | The reference is | The question it answers |
 |---|---|---|
@@ -165,8 +165,8 @@ and Computation* 13(4):1518-1524. https://doi.org/10.1021/acs.jctc.7b00028
 
 ## See also
 
-- {doc}`../how_to/analysis_rmsd_quickstart` — run the analysis
-- {doc}`analysis_reference_selection` — choose the reference mode
-- {doc}`analysis_rmsf_best_practices` — fluctuation, offset, and deviation
-- {doc}`convergence_detection` — the equilibration check
-- {doc}`analysis_statistics_best_practices` — replicates, intervals, and tests
+- {doc}`../how_to/analysis_rmsd_quickstart` to run the analysis.
+- {doc}`analysis_reference_selection` to choose the reference mode.
+- {doc}`analysis_rmsf_best_practices` for fluctuation, offset, and deviation.
+- {doc}`convergence_detection` for the equilibration check.
+- {doc}`analysis_statistics_best_practices` for replicates, intervals, and tests.

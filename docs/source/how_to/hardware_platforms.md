@@ -2,11 +2,11 @@
 
 PolyzyMD does not require a particular cluster. The molecular build files and the
 OpenMM simulation code are portable. The automatic SLURM routing in version
-1.3 has a smaller scope: it supports NVIDIA GPUs whose drivers can use one of
+1.3 has a smaller scope. It supports NVIDIA GPUs whose drivers can use one of
 the checked-in CUDA 12.0, 12.4, or 12.6 environments.
 
-Use this guide when you run on the NVIDIA GPU of your own computer, on a CPU,
-on a SLURM cluster other than CU Boulder and Bridges-2, or on an AMD GPU.
+Use this guide when you run on your local NVIDIA GPU, on a CPU, on a SLURM
+cluster other than CU Boulder and Bridges-2, or on an AMD GPU.
 
 ## Know the three configuration layers
 
@@ -29,13 +29,13 @@ driver probe and the explicit CUDA Context preflight.
 | NVIDIA GPU with `polyzymd submit` | Supported when the driver is compatible with a checked-in CUDA environment |
 | NVIDIA GPU on a SLURM cluster without a preset | Supported with a suitable preset or CLI resource overrides |
 | Bridges-2 NVIDIA GPU | The scheduler preset is included; test the selected GPU type and current driver before a campaign |
-| NVIDIA GPU on this machine with `polyzymd run` | Supported: build in `build`, then run in a `sim-cuda-*` environment |
+| NVIDIA GPU on this machine with `polyzymd run` | Supported (build in `build`, then run in a `sim-cuda-*` environment) |
 | CPU with `polyzymd run` | Supported when `openmm.platform` is `CPU` |
 | AMD GPU with `polyzymd run` | Possible through OpenMM `OpenCL` when the site supplies a working OpenCL runtime; not tested by PolyzyMD CI |
 | CPU or AMD GPU with generated OpenMM SLURM scripts | Not supported in version 1.3; the generated script requires `nvidia-smi` and performs a CUDA preflight |
 | GROMACS CPU or GPU with generated SLURM scripts | Supported through a site module or container; GROMACS does not use OpenMM platform routing |
 
-PolyzyMD never changes from CUDA or OpenCL to CPU after a Context failure. An
+PolyzyMD does not fall back from CUDA or OpenCL to CPU after a Context failure. An
 unavailable requested platform is a fatal error. This rule prevents a large
 GPU job from running slowly on CPU without the user's knowledge.
 
@@ -47,17 +47,17 @@ site module or container and its own self-restarting SLURM template. See
 ## Use another NVIDIA SLURM cluster
 
 The step-by-step recipe, with the driver table and the full command, is in
-{ref}`hpc-slurm-other-cluster`. In short: first, request one interactive GPU.
+{ref}`hpc-slurm-other-cluster`. First, request one interactive GPU.
 Run the same probe that the generated job uses:
 
 ```bash
 nvidia-smi --query-gpu=driver_version,compute_cap --format=csv,noheader
 ```
 
-Select one validated environment for the campaign: the newest whose driver
-threshold the node meets (560.28 for `sim-cuda-12-6`, 550.54 for
+Select one validated environment for the campaign, choosing the newest one
+whose driver threshold the node meets (560.28 for `sim-cuda-12-6`, 550.54 for
 `sim-cuda-12-4`, 525.60 for `sim-cuda-12-0`). Then generate one test script
-from the `generic-gpu` preset, which sets no account and no QoS:
+from the `generic-gpu` preset, which does not set an account or QoS:
 
 
 ```bash
@@ -123,8 +123,8 @@ OpenMM may not run on your GPU (an older driver fails with
 
 :::{important}
 Choose `openmm.platform` (and `precision`) before you build a condition's
-replicates. Changing it later is safe for replicates that have already run:
-analyses accept them, because the platform does not change the built system.
+replicates. Changing it later is safe for replicates that have already run.
+Analyses accept them, because the platform does not change the built system.
 A replicate that is built but has not started must be built again, because
 `polyzymd run` checks the build against the whole config.
 :::
@@ -159,7 +159,7 @@ A replicate that is built but has not started must be built again, because
 
 `polyzymd run` finds the finished build and prints
 `Reusing the build in <replicate folder>`. It then minimizes, equilibrates,
-and runs production on the GPU. Give the same `-r` replicates to both
+and runs production on the GPU. Pass the same `-r` replicates to both
 commands. Without a build, or with build files that changed since the build,
 `polyzymd run` in a `sim-cuda-*` environment stops before it writes anything.
 It prints the `polyzymd build` command to run in `build`.

@@ -48,34 +48,34 @@ The GROMACS track continues in {doc}`../how_to/run_gromacs` and
 ## The learning path
 
 1. **{doc}`../get_started/quickstart`**
-   - *You learn:* the project → study → condition structure, and the
-     validate → run → analyze loop.
+   - *You learn:* the project, study, and condition hierarchy, and the
+     validate, run, and analyze loop.
    - *You run:* Trp-cage in water, one replicate, and its radius of gyration.
    - *Time:* about 10 minutes, 2 of them simulating.
    - *Engines:* OpenMM on the CPU as shipped. For GROMACS, add
      `config_gromacs.yaml` instead. For an NVIDIA GPU, see the environment
-     tip of the tutorial.
+     tip in the tutorial.
 2. **{doc}`first_analysis`**
    - *You learn:* replicates, and how a study-level analysis reports a mean
      with its interval and stores its results.
    - *You run:* replicates 2 and 3 of the quickstart, and RMSF on the study.
    - *Time:* about 10 minutes, 3 of them simulating.
-   - *Engines:* the engine of your quickstart condition.
+   - *Engines:* whichever engine your quickstart condition uses.
 3. **{doc}`analysis_complete_workflow`**
    - *You learn:* how a second condition is compared with the control, and
      how to read the comparison and its warnings.
    - *You run:* Trp-cage with two short SBMA chains, three replicates, and
      four analyses with one command.
    - *Time:* about 20 minutes, 5 to 7 of them building and simulating.
-   - *Engines:* OpenMM or GROMACS. The copied condition keeps the engine of
-     `Water`.
+   - *Engines:* OpenMM or GROMACS. The copied condition keeps `Water`'s
+     engine.
 4. **{doc}`sasa_analysis`**
    - *You learn:* how the context of a SASA calculation shows polymer
      shielding, and how to compute a new quantity in Python.
    - *You run:* two SASA analyses and a short Python script. No new
      simulation.
    - *Time:* about 10 minutes.
-   - *Engines:* either; it reads the runs of tutorial 3.
+   - *Engines:* either; it reads the runs from tutorial 3.
 5. **{doc}`prepare_pdb_for_openff`**
    - *You learn:* what OpenFF needs from a PDB file, and how to get there
      from a crystal structure.
@@ -104,7 +104,7 @@ The GROMACS track continues in {doc}`../how_to/run_gromacs` and
    - *Time:* about 15 minutes with a GPU.
    - *Engines:* OpenMM or GROMACS.
 
-Tutorials 2 to 4 continue in the project folder of the quickstart.
+Tutorials 2 to 4 continue in the quickstart project folder.
 
 For one task at a time, such as {doc}`co-solvents <../how_to/cosolvents>`,
 {doc}`restraints <../how_to/restraints>`, or

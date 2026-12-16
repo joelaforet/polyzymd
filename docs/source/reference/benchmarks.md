@@ -28,7 +28,7 @@ No measurement exists yet for the L40 nodes (`al40`) or for Bridges-2.
 
 ## Laptop (OpenMM and GROMACS)
 
-Measured on 2026-10-25 on one laptop: Intel Core Ultra 9 275HX (24 cores),
+Measured on 2026-10-25 on one laptop with an Intel Core Ultra 9 275HX (24 cores),
 NVIDIA GeForce RTX 5070 Ti Laptop GPU (driver 591.91), Linux under WSL2,
 PolyzyMD 1.3.0rc5. Other runs shared the machine at the same time, so treat
 the numbers as lower bounds.
@@ -39,7 +39,7 @@ rank and 2 OpenMP threads, the `gromacs:` settings of the shipped
 
 | System | Atoms | Production steps | ns/day |
 |---|---:|---:|---:|
-| Quickstart: Trp-cage in water with 0.15 M NaCl | 6,138 | 2,000 | 125 |
+| Quickstart (Trp-cage in water with 0.15 M NaCl) | 6,138 | 2,000 | 125 |
 | Trp-cage with 2 SBMA chains, water, NaCl (3 replicates) | 11,274 | 25,000 | 68 to 70 |
 
 **OpenMM 8.4** (`polyzymd run -r 1` of the quickstart, 6,138 atoms). The
@@ -52,7 +52,7 @@ table gives wall times from the run logs.
 | CUDA, mixed precision | `sim-cuda-12-6` | 11 s (`polyzymd build`, in `build`) | 6 s (`polyzymd run` after the build) |
 
 The build and audit time runs from the start of `polyzymd run` to the start
-of minimization. For a large system the audit takes longer: about one minute
+of minimization. For a large system the audit takes longer, about one minute
 for 90,000 atoms with 78 polymer chains on a cluster node (see
 {doc}`../explanation/physics_audit`).
 
@@ -73,7 +73,7 @@ Unless a row says otherwise, the runs use:
 ## Add a benchmark
 
 1. Run a production segment of at least 1 ns.
-2. Read the speed in ns/day: `polyzymd status` prints the throughput of a
+2. Read the speed in ns/day. `polyzymd status` prints the throughput of a
    running chain, and GROMACS prints a `Performance` line at the end of
    `prod.log`.
 3. Count the atoms of `solvated_system.pdb` in the replicate folder.

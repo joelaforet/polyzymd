@@ -26,7 +26,7 @@ works too. The quickstart uses it.
 
 ## From the command line
 
-In a {term}`study`, give the study folder. The study names the conditions,
+In a {term}`study`, pass the study folder. The study names the conditions,
 the control, and the equilibration window. The results go to
 `<study>/results/rmsd/`:
 
@@ -34,7 +34,7 @@ the control, and the equilibration window. The results go to
 polyzymd analyze rmsd --study my_study
 ```
 
-For a quick look without a study, give the `config.yaml` of each condition
+For a quick look without a study, pass the `config.yaml` of each condition
 instead. The results then go to the current folder:
 
 ```bash
@@ -90,7 +90,7 @@ the `alignment_selection` atoms. PolyzyMD builds the `average` and `centroid`
 references for each replicate from the production frames of that replicate.
 
 ```{tip}
-For an enzyme, run RMSD two times. Use `centroid` mode to measure overall
+For an enzyme, run RMSD twice. Use `centroid` mode to measure overall
 stability. Use `external` mode with the crystal structure to measure the
 distance from the known active geometry.
 ```

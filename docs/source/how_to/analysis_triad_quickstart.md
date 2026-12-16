@@ -3,9 +3,9 @@
 Measure whether the hydrogen bonds that make a catalytic triad work are
 formed, pair by pair and all at once, on every production frame of every
 replicate, and compare conditions with the replicate as the sampling unit.
-PolyzyMD has no separate triad analysis: the triad is a few lines on the
-analysis API, which shows how to combine the shipped functions for a question
-of your own.
+PolyzyMD does not have a separate triad analysis. Instead, you write it in a
+few lines on the analysis API, which also shows how to combine shipped
+functions for your own custom questions.
 
 ```{note}
 For interpretation, see {doc}`../explanation/analysis_triad_best_practices`.
@@ -40,7 +40,7 @@ Use the residue numbers of your built system, as
 `hbond_count(group_a, group_b)` counts, at one frame, the hydrogen bonds
 between two groups with MDAnalysis `HydrogenBondAnalysis`, the donor within
 3.5 Å of the acceptor and a donor-hydrogen-acceptor angle of at least 150° by
-default. Give each group the atoms of one side of the bond, the donor with its
+default. Pass the atoms of one side of the bond to each group, including the donor's
 hydrogen:
 
 ```python
@@ -78,17 +78,17 @@ way. The donors and acceptors are chosen by the element and valency rule of
 {doc}`hydrogen_bonds`, and every result is stored under `polyzymd_results/`
 with its record, so a second run reads it back. Pass `d_a_cutoff=3.0` or
 `d_h_a_angle_cutoff=...` to `study.timeseries` to change the geometry. The
-histidine tautomer matters: with the proton on NE2 instead of ND1, the
+histidine tautomer matters. With the proton on NE2 instead of ND1, the
 serine-histidine bond cannot form as written, and the counts are 0 rather than
 an error.
 
 On a 363 K lipase A replicate with a 50:50 SBMA-EGMA polymer, 716 production
-frames took 10 s: the serine-histidine bond was formed on 80 percent of the
-frames, the histidine-aspartate bond on 56 percent, and both on 44 percent.
+frames took 10 s. The serine-histidine bond was formed in 80% of the frames,
+the histidine-aspartate bond in 56%, and both in 44%.
 
 ## The triad distances from the command line
 
-Heavy-atom distances need no hydrogens and run through `polyzymd analyze
+Heavy-atom distances do not need hydrogens and run through `polyzymd analyze
 distances`. Write the pairs to `triad.yaml`:
 
 ```yaml
@@ -144,4 +144,4 @@ carboxylate acceptor.
 - **Interpret triad results**: {doc}`../explanation/analysis_triad_best_practices`
 - **Count hydrogen bonds between groups**: {doc}`hydrogen_bonds`
 - **Measure other atom pairs**: {doc}`analysis_distances_quickstart`
-- **Write a measurement of your own**: {doc}`study_api`
+- **Write your own measurement**: {doc}`study_api`

@@ -46,9 +46,9 @@ config.
 
 ## Change analysis settings
 
-Give `--set key=value` once for each setting. PolyzyMD reads each value as
+Pass `--set key=value` once for each setting. PolyzyMD reads each value as
 YAML, so numbers and booleans keep their type. `--set` takes only top-level
-settings. Give a nested setting as one YAML mapping, for example
+settings. Pass a nested setting as a single YAML mapping, for example
 `--set groups='{protein: chainid A, polymer: chainid C}'`.
 
 ```bash
@@ -116,22 +116,24 @@ For the format of each line and the verdict words, see
 - `n` is the number of replicates. It is the sample size of every test.
   PolyzyMD never treats frames as independent samples.
 - `ci95` of a condition is the Student t interval of its mean. `ci95` of a
-  comparison is the interval of the difference. It has no correction for
-  multiple tests. So it can exclude zero while `p_adj` is above alpha.
+  comparison is the interval of the difference. It is not corrected for
+  multiple tests, so it can exclude zero while `p_adj` is above alpha.
 - `g` and `n_eff` give the statistical inefficiency and the effective sample
   size of each replicate's time series. `eq_detected` is the latest start of
   an equilibrated region that pymbar finds in any replicate. It is a
-  diagnostic and changes no value.
+  diagnostic and does not change any values.
 - `family` is the number of comparisons that the BH correction covers.
 - `not_testable` on a comparison line, and `not testable:` in its verdict,
-  mean that no test is possible: a condition has fewer than three replicates,
-  or every replicate of both conditions has the same value, so there is no
-  variance to test. It does not mean that the conditions are the same.
-- `no test recorded` means that a stored comparison holds a raw p value but no
-  corrected p value. The line gives the difference but no decision.
+  mean that a test cannot be run. Either a condition has fewer than three
+  replicates, or every replicate in both conditions has the same value, so
+  there is no variance to test. It does not mean that the conditions are the
+  same.
+- `no test recorded` means that a stored comparison holds a raw p value without
+  a corrected p value. The line reports the difference without a decision.
 - A stored comparison that holds only means and standard errors gets condition
   intervals rebuilt from the standard error and the number of replicates.
-  `ci_method` is then `student_t_from_sem`, and the difference has no interval.
+  `ci_method` is then `student_t_from_sem`, and the difference does not have an
+  interval.
 - Each `warning:` line is part of the answer. For example, a warning that a
   condition has two replicates changes how much the interval tells you.
 
@@ -151,17 +153,17 @@ and the frames. To measure it again, add `--recompute`.
 | Message | Fix |
 |---|---|
 | `error: No analysis named 'rgyr'.` | Use one of the names that the `fix:` line lists. |
-| `error: Condition ...: replicates [...] have no run directory under ...` | Give replicates that exist with `--replicates`, or run the simulations first. If the replicate folders are in another place, name it with `data.local.yaml`, `polyzymd study locate DIR`, or `--data`. |
-| `Condition ...: no runs found under ...` | The condition is not simulated yet, or its runs are elsewhere. With `--study` the report is `partial` and names it in a `problem:` line; run the simulations or name the place of the runs as above. |
-| `error: no runs of study ... are on this machine.` | No condition has runs here. Read the stored report named on the `fix:` line with `pz.Study(...).results(run)`, or give the runs with `polyzymd study locate DIR --verify` and run again. |
+| `error: Condition ...: replicates [...] have no run directory under ...` | Pass existing replicates with `--replicates`, or run the simulations first. If the replicate folders are in another location, point to it with `data.local.yaml`, `polyzymd study locate DIR`, or `--data`. |
+| `Condition ...: no runs found under ...` | The condition is not simulated yet, or its runs are elsewhere. With `--study` the report is `partial` and names it in a `problem:` line; run the simulations or point to the runs as above. |
+| `error: no runs of study ... are on this machine.` | None of the conditions have runs here. Read the stored report named on the `fix:` line with `pz.Study(...).results(run)`, or point to the runs with `polyzymd study locate DIR --verify` and run again. |
 | `error: Config file(s) not found` | Point `-c` at a simulation `config.yaml`. For a study, use `--study` with its `study.yaml`. |
-| `error: No analysis named 'catalytic_triad'.` | The catalytic triad is a routine on the study API: follow {doc}`analysis_triad_quickstart`, or run `polyzymd analyze distances --set pairs=<pairs.yaml>` for the distances. |
+| `error: No analysis named 'catalytic_triad'.` | The catalytic triad is a routine on the study API. Follow {doc}`analysis_triad_quickstart`, or run `polyzymd analyze distances --set pairs=<pairs.yaml>` for the distances. |
 | `polyzymd: command not found` | Run through `pixi run -e analysis`. |
 
-The command exits with 0 when every report is complete. A report that left a
-condition or a replicate out is `partial`: it is printed with a `problem:`
-line for each, and the command exits with 3. On each error above, it exits
-with 2 and prints the message and the fix, one line each.
+The command exits with 0 when every report is complete. A report that left out
+a condition or a replicate is marked `partial`. It prints a `problem:` line for
+each omission and exits with 3. On each error above, it exits with 2 and prints
+the message and the fix, one line each.
 
 ## See also
 

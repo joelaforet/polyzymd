@@ -8,7 +8,7 @@
 - **Time:** about 1.5 minutes on a laptop CPU, build included (6,738 atoms).
 - **Look at** `build_provenance.md` in the replicate folder:
   `composition.counts` in the physics audit (75 urea, 1941 waters) and
-  `composition.density` (about 1.12 g/mL: a co-solvent given as a
+  `composition.density` (about 1.12 g/mL, because a co-solvent given as a
   concentration is added on top of the water).
 
 | File | What it is |
@@ -33,9 +33,9 @@ polyzymd analyze --project paper
 
 The run goes into `paper/runs/trpcage/urea_2_m/`. To compare with water, add
 `quickstart/config.yaml` to the same study first, as the `Water`
-condition: the first condition of a study is its control.
+condition, because the first condition of a study is its control.
 
 To make it a real run, lengthen production `duration` (ns) and the
 equilibration, and run on a GPU (`openmm.platform: CUDA`; see the how-to
-"Run OpenMM on other hardware"). For another co-solvent, give a library name
+"Run OpenMM on other hardware"). For another co-solvent, specify a library name
 (such as `dmso`) or a `smiles` with a charge method other than `preset`.

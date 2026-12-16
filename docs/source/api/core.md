@@ -1,4 +1,4 @@
-# Core Module
+# Core module
 
 ## Restraints
 
@@ -10,7 +10,7 @@
    :no-index:
 ```
 
-## Simulation Parameters
+## Simulation parameters
 
 ```{eval-rst}
 .. automodule:: polyzymd.core.parameters

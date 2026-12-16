@@ -1,7 +1,7 @@
 # Add an analysis
 
 An analysis in PolyzyMD is a Python function of an MDAnalysis `AtomGroup` or
-`Universe`. The study API runs it on every replicate of every condition:
+`Universe`. The study API runs it on every replicate of every condition;
 `Study.timeseries` calls it on each production frame, and
 `Study.per_replicate` calls it once per replicate. PolyzyMD stores each
 replicate's result with a record of the code, arguments, and input files that
@@ -52,7 +52,7 @@ print(series.reduce("mean").compare().to_agent_text())
 - Arguments given as `pz.select("...")` become the `AtomGroup` of that
   selection in each replicate's `Universe`; `pz.universe()` passes the
   `Universe` itself.
-- Import heavy dependencies inside the function, as above: a function in
+- Import heavy dependencies inside the function, as above, because a function in
   `polyzymd.analyses.functions` must not slow down `import polyzymd`.
 - A `Study.timeseries` function returns one number for the current frame. A
   `Study.per_replicate` function also receives the keyword `frames`, the
@@ -69,10 +69,10 @@ interface, so the existing ones (`radius_of_gyration`, `rmsf`,
 {doc}`../reference/analysis_functions`.
 
 To make it a `polyzymd analyze NAME` analysis as well, add one entry to
-`ANALYSES` in `src/polyzymd/analyses/protocols.py`: a `ShippedAnalysis` with
+`ANALYSES` in `src/polyzymd/analyses/protocols.py`, using a `ShippedAnalysis` with
 a one-line summary, the settings and their defaults, and a
 `_measure_<name>(study, settings, request)` function. That function runs the
-measurement through the study and returns a `Measured`: the replicate values
+measurement through the study and returns a `Measured` containing the replicate values
 to report, the chosen result and every result, the settings to record, and a
 function that draws the figures. `analyze` then summarizes or compares the
 values, draws the figures, and records the settings, the same way for every
@@ -92,6 +92,6 @@ refuses any name that is not in it, and `--submit` runs any name that is.
 
 ## See also
 
-- {doc}`../reference/study_api`: the study API
-- {doc}`../reference/analysis_functions`: the shipped functions
-- {doc}`../reference/analysis_protocol_report`: the fields of a `ProtocolReport`
+- {doc}`../reference/study_api` (the study API)
+- {doc}`../reference/analysis_functions` (the shipped functions)
+- {doc}`../reference/analysis_protocol_report` (the fields of a `ProtocolReport`)

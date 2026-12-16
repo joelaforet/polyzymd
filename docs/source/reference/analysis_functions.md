@@ -10,13 +10,13 @@ functions measure all production frames of one replicate and run through
 
 | Function | Arguments | Returns | Measurement | Command |
 |---|---|---|---|---|
-| `radius_of_gyration` | `atoms`, an `AtomGroup` | float, Å | MDAnalysis `AtomGroup.radius_of_gyration()`: mass-weighted, coordinates as loaded, molecules split across periodic boundaries not unwrapped | `polyzymd analyze rg` |
-| `rmsd` | `atoms` and `reference`, `AtomGroup`s with the same atoms | float, Å | MDAnalysis `rms.rmsd(center=True, superposition=True)`: unweighted, `atoms` superposed on `reference` | `polyzymd analyze rmsd` |
+| `radius_of_gyration` | `atoms`, an `AtomGroup` | float, Å | MDAnalysis `AtomGroup.radius_of_gyration()` (mass-weighted, coordinates as loaded, molecules split across periodic boundaries are not unwrapped) | `polyzymd analyze rg` |
+| `rmsd` | `atoms` and `reference`, `AtomGroup`s with the same atoms | float, Å | MDAnalysis `rms.rmsd(center=True, superposition=True)` (unweighted, `atoms` superposed on `reference`) | `polyzymd analyze rmsd` |
 | `pair_distance` | `atoms_a`, `atoms_b`, `mode_a`, and `mode_b` (`single`, `midpoint`, `centroid`, or `com`), `pbc` | float, Å | MDAnalysis `lib.distances.calc_bonds` between the two points, with the minimum image of the frame's box when `pbc` is true | `polyzymd analyze distances` |
 | `all_below` | distance series, `thresholds` | 1 or 0 per frame | 1 for each frame in which every distance is strictly below its threshold; used with `Timeseries.transform` | `polyzymd analyze distances`, for each pair's fraction below its threshold |
-| `native_contacts` | `atoms` and `reference`, `AtomGroup`s with the same atoms; optional `region`; `radius` (4.5 Å), `min_separation` (3), `beta` (5 Å⁻¹), `lambda_constant` (1.8), `pbc` | float, from 0 to 1 | Native pairs: pairs of `atoms` more than `min_separation` residues apart whose `reference` positions are closer than `radius`, found once per reference without periodic images; on each frame, MDAnalysis `analysis.contacts.soft_cut_q` of their distances (`lib.distances.calc_bonds`, minimum image when `pbc` is true) and reference distances, the mean over pairs of `1/(1 + exp(beta (r - lambda_constant r0)))`; with `region`, only pairs with an atom in it. The defaults on heavy atoms are the definition of Best, Hummer, and Eaton (2013) | `polyzymd analyze native_contacts` |
+| `native_contacts` | `atoms` and `reference`, `AtomGroup`s with the same atoms; optional `region`; `radius` (4.5 Å), `min_separation` (3), `beta` (5 Å⁻¹), `lambda_constant` (1.8), `pbc` | float, from 0 to 1 | Native pairs are pairs of `atoms` more than `min_separation` residues apart whose `reference` positions are closer than `radius`, found once per reference without periodic images; on each frame, MDAnalysis `analysis.contacts.soft_cut_q` of their distances (`lib.distances.calc_bonds`, minimum image when `pbc` is true) and reference distances, the mean over pairs of `1/(1 + exp(beta (r - lambda_constant r0)))`; with `region`, only pairs with an atom in it. The defaults on heavy atoms are the definition of Best, Hummer, and Eaton (2013) | `polyzymd analyze native_contacts` |
 | `hbond_count` | `group_a`, optional `group_b`; `d_a_cutoff` (3.5 Å), `d_h_a_angle_cutoff` (150°), optional `donors`, `hydrogens`, and `acceptors` | float, number of hydrogen bonds | MDAnalysis `HydrogenBondAnalysis` on the current frame alone, with the atoms and rules of `hydrogen_bonds` below; suits a few chosen atoms, such as the hydrogen bonds of a catalytic triad | none; the routine of {doc}`../how_to/analysis_triad_quickstart` |
-| `sasa` | `target` and `context`, `AtomGroup`s with every target atom in the context; `probe_radius_nm` (0.14) and `n_sphere_points` (960) | float, Å² | `mdtraj.shrake_rupley(mode="atom")` on the context atoms in a call of its own, with each atom's radius from MDTraj's element table plus the probe radius, summed over the target atoms; context atoms outside the target cover the target without being counted; periodic images not considered | `polyzymd analyze sasa` |
+| `sasa` | `target` and `context`, `AtomGroup`s with every target atom in the context; `probe_radius_nm` (0.14) and `n_sphere_points` (960) | float, Å² | `mdtraj.shrake_rupley(mode="atom")` on the context atoms in its own call, with each atom's radius from MDTraj's element table plus the probe radius, summed over the target atoms; context atoms outside the target cover the target without being counted; periodic images not considered | `polyzymd analyze sasa` |
 
 ## Per-replicate functions
 
@@ -31,16 +31,16 @@ equal masses, giving one value per residue in the order of `atoms.residues`.
 
 | Function | Arguments | Returns | Measurement | Command |
 |---|---|---|---|---|
-| `rmsf` | `atoms`, `fit`, `reference`, `frames` | one value per residue, Å | MDAnalysis `rms.RMSF` of the superposed positions: the fluctuation of each atom about its mean position, as `gmx rmsf -o` gives | `polyzymd analyze rmsf` |
+| `rmsf` | `atoms`, `fit`, `reference`, `frames` | one value per residue, Å | MDAnalysis `rms.RMSF` of the superposed positions, measuring the fluctuation of each atom about its mean position (matching `gmx rmsf -o`) | `polyzymd analyze rmsf` |
 | `rmsd_per_residue` | `atoms`, `fit`, `reference`, `frames` | one value per residue, Å | Root mean square over frames of each atom's distance from its reference position, as `gmx rmsf -od` gives; `rmsd_per_residue² = rmsf² + offset²` per atom. Not `rmsd`, which is one value per frame, the root mean square over atoms | `polyzymd analyze rmsd_per_residue` |
 | `rms_decomposition` | `atoms`, `fit`, `reference`, `frames` | six rows of one value per residue | Rows `RMS_PARTS = ("rmsd_per_residue", "rmsf", "offset")`, the offset being the distance of each atom's mean position from its reference position, in Å; then rows `MS_PARTS = ("ms_deviation", "msf", "ms_offset")`, the means over each residue's atoms of the squared per-atom deviation, RMSF, and offset, in Å². `ms_deviation = msf + ms_offset` for every residue | `polyzymd analyze rmsf`, `polyzymd analyze rmsd_per_residue` |
 | `residue_sasa` | `target`, `context`, and `frames`, as `sasa` takes them, and the production frames | one value per target residue, Å² | Each frame's per-atom SASA as in `sasa`, one frame per MDTraj call, summed over each residue's target atoms and averaged over the frames | `polyzymd analyze sasa --run <context>_residues` |
 | `dssp_occupancy` | `atoms`, whole residues, the production frames, and `simplified` (default true) | one row per class, one value per residue, fraction of frames | `mdtraj.compute_dssp(simplified=simplified)` on every frame, 200 frames per call; the rows are helix, strand, coil, and unassigned of `DSSP_SIMPLIFIED`, or with `simplified=False` the eight classes and unassigned of `DSSP_CLASSES`; one MDTraj chain per chain ID or segment | `polyzymd analyze secondary_structure` |
 | `residue_contacts` | `protein` and `polymer`, `AtomGroup`s; the production frames; `cutoff` (4.0 Å), `types` (none), and `pbc` (true) | one row for the polymer, then one row per residue name in `types`, one value per protein residue, fraction of frames | On every frame, MDAnalysis `lib.distances.capped_distance` between the given polymer and protein atoms, with the minimum image of the frame's box when `pbc` is true; a residue is in contact when any of its atoms is within `cutoff` of a polymer atom, or for a row of `types`, of a polymer atom of that residue name | `polyzymd analyze contacts --set method=distance` |
 | `residue_occlusion` | `protein` and `occluder`, `AtomGroup`s; the production frames; `exposed_threshold` (0.2), `buried_threshold` (0.2), `types` (none), `max_asa` (`theoretical`), `pbc` (true), `probe_radius_nm`, and `n_sphere_points` | rows `OCCLUSION_PARTS = ("contact_fraction", "exposed_fraction", "occluded_area", "exposed_area")`, then one contact-fraction row per residue name in `types`; one value per protein residue with a maximum ASA | Each residue's SASA with the protein alone and with the protein and the occluder, as `residue_sasa` computes it, one frame per MDTraj call, after each occluder molecule (bonded fragment) is moved whole to its periodic image nearest the protein when `pbc` is true; exposed when the SASA alone is at least `exposed_threshold` times the residue's maximum ASA of Tien et al. (2013), in contact when exposed and the SASA with the occluder is below `buried_threshold` times it and lower than alone; `occluded_area` is the mean of `max(0, alone - with)` in Å², `exposed_area` the mean SASA alone; a type row counts contact with only that residue name's occluder atoms present | `polyzymd analyze contacts` |
-| `hbond_atoms` | `atoms`, an `AtomGroup` | the donatable hydrogens and the acceptors, two `AtomGroup`s | Reads the universe's bonds, which PolyzyMD takes from the run's OpenMM system: a donor is an N, O, or S atom bonded to at least one hydrogen, and its hydrogens are those bonded to it; an acceptor is any O, or an N or S bonded to at most two atoms. Raises `ProtocolError` when a hydrogen of `atoms` has no bonded atom. Not a measurement: the atoms `hydrogen_bonds` and the functions below use unless given | `polyzymd analyze hydrogen_bonds`, recorded under `provenance.settings.hbond_atoms` |
+| `hbond_atoms` | `atoms`, an `AtomGroup` | the donatable hydrogens and the acceptors, two `AtomGroup`s | Reads the universe's bonds, which PolyzyMD takes from the run's OpenMM system. A donor is an N, O, or S atom bonded to at least one hydrogen, and its hydrogens are those bonded to it; an acceptor is any O, or an N or S bonded to at most two atoms. Raises `ProtocolError` when a hydrogen in `atoms` does not have a bonded atom. This is not a measurement; it selects the atoms that `hydrogen_bonds` and the functions below use unless you pass them explicitly | `polyzymd analyze hydrogen_bonds`, recorded under `provenance.settings.hbond_atoms` |
 | `hydrogen_bonds` | `group_a`, optional `group_b`, the production frames; `d_a_cutoff` (3.5 Å), `d_h_a_angle_cutoff` (150°), optional `donors`, `hydrogens`, and `acceptors` | rows `HBOND_PARTS = ("mean_hbonds", "mean_residue_pairs", "any_fraction")` | MDAnalysis `HydrogenBondAnalysis` run once over the frames, with the hydrogens and acceptors of `hbond_atoms` unless given; a bond is a hydrogen of a donor within `d_a_cutoff` of an acceptor (minimum image of the frame's box) with a donor-hydrogen-acceptor angle of at least `d_h_a_angle_cutoff`. Each hydrogen is paired with its donor through the bonds, or by distance within 1.2 Å when `donors` is given. With `group_b`, only bonds with one partner in each group count, in either direction; without it, bonds within `group_a`. Bonds within one residue are left out. The rows are the mean hydrogen bonds per frame, the mean residue pairs joined by at least one per frame, and the fraction of frames with at least one | `polyzymd analyze hydrogen_bonds` |
-| `hbond_lifetimes` | as `hydrogen_bonds`, and `key` (`residue`) and `tolerance_ps` (0) | rows `LIFETIME_PARTS = ("mean_lifetime", "n_events", "censored_fraction")` | The bonds of `hydrogen_bonds`; with `key="residue"` a pair is two residues, present on a frame when any hydrogen bond joins them, with `key="atom"` one donor atom and one acceptor atom; each pair's runs of frames are events, pooled as in `contact_lifetimes`: the Kaplan-Meier restricted mean lifetime in ns, the number of events, and the fraction censored by the first or last frame | `polyzymd analyze hydrogen_bonds --run <s>_mean_lifetime` |
+| `hbond_lifetimes` | as `hydrogen_bonds`, and `key` (`residue`) and `tolerance_ps` (0) | rows `LIFETIME_PARTS = ("mean_lifetime", "n_events", "censored_fraction")` | The bonds of `hydrogen_bonds`; with `key="residue"` a pair is two residues, present on a frame when any hydrogen bond joins them, with `key="atom"` one donor atom and one acceptor atom; each pair's runs of frames are events, pooled as in `contact_lifetimes`, returning the Kaplan-Meier restricted mean lifetime in ns, the number of events, and the fraction censored by the first or last frame | `polyzymd analyze hydrogen_bonds --run <s>_mean_lifetime` |
 | `residue_hbond_occupancy` | as `hydrogen_bonds` | one value per residue of `group_a`, fraction of frames | The bonds of `hydrogen_bonds`; a residue counts on a frame when one of its atoms is the donor or acceptor of at least one | `polyzymd analyze hydrogen_bonds --run <s>_residues` |
 | `residue_pair_hbond_occupancy` | as `hydrogen_bonds` | the pair labels, and one value per pair, fraction of frames | The bonds of `hydrogen_bonds`; a pair counts on a frame when at least one hydrogen bond joins it. A standard amino acid is named by its residue ID (`chain:resid` when IDs repeat) and any other residue by its residue name, so `149-SBM` is residue 149 with any SBM residue; with `group_b` the `group_a` residue comes first. Only pairs that form on some frame are returned, so run it with `labels="returned"` and `missing=0.0` | `polyzymd analyze hydrogen_bonds --run <s>_pairs` |
 | `contact_lifetimes` | `protein` and `polymer`, `AtomGroup`s; the production frames; `method` (`occlusion`), `types` (none), `tolerance_ps` (0), and the method's options | rows `LIFETIME_PARTS = ("mean_lifetime", "n_events", "censored_fraction")`; one column for the polymer, then one per residue name in `types` | Each frame's contacts by `residue_occlusion`'s or `residue_contacts`'s rule; `contact_events` finds each residue's runs of frames in contact, after filling absences of at most `tolerance_ps` with MDAnalysis `lib.correlations.correct_intermittency`, a run including the first or last frame being censored; a run of `k` frames lasts `k` frame spacings; `mean_lifetime` is the Kaplan-Meier restricted mean in ns (`scipy.stats.ecdf` on `CensoredData`, area under the survival function up to the time the frames span), `nan` without events | `polyzymd analyze contacts --run mean_lifetime` |
@@ -69,7 +69,7 @@ pairs, each with `label`, `selection_a`, `selection_b`, and optionally
 analysis `threshold`, 3.5 Å by default, when the pair sets none), computed from
 the stored distance with `all_below`. Pick a result with `--run`. See
 {doc}`../how_to/analysis_distances_quickstart`. The catalytic triad is a
-routine on the study API rather than an analysis: it counts each triad
+routine on the study API rather than an analysis. It counts each triad
 hydrogen bond with `hbond_count` and combines them with `Timeseries.transform`;
 see {doc}`../how_to/analysis_triad_quickstart`.
 
@@ -86,7 +86,7 @@ residues of the part's mean-square row, so
 `selection` that `--set core=...` also selects, by default all of them. Each
 entry of `--set regions='{name: selection}'` gives `<name>_<part>` the same way.
 `mean_<part>` is the plain mean of the per-residue values, and `--run
-rmsf`, `offset` or `rmsd_per_residue` compares the profile residue by residue. The
+rmsf`, `offset`, or `rmsd_per_residue` compares the profile residue by residue. The
 default result is `core_rmsf` for `rmsf` and `core_rmsd_per_residue` for
 `rmsd_per_residue`. The residues of the core and of each region are recorded
 under `provenance.settings`. See {doc}`../how_to/analysis_rmsf_quickstart`.
@@ -115,8 +115,8 @@ the chosen result is measured. See
 {doc}`analysis_native_contacts_verification`.
 
 `polyzymd analyze secondary_structure` runs `dssp_occupancy` once per
-replicate on `--set selection=...` (default `protein`, whole residues), in the
-scheme of `--set scheme=...`: `simplified` (default) or `full`. `--run <class>`
+replicate on `--set selection=...` (default `protein`, whole residues), using
+`--set scheme=...`, which defaults to `simplified` (or `full`). `--run <class>`
 reports a class's mean over the residues, the fraction of residue-frames in it,
 and `--run <class>_residues` compares every residue. The default is the
 scheme's first class, `helix` or `alpha_helix`. A warning names the replicates
@@ -141,9 +141,8 @@ in Python.
 | `unassigned` | NA | `unassigned` |
 
 `polyzymd analyze contacts` runs, once per replicate between `--set
-protein_selection=...` (default null, the protein: `chainid A`) and
-`polymer_selection` (default null, the polymer: `chainid C`; a replicate where it matches no atoms, such as a control without
-polymer, has no contact: 0, and no comparison with its condition is tested),
+protein_selection=...` (default null, which selects the protein, `chainid A`) and
+`polymer_selection` (default null, which selects the polymer, `chainid C`; if a replicate does not match any atoms, such as a polymer-free control, its contact value is 0 and it is excluded from statistical comparisons),
 `residue_occlusion` with `exposed_threshold`, `buried_threshold`, `max_asa`, `probe_radius_nm`, and
 `n_sphere_points` for `method=occlusion` (default), or `residue_contacts` with
 `cutoff` for `method=distance`, on heavy atoms only when `heavy_atoms` is true
@@ -164,7 +163,7 @@ residues of each class and region are recorded under `provenance.settings`.
 {doc}`../how_to/analysis_contacts_quickstart` and
 {doc}`analysis_contacts_verification`.
 
-`polyzymd analyze hydrogen_bonds` counts hydrogen bonds for the summaries of
+`polyzymd analyze hydrogen_bonds` counts hydrogen bonds for the summaries defined in
 `--set summaries=...`, each `{between: [a, b]}` or `{within: a}` over the named
 selections of `--set groups=...`; the defaults are `groups` `{protein: null,
 polymer: null}`, where null selects the atoms of the role the group is named
@@ -181,7 +180,7 @@ forms in one replicate but not another counted 0 in the other. `d_a_cutoff`
 `hydrogens`, and `acceptors` are selections, taken within the summary's
 groups, that replace the atoms `hbond_atoms` chooses. The donors, hydrogens,
 and acceptors used are recorded under `provenance.settings.hbond_atoms`, as
-counts per residue name and atom name. A replicate with no hydrogen bond in
+counts per residue name and atom name. A replicate without any hydrogen bonds in
 the summary gets `nan` for a lifetime result and a warning. See
 {doc}`../how_to/hydrogen_bonds` and
 {doc}`analysis_hydrogen_bonds_verification`.

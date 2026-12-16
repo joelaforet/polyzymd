@@ -82,8 +82,8 @@ Config files that no longer match the current schema print one
 directories in the tree do not stop the report.
 
 The header line is the campaign summary. For "how much longer", read the
-`eta` column as a range across replicates rather than a single number:
-preemptable GPU nodes differ several-fold in speed, and a replicate that just
+`eta` column as a range across replicates rather than a single number.
+Preemptable GPU nodes differ several-fold in speed, and a replicate that just
 restarted has only its previous segment to measure from.
 
 ## Act on dead chains
@@ -98,8 +98,8 @@ The footer's command carries the preset and the site overrides (account,
 QoS, partition, GPU type, pixi environment) that `polyzymd submit` recorded
 for the replicate, so it works on a cluster without a built-in preset.
 
-A replicate submitted by an older PolyzyMD has no such record: its footer
-names only `--preset`, and you add the overrides you first submitted with
+A replicate submitted by an older version of PolyzyMD doesn't have this record.
+Its footer names only `--preset`, so add the overrides you first submitted with
 (see {ref}`hpc-slurm-other-cluster`).
 
 Each `DEAD` row ends with `action: resubmit` or `action: inspect`. Only

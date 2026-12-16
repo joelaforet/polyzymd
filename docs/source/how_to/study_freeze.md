@@ -11,7 +11,7 @@ its analyses again from the trajectories. To create the folder, see
 
 :::{important}
 **Is your study in a project?** If you made it with `polyzymd project init`,
-as the quickstart does, freeze the whole project: `polyzymd study freeze`
+as the quickstart does, freeze the whole project, because `polyzymd study freeze`
 refuses a study that is part of a project. The steps are the same, with
 these commands:
 
@@ -98,7 +98,7 @@ the freeze. So you can freeze early, and freeze again when you fill the gaps.
    polyzymd analyze --study lipase_363K
    ```
 
-2. If the replicates have no recorded trajectory hashes, record them once.
+2. If the replicates don't have recorded trajectory hashes, record them once.
    Freeze warns when they are missing. See {doc}`study_folder`.
 
    ```bash
@@ -132,7 +132,7 @@ the freeze. So you can freeze early, and freeze again when you fill the gaps.
    git -C lipase_363K commit -m "Analyses for the paper"
    ```
 
-5. Set a git user name and email, if git has none:
+5. Set a git user name and email if git doesn't have them configured:
 
    ```bash
    git config --global user.name "Jane Doe"
@@ -158,7 +158,7 @@ Freeze stops before it writes anything in these cases:
 - An input file is not committed. The message names the files. Commit them
   and freeze again. The tag and the deposit hold only committed files, and
   the manifest must describe exactly those files.
-- Git has no user name and email.
+- Git doesn't have a user name and email configured.
 
 When git cannot commit or tag for another reason, such as a failing
 pre-commit hook, freeze still lays out `deposit/`, with no tag in its files,
@@ -179,9 +179,9 @@ Otherwise, freeze does these steps:
      not on disk.
    - The config of a condition does not agree with its topology. Examples: a
      substrate residue that is missing from the topology, or polymer residues
-     in a condition whose config has no polymers, or the reverse.
-   - An OpenMM replicate records no OpenMM version, or a GROMACS replicate
-     has no `GROMACS version:` line in `gromacs/prod.log`.
+     in a condition whose config doesn't have polymers, or the reverse.
+   - An OpenMM replicate doesn't record an OpenMM version, or a GROMACS
+     replicate doesn't have a `GROMACS version:` line in `gromacs/prod.log`.
    - A file that `build_provenance.json` (or `build_manifest.json`, before
      1.3.0) lists is missing from the replicate folder.
 3. It hashes every trajectory and topology file on this machine (SHA-256,
@@ -257,7 +257,7 @@ manifest gives the size and SHA-256 of the deposited config.
 
 Do these steps, which `UPLOAD.md` gives in full:
 
-1. In Zenodo, select **New upload**. Answer that the upload has no DOI yet.
+1. In Zenodo, select **New upload**. Answer that the upload doesn't have a DOI yet.
    Then select **Get a DOI now!**. Zenodo reserves a DOI for the draft. The
    DOI is registered when you publish, and lost if you delete the draft.
 2. Set `metadata.doi` in `study.yaml` to that DOI. Commit.

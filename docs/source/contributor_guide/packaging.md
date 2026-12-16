@@ -263,7 +263,7 @@ For a normal version bump:
 
 ## See also
 
-- {doc}`setup` — contributor environment setup
-- {doc}`contributing` — contribution workflow and review expectations
-- {doc}`../get_started/installation` — user installation guide
-- {doc}`architecture` — architecture overview
+- {doc}`setup` (contributor environment setup)
+- {doc}`contributing` (contribution workflow and review expectations)
+- {doc}`../get_started/installation` (user installation guide)
+- {doc}`architecture` (architecture overview)

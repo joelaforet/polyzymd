@@ -6,7 +6,7 @@ PolyzyMD organizes simulations in four levels:
 |---|---|---|---|
 | {term}`Project <project>` | The studies of one paper | The analyses that the studies share, the `stats/` scripts, the figure code, the publishing metadata | `project.yaml` |
 | **{term}`Study <study>`** | **A set of conditions that you compare with each other** | Its analysis frame: its equilibration window, its structures, its named residue regions, its control. Its conditions | `study.yaml` |
-| {term}`Condition <condition>` | One point in the space of independent variables: one value of each variable, such as the protein variant, the polymer composition, the co-solvent, and the temperature | A simulation `config.yaml`, and optionally its `factors:`, which name its coordinates | `conditions/<name>/config.yaml` |
+| {term}`Condition <condition>` | One point in the space of independent variables, with one value of each variable, such as the protein variant, the polymer composition, the co-solvent, and the temperature | A simulation `config.yaml`, and optionally its `factors:`, which name its coordinates | `conditions/<name>/config.yaml` |
 | {term}`Replicate <replicate>` | One independent simulation of a condition | Its trajectories. Its number seeds its starting structure and its dynamics | The {term}`replicate folder` |
 
 The figure shows how the four levels nest, and where the runs live on disk.
@@ -23,8 +23,8 @@ git-ignored `runs/<study>/<condition>/` (or in `scratch_directory`), and
 
 ## A study shares one analysis frame
 
-A study is a set of conditions that you compare with each other: a part of
-the space of independent variables. The study holds fixed each variable that
+A study is a set of conditions that you compare with each other, forming one
+part of the space of independent variables. The study holds fixed each variable that
 it does not vary. All its conditions share one analysis frame: the same atom
 and residue numbering, so one selection means the same atoms in every
 condition; the same reference structures; the same named regions; one
@@ -79,9 +79,9 @@ comparison:
 ```
 
 The conditions with the same `temperature_K` form one stratum. Each condition
-is compared with the control of its stratum: the condition whose other
-factors equal those of the first condition. Here the first condition has no
-factor other than `temperature_K`, so each control is the condition with no
+is compared with the control of its stratum, which is the condition whose other
+factors equal those of the first condition. Here the first condition does not have
+any factor other than `temperature_K`, so each control is the condition without any
 other factor: `No polymer 300 K`, `No polymer 330 K`, and `No polymer 360 K`.
 `SBMA 360 K` is compared with `No polymer 360 K`, so the difference holds the
 effect of the polymer only. `control: {polymer: none}` names the control's
@@ -94,12 +94,12 @@ model, write a script in `stats/`.
 
 A point mutant keeps the residue numbering of its wild type. It can share the
 frame of the wild type when one reference structure fits both. A different
-protein usually cannot: its numbering, structures, and regions differ. So it
+protein usually cannot, because its numbering, structures, and regions differ. So it
 goes in its own study. By default, PolyzyMD never compares a condition of one study with the
 control of a different study.
 
 The examples on these pages come from a paper with one enzyme at one
-temperature in each study: `lipa363` is lipase A at 363 K. That layout is one
+temperature in each study, so `lipa363` is lipase A at 363 K. That layout is one
 choice, not a rule.
 
 ## A condition can belong to several studies
@@ -110,15 +110,15 @@ polymer in water at 300 K is a condition of a study of solvents at 300 K,
 and of a study of temperatures in water. Each study gives the condition its
 own analysis frame: its equilibration window, its control, its factors.
 
-So a study can take the condition of another study by copying its config:
-the copy reads the same runs, which are simulated once, and freeze lists
+So a study can take the condition of another study by copying its config.
+The copy reads the same runs, which are simulated once, and freeze lists
 their trajectories once. See {doc}`../how_to/reuse_condition`.
 
 ## What the project adds
 
-The question stays the same across the studies of a paper. A project writes
+The research question stays the same across all studies in a paper. A project writes
 each analysis once, in `project.yaml`, and runs it in every study. So the
-three enzymes of a paper get the same measurement by design. You do not keep
+three enzymes in a paper get the same measurement by design. You do not keep
 three copies of one file in step.
 
 The project also holds what belongs to the paper as a whole:
@@ -161,7 +161,7 @@ names the study. PolyzyMD never skips a study without a message, because a
 figure that is missing one study looks complete.
 
 Some analyses apply only to some studies, such as a lid opening when one
-enzyme has no lid. The project then lists the studies with
+enzyme does not have a lid. The project then lists the studies with
 `studies: [...]`. `polyzymd project check` lists which studies run each
 analysis, so you can see each study that is left out. Put an analysis that
 only one study runs in the `study.yaml` of that study.
@@ -183,7 +183,7 @@ with the `reduce` of the analysis entry, or else with the mean.
 Conditions can declare factors, such as the SBMA fraction of a copolymer or
 the temperature. The factors of a condition are its coordinates in the space
 of independent variables. They describe what varies between conditions. They
-do not group anything. Factors need not match across studies: each study
+do not group anything. Factors do not need to match across studies. Each study
 tests the factors that its conditions declare.
 
 ### Why a trend uses one point per condition
@@ -197,8 +197,8 @@ a condition more precise, but they do not add points to the line. If the
 replicates were independent points, the test would claim a confidence that
 the conditions cannot give (Hurlbert 1984; Lazic 2010).
 
-With one point per condition, the test has few degrees of freedom: n - 2 for
-n condition means. So the test finds only a clear, steady change across the
+With one point per condition, the test has few degrees of freedom (n - 2 for
+n condition means). So the test finds only a clear, steady change across the
 conditions. The test needs at least three factor levels. With two levels it
 would repeat a pairwise comparison.
 
@@ -207,9 +207,9 @@ declares it. In a study that varies the temperature and the polymer together,
 the temperature line goes through the condition means of every polymer. To
 separate the two effects, fit a model with both factors in a `stats/` script.
 
-### The statistical plan of the paper
+### The paper's statistical plan
 
-The plan of a paper often goes further than the report. Examples are a
+A paper's statistical plan often goes further than the report. Examples are a
 hierarchy of tests with multiplicity control across them, a model with two
 factors together, or comparisons across studies that you choose on purpose.
 Write that plan as a script in the `stats/` folder of the project. The script

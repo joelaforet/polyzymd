@@ -31,8 +31,8 @@ frames. It:
    checks that both universes hold the same atoms and the same first frame.
 
 Set a study, condition, or replicate in its first cell to load another, or
-`config_path` to load a config outside a project. It writes nothing into the
-project. Open it in the PolyzyMD `build` environment, which has JupyterLab
+`config_path` to load a config outside a project. It doesn't write anything
+into the project. Open it in the PolyzyMD `build` environment, which has JupyterLab
 (change `~/polyzymd` to the folder of your PolyzyMD clone):
 
 ```bash
@@ -49,7 +49,7 @@ To run it in VS Code or in a Jupyter you started another way, see
 
 Each replicate runs in its own folder: the config's `naming_template` (such as
 `trpcage_300K_run1`) under its `scratch_directory`, or under its
-`projects_directory` when it has no scratch directory. In the example project
+`projects_directory` when it doesn't have a scratch directory. In the example project
 the folders are:
 
 ```text
@@ -72,8 +72,8 @@ runs/trpcage/gromacs_water/trpcage_300K_run1/    # GROMACS, with a gromacs/ fold
 
 Do not use `production_N/production_N_topology.pdb` or the files of
 `equilibration_*/` as the topology of an analysis. `production_N_topology.pdb`
-has the same atoms in the same order, but OpenMM wrote its chain IDs: they
-run from `A` to `Z` in blocks of a few hundred atoms and do not mark the
+has the same atoms in the same order, but OpenMM wrote its chain IDs. They
+run from `A` to `Z` in blocks of a few hundred atoms and don't mark the
 protein or the solvent.
 
 ### GROMACS replicate
@@ -116,7 +116,7 @@ residues are numbered on from the solutes instead. Select solvent by residue
 name or segment ID, not by residue number.
 
 Usual selections such as `name OW`, `resname SOL`, `resname NA CL`, or
-`resname HOH and name O` match no atoms in these systems. These MDAnalysis
+`resname HOH and name O` don't match any atoms in these systems. These MDAnalysis
 selections work:
 
 | Atoms | Selection | Needs the IDs of `solvated_system.pdb` |
@@ -126,7 +126,7 @@ selections work:
 | Ions | `resname Na+ Cl-`, or `segid ION` | Only for `segid` |
 | Water and co-solvents | `segid SOL` | Yes |
 | Urea | `resname URE` | No |
-| Heavy atoms of the protein | `protein and not element H` | For GROMACS, which has no elements |
+| Heavy atoms of the protein | `protein and not element H` | For GROMACS, which doesn't store elements |
 
 List the residue and atom names of any built system with MDAnalysis:
 
@@ -158,7 +158,7 @@ for resname in sorted(set(u.residues.resnames)):
 ### Join OpenMM segments
 
 A run that was continued or resumed has several segments: `production_0/`,
-`production_1/`, and so on. Sort them by the number `N`, not by name:
+`production_1/`, and so on. Sort them by the number `N`, not by name, because
 `production_10` sorts before `production_2` as text. MDAnalysis joins a list
 of DCD files into one trajectory:
 
@@ -180,8 +180,8 @@ u = mda.Universe(rep / "system.prmtop", segments)
 print(u.trajectory.n_frames, u.trajectory[0].time, u.trajectory[-1].time)
 ```
 
-The segments of a chain written by PolyzyMD 1.3.0 follow on from one another:
-each starts one report interval after the previous one ends, and the DCD
+The segments of a chain written by PolyzyMD 1.3.0 follow one another cleanly.
+Each starts one report interval after the previous one ends, and the DCD
 headers carry the real times. A segment folder that holds an `INTERRUPTED`
 file belongs to the chain too; its frames are complete.
 
@@ -221,17 +221,17 @@ Segments written by older PolyzyMD versions can have two faults:
   ])
   ```
 
-A GROMACS run has no segments: a continued run appends to `prod.xtc`, and
+A GROMACS run doesn't have segments. A continued run appends to `prod.xtc`, and
 `gmx trjconv` writes `prod_nojump.xtc` and `prod_centered.xtc` from it.
 
 ## Load a replicate in MDAnalysis
 
 ### Add chain IDs and segment IDs
 
-`system.prmtop` has one segment, `SYSTEM`, and no chain IDs. The GROMACS
-topology names its segments after molecule types (`MOL0`, `water_TIP3P`,
-`MOL1942`, ...) and has no elements. `solvated_system.pdb` has the atoms in
-the same order. Copy its chain IDs, segment IDs and, where missing, elements
+`system.prmtop` has one segment, `SYSTEM`, and doesn't have chain IDs. The
+GROMACS topology names its segments after molecule types (`MOL0`, `water_TIP3P`,
+`MOL1942`, ...) and doesn't have elements. `solvated_system.pdb` has the atoms
+in the same order. Copy its chain IDs, segment IDs, and any missing elements
 onto your universe:
 
 ```python
@@ -325,7 +325,7 @@ gmx select -s prod.tpr -f prod_centered.xtc -n components.ndx \
 
 `gmx` tools report lengths in nm. In a `gmx select` selection, a quoted
 string with characters such as `+` is a regular expression, so
-`resname "Na+"` matches no atoms. Select ions by `name NA CL` or
+`resname "Na+"` doesn't match any atoms. Select ions by `name NA CL` or
 `group ION`. `gmx make_ndx` takes the residue names as they are:
 
 ```bash
@@ -391,15 +391,15 @@ polyzymd analyze --project .
 Results that a `function:` entry cannot produce, such as the output of `gmx`
 tools, go in `stats/` with the script that made them. PolyzyMD vouches only
 for the files it generates. It deposits your files with the project, but it
-does not check them or vouch for them: you do. `polyzymd project freeze`
+doesn't check them or vouch for them. You do. `polyzymd project freeze`
 treats them as follows:
 
 - It deposits every file under `stats/`, and hashes each one (size and
   SHA-256) in the manifest.
 - It does not record which trajectories or which version of the script made
   an output file, and it does not check whether the output is older than the
-  script. Run the script again before you freeze. PolyzyMD will not add such
-  a check: it only checks what it generated.
+  script. Run the script again before you freeze. PolyzyMD won't add such a
+  check because it only checks what it generated.
 - Freeze stops while a file in `stats/` is not committed. Commit the script
   and its outputs.
 - The deposit's `README.md` says how to redraw the figures and recompute
@@ -415,8 +415,8 @@ reproduce them.
 
 ## Related pages
 
-- {doc}`study_yaml` — run your own function in a study
-- {doc}`study_api` — get a replicate's `Universe` from PolyzyMD's loader
-- {doc}`project` — statistics scripts and freezing a project
-- {doc}`../reference/data_requirements` — the files of a replicate folder
-- {doc}`../explanation/residue_assignment` — chain IDs and residue numbers
+- {doc}`study_yaml`: run your own function in a study.
+- {doc}`study_api`: get a replicate's `Universe` from PolyzyMD's loader.
+- {doc}`project`: statistics scripts and freezing a project.
+- {doc}`../reference/data_requirements`: the files of a replicate folder.
+- {doc}`../explanation/residue_assignment`: chain IDs and residue numbers.

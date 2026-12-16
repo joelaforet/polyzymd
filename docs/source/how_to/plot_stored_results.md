@@ -5,9 +5,9 @@
 
 Make your own figures from the values that `polyzymd analyze` stored, with
 NumPy and matplotlib or any other plotting library. PolyzyMD is the data
-source: you read its results as arrays and draw them as you like. No
-trajectory is loaded, so this works on a copy of a study, or a frozen deposit,
-that has no trajectories.
+source. You read its results as arrays and draw them as you like. PolyzyMD
+doesn't load any trajectories here, so this works on a copy of a study or a
+frozen deposit that doesn't include trajectories.
 
 To change PolyzyMD's own figures instead, see {doc}`publication_plots`. To
 measure a new quantity and plot it, see {doc}`custom_artifact_plotting`.
@@ -109,7 +109,7 @@ ax.set_ylabel("RMSF (Å)")
 ax.legend(frameon=False)
 ```
 
-The replicate is the sampling unit: compute the interval across replicates,
+The replicate is the sampling unit. Compute the interval across replicates,
 not across frames.
 
 ## Step 4: Plot one value per replicate, with the reported statistics

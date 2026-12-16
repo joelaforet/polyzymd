@@ -35,7 +35,7 @@ convergence diagnostics support the conclusion.
 ```
 
 PolyzyMD reports the statistical inefficiency g and N_eff of the time series
-of each replicate. These values change no interval, because intervals use one
+of each replicate. These values do not change any interval, because intervals use one
 value per replicate.
 
 ## Key concepts
@@ -95,7 +95,7 @@ distribution after equilibration. If the trajectory drifts between metastable
 states, remains trapped in one basin, or contains large relaxation transients,
 then a corrected SEM can still be misleading.
 
-For this reason, convergence is not just a numerical property of an error bar.
+For this reason, convergence is more than a numerical property of an error bar.
 It is a scientific judgment about whether the simulation sampled the states
 that matter for the question being asked.
 
@@ -105,8 +105,8 @@ that matter for the question being asked.
 
 For observables such as mean distance, mean RMSD, contact fraction, or average
 energy, all frames can contribute information about the mean if the trajectory
-is equilibrated and representative. Autocorrelation mainly reduces precision:
-the mean may be estimated from all frames, but the uncertainty should reflect
+is equilibrated and representative. Autocorrelation mainly reduces precision.
+The mean may be estimated from all frames, but the uncertainty should reflect
 $N_{\mathrm{eff}}$ or an equivalent blocking/replicate-based estimate rather
 than the raw frame count.
 
@@ -126,7 +126,7 @@ For observables that are themselves fluctuation measures, such as RMSF, energy
 variance, compressibility-like quantities, or variance-derived order
 parameters, finite correlated trajectories are harder to interpret. The issue is
 not that every correlated variance estimate is universally biased downward in a
-simple, predictable way. The problem is broader: finite, correlated, and
+simple, predictable way. The problem is broader. Finite, correlated, and
 possibly non-stationary trajectories may not sample the full distribution of
 motions that define the fluctuation.
 
@@ -236,13 +236,13 @@ t-test the comparison already runs, can answer that question.
 This is why PolyzyMD reports the 95 percent interval alongside the standard
 error in every table rather than the standard error alone.
 
-### Why a single replicate has no uncertainty at all
+### Why a single replicate does not have an uncertainty estimate
 
 With one replicate there is nothing to take a spread over. PolyzyMD writes
 `null` for the SEM, the standard deviation, and both confidence limits, and
 prints `na` in the text report (for example `sem na  ci95 na`), rather than
 writing `0.0`. A zero
-would claim a measurement with no uncertainty, which is the opposite of what a
+would claim a measurement without uncertainty, which is the opposite of what a
 single run supports.
 
 ### What PolyzyMD does not yet estimate
@@ -282,7 +282,7 @@ knowledge.
 The replicate mean of a per-frame quantity summarizes the window it was
 taken over. When one condition was simulated, or is available on this
 machine, for 450 ns and another for 40 ns, their means describe different
-times: a structure that drifts late, such as an active site that opens after
+times. A structure that drifts late, such as an active site that opens after
 100 ns, appears only in the longer runs, and the difference looks like an
 effect of the condition. PolyzyMD warns in every report that compares
 conditions whose analyzed production ends more than 10% apart, names each
@@ -312,7 +312,7 @@ increases rapidly, even when every null hypothesis is true.
 ### Benjamini-Hochberg FDR control
 
 PolyzyMD uses the Benjamini-Hochberg procedure to control the false discovery
-rate: the expected proportion of false positives among rejected hypotheses. This is less
+rate, which is the expected proportion of false positives among rejected hypotheses. This is less
 conservative than controlling the probability of any false positive, and is
 often appropriate when many related comparisons are screened together.
 
@@ -324,7 +324,7 @@ correction rather than on raw p-values alone.
 ### Why the family is one comparison
 
 A correction only means something if you can say what it corrected over. The
-package draws the boundary at one comparison: every tested row that one
+package draws the boundary at one comparison. Every tested row that one
 `polyzymd analyze` command, or one `compare()` call in Python, produced is one
 Benjamini-Hochberg family. For one number per replicate that is every
 condition compared with the control. For a per-residue result, such as
@@ -347,7 +347,7 @@ comparison should not change its verdict because of an unrelated command.
 With three replicates per condition, the variance of each condition is
 estimated from two degrees of freedom. That estimate is extremely noisy, so a
 test that assumes the two conditions share a variance is assuming something you
-cannot check: a variance-ratio test at this sample size has almost no power to
+cannot check. A variance-ratio test at this sample size has almost no power to
 reject equality, and passing it is not evidence of it.
 
 The assumption also fails for physical reasons in the comparisons this package
@@ -357,7 +357,7 @@ conditions that change the mean usually change the spread as well.
 
 Welch's t-test drops the shared-variance assumption. With equal group sizes it
 gives the same t statistic as Student's test but fewer degrees of freedom, so
-it is the more cautious of the two: when the variances really do differ, the
+it is the more cautious of the two. When the variances really do differ, the
 Student p-value is too small. The cost when the variances happen to be equal is
 a small loss of power; the cost of the Student test when they are not is a
 false positive rate above the nominal alpha.
@@ -392,7 +392,7 @@ positives are expected when many hypotheses are tested.
 Both matter. A corrected p-value does not fix poor sampling, and a careful SEM
 does not control the false-positive rate across many condition pairs.
 
-For the tests, the correction family and the fields of each comparison row,
+For the tests, the correction family, and the fields of each comparison row,
 see {doc}`../reference/posthoc_testing`.
 
 ## References

@@ -1,6 +1,6 @@
-# Simulation Module
+# Simulation module
 
-## Simulation Runner
+## Simulation runner
 
 ```{eval-rst}
 .. automodule:: polyzymd.simulation.runner
@@ -9,7 +9,7 @@
    :show-inheritance:
 ```
 
-## Continuation Manager
+## Continuation manager
 
 ```{eval-rst}
 .. automodule:: polyzymd.simulation.continuation

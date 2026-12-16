@@ -106,18 +106,18 @@ restraints:
     distance: 3.3
 ```
 
-The atom name changes too. This SDF carries no atom names, so the built atoms
+The atom name changes too. This SDF doesn't carry atom names, so the built atoms
 are named by element, count in SDF order, and `x`. The ester carbonyl carbon is
 `C13x`. See {ref}`restraint-ligand-atom-names`.
 
 ## New keys
 
-- **`type`** (required) picks the component class: which keys the entry
-  takes and how its physics is checked. It is never guessed.
+- **`type`** (required) picks the component class, which determines the keys
+  the entry takes and how its physics is checked. It is never guessed.
 - **`name`** (optional) is the handle restraints and analysis use. It
-  defaults to the type. Keep your old enzyme and substrate names: run folder
+  defaults to the type. Keep your old enzyme and substrate names. Run folder
   names (`{enzyme}`, `{substrate}`) and analysis identities are built from
-  them, so the same names find your existing runs.
+  them, so keeping the same names lets PolyzyMD find your existing runs.
 - **`segid`** (optional) is the segment ID of the component's atoms in the
   built PDB (columns 73-76) and in analysis: `PROT`, `LIG`, and `POLY` by
   default, `SOL` for water and co-solvents, and `ION` for ions. Select a
@@ -130,7 +130,7 @@ are named by element, count in SDF order, and `x`. The ester carbonyl carbon is
   `openff-gnn-am1bcc-1.0.0.pt`, the model Sage 2.3.0 names), `am1bcc`, or
   `espaloma`.
 - **`force_field`** (required on every solute and on `solvent`) and
-  **`solvent.water.model`** (required): PolyzyMD assumes no force field,
+  **`solvent.water.model`** (required). PolyzyMD doesn't assume a force field,
   charge model, or water model. Each is your choice, on record in the config
   that built the system.
 
@@ -150,7 +150,7 @@ something else.
   production output) continues from its own files. `submit` and the job
   scripts do not hold it to the new checks.
 - **A replicate that has not started**, built by 1.2 or by 1.3.0rc4 or
-  earlier, must be rebuilt. Its build records no physics audit, and `run`
+  earlier, must be rebuilt. Its build doesn't record a physics audit, and `run`
   and `submit` refuse files that no passing audit vouches for. The error
   gives the command. Rebuild after you rewrite the config:
   `polyzymd build -c config.yaml -r 1`.
@@ -159,19 +159,19 @@ something else.
 
 ## What the build now checks
 
-Every build ends with the physics audit: the built system is compared, term
-by term, with what the config names. The build writes
+Every build ends with the physics audit, which compares the built system term
+by term with what the config specifies. The build writes
 `build_provenance.json` and `build_provenance.md` (they replace
-`build_manifest.json`). Open `build_provenance.md` after your first build: it
-lists each component with its force field and charges, and every check with
-its result. {doc}`../explanation/physics_audit` explains the checks, and
+`build_manifest.json`). Open `build_provenance.md` after your first build. It
+lists each component with its force field and charges, along with every check
+and its result. {doc}`../explanation/physics_audit` explains the checks, and
 {doc}`../reference/physics_checks` lists them.
 
 On GROMACS, the audit also reads every `.mdp` file the export wrote and
 compares it with the config. Each GROMACS job script, local or SLURM, checks
 `gromacs/audited_files.sha256`
 before `grompp`. If you edit an exported `.top`, `.itp`, or `.mdp` file by
-hand, the job stops: change the config and export again instead.
+hand, the job stops. Change the config and export again instead.
 
 ## If a build fails its audit
 
@@ -185,12 +185,12 @@ fix: correct the config or the inputs and build again; if a failure is a deliber
 ```
 
 The full record is in `build_provenance.failed.md` (for GROMACS, in
-`build_provenance.md`, marked failed). Read the detail of each
-failing check: it names the terms or atoms that differ from the config. Most
+`build_provenance.md`, marked failed). Read the details of each
+failing check. They name the terms or atoms that differ from the config. Most
 failures are a config that does not say what you meant, such as a force field
 file you did not intend or a restraint selection that matches another atom.
 
-A check can also warn: the build goes on and `build_provenance.md` shows
+A check can also warn. The build continues, and `build_provenance.md` shows
 the warning. If a failure or a warning is deliberate, accept it in the config,
 with the reason. For example, crystal waters kept inside a protein warn under
 `geometry.buried_water`:

@@ -46,8 +46,8 @@ The contact fraction of each residue of Trp-cage over 2 ns at 300 K with
 two SBMA chains (`examples/polymer`), from `polyzymd analyze contacts
 --set method=distance`. The side chains of the residues the chains touch
 are drawn, their carbons from gray (rarely) to vermillion (in every
-frame). The chains stay at the N-terminus: residues 1 and 2 are in contact
-in 85 and 88 % of the frames, residue 20 in 24 %. The chains of the last
+frame). The chains stay at the N-terminus. Residues 1 and 2 are in contact
+in 85% and 88% of the frames, and residue 20 in 24%. The chains of the last
 frame are drawn faint.
 ```
 
@@ -60,17 +60,17 @@ Before you run the analysis, check these points:
 - Molecules must be whole in the trajectory. OpenMM writes them whole.
   `occlusion` moves each polymer molecule to its periodic image nearest the
   protein, because the SASA calculation does not use periodic images.
-- A residue with no maximum ASA, such as a terminal cap or a non-standard
+- A residue without a maximum ASA, such as a terminal cap or a non-standard
   residue, still covers its neighbors. PolyzyMD does not measure it, and a
   warning names it.
-- The default selections are null: they select the protein and the polymer by
-  the PolyzyMD chain convention, the protein in chain A (`chainid A`) and the
+- The default selections are null, which selects the protein and polymer by
+  the PolyzyMD chain convention: the protein in chain A (`chainid A`) and the
   polymer in chain C (`chainid C`). The report records the selections used.
-  Water and ions are never part of the calculation.
+  Water and ions are not part of the calculation.
 
 ## From the command line
 
-In a {term}`study`, give the study folder. The study names the conditions,
+In a {term}`study`, pass the study folder. The study names the conditions,
 the control, and the equilibration window. The results go to
 `<study>/results/contacts/`:
 
@@ -78,7 +78,7 @@ the control, and the equilibration window. The results go to
 polyzymd analyze contacts --study my_study
 ```
 
-For a quick look without a study, give the `config.yaml` of each condition
+For a quick look without a study, pass the `config.yaml` of each condition
 instead. The results then go to the current folder:
 
 ```bash
@@ -94,16 +94,16 @@ values with the {term}`Benjamini-Hochberg` method.
 
 Empty selections:
 
-- **A control without polymer.** If `polymer_selection` matches no atoms in a
-  replicate, the replicate has no contact. Its values are 0, with 0 events and
-  no lifetime. PolyzyMD keeps the rows and prints a warning that names them.
-  That 0 is not a measurement, so the condition is marked `no_partner`, every
-  comparison with it is `not testable`, with the reason, and a trend leaves
-  it out. One such replicate marks the whole condition, so its other
-  replicates are not compared either.
-- **No protein.** If `protein_selection` matches no atoms in a replicate,
-  PolyzyMD leaves the replicate out and prints a warning. If it matches no
-  atoms in any replicate, PolyzyMD stops with an error.
+- **A control without polymer.** If `polymer_selection` does not match any
+  atoms in a replicate, that replicate has zero contacts. Its values are 0,
+  with 0 events and no lifetime. PolyzyMD keeps the rows and prints a warning
+  that names them. That 0 is not a measurement, so the condition is marked
+  `no_partner`, every comparison with it is `not testable` (with the reason),
+  and a trend leaves it out. One such replicate marks the whole condition, so
+  its other replicates are not compared either.
+- **No protein.** If `protein_selection` does not match any atoms in a
+  replicate, PolyzyMD leaves the replicate out and prints a warning. If it does
+  not match any atoms in any replicate, PolyzyMD stops with an error.
 
 `occlusion` computes the SASA of the whole protein two times per frame, and
 one more time for each monomer type. For a 180-residue lipase with 7,700
@@ -117,7 +117,7 @@ To report a different result, use `--run`:
 | `coverage` (default) | Fraction of measured residues in contact on at least one frame |
 | `mean_contact_fraction` | Mean over residues of each residue's contact fraction |
 | `<type>_contact_fraction` | The same for one polymer residue name `<type>`, for each type in the polymer, such as `SBM` or `EGM` |
-| `<class>_contact_fraction` | Mean contact fraction of the residues of one amino-acid class: `aromatic`, `charged_positive`, `charged_negative`, `polar`, or `nonpolar`, for the classes present. With `method: distance`, a residue name outside the 20 standard amino acids and their protonation variants, such as `SEP`, is in class `unknown`, so it gives `unknown_contact_fraction`. The SASA and occlusion methods leave out residues without a maximum ASA, such as `SEP`, so they give no `unknown` class |
+| `<class>_contact_fraction` | Mean contact fraction of the residues of one amino-acid class: `aromatic`, `charged_positive`, `charged_negative`, `polar`, or `nonpolar`, for the classes present. With `method: distance`, a residue name outside the 20 standard amino acids and their protonation variants, such as `SEP`, is in class `unknown`, so it gives `unknown_contact_fraction`. The SASA and occlusion methods leave out residues without a maximum ASA, such as `SEP`, so they do not produce an `unknown` class |
 | `<region>_contact_fraction` | Mean contact fraction of the residues of one region of `regions` |
 | `occluded_area` | Occlusion only: SASA the polymer removes from the measured residues, in Å² per frame |
 | `occlusion_fraction` | Occlusion only: that area over the residues' SASA with the protein alone, summed over frames |
@@ -193,7 +193,7 @@ Useful options:
 An event is a series of consecutive production frames in which one residue is
 in contact. `--run mean_lifetime` reports the Kaplan-Meier restricted mean
 duration of the events of all measured residues, in ns, for each replicate.
-An event that continues at the first or last frame is censored: the estimate
+An event that continues at the first or last frame is censored, so the estimate
 counts it as at least as long as observed. `lifetime_events` gives the number
 of events. `censored_fraction` gives the fraction of events that were cut off.
 

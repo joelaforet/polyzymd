@@ -14,7 +14,7 @@ from PyPI. [pixi](https://pixi.sh) solves and locks the full stack for you, so
 you do not need conda or mamba installed separately.
 ```
 
-## Before You Start
+## Before you start
 
 - Linux x86-64 and Pixi 0.72.2 or newer for CUDA simulation environments
 - Git
@@ -54,7 +54,7 @@ Check that it is available:
 pixi --version
 ```
 
-## 2. Install on a Local Machine
+## 2. Install on a local machine
 
 The default local setup uses the `build` environment. This is the right choice
 for project scaffolding, validation, system building, documentation work, and
@@ -77,15 +77,15 @@ and caches the modules it loads.
 
 ```{tip}
 The clone holds PolyzyMD and its environments, not your simulations. Keep your
-work in a folder outside it: {doc}`quickstart` makes one with
+work in a separate folder. {doc}`quickstart` makes one with
 `polyzymd project init` and shows how PolyzyMD organizes it.
 ```
 
 (install-local-gpu)=
-### Run on the NVIDIA GPU of this machine
+### Run on a local NVIDIA GPU
 
-`build` builds the systems and runs them on the CPU. To run OpenMM on an
-NVIDIA GPU of this machine, also install one `sim-cuda-*` environment. Pick
+`build` builds the systems and runs them on the CPU. To run OpenMM on a local
+NVIDIA GPU, also install one `sim-cuda-*` environment. Pick
 the newest one whose CUDA version does not exceed the `CUDA Version` that
 `nvidia-smi` prints (see [Choose the CUDA environment](#choose-the-cuda-environment)):
 
@@ -102,7 +102,7 @@ You then build in `build` and run in `sim-cuda-12-6`. See
 ### GROMACS
 
 PolyzyMD does not install GROMACS. To run a config with `engine: gromacs`,
-put a `gmx` executable on `PATH`, or give its path with `--gmx-path`. Get it
+put a `gmx` executable on `PATH`, or pass its path with `--gmx-path`. Get it
 from your cluster's module (`module load gromacs`), from the conda-forge
 `gromacs` package, or by building it from source. Check it:
 
@@ -119,7 +119,7 @@ clusters and MPI builds, see {doc}`../how_to/run_gromacs`.
 <!-- IMAGE OPPORTUNITY: Add a terminal screenshot showing `pixi install -e
 build`, `pixi shell -e build`, and a successful `polyzymd info` output. -->
 
-## 3. If You Are Installing on HPC
+## 3. If you are installing on HPC
 
 PolyzyMD v1.3 uses a split environment workflow on clusters:
 
@@ -140,15 +140,15 @@ Before you submit, on a cluster:
   it.
 - **Install the environment your jobs use before you submit.** The job
   script activates it with `pixi shell-hook`, which would install a missing
-  environment on the compute node, and compute nodes often have no internet.
-  With `--pixi-env auto`, install all three `sim-cuda-*` environments.
-  Installing downloads and unpacks several GB: run `pixi install` in a
+  environment on the compute node, and compute nodes often don't have internet
+  access. With `--pixi-env auto`, install all three `sim-cuda-*` environments.
+  Installing downloads and unpacks several GB. Run `pixi install` in a
   compile or compute job if your site asks for that (on CU Boulder Alpine,
   the `acompile` partition; see {doc}`../how_to/site_cu_boulder`).
 - **Mind your disk quota.** The `build` environment takes about 4 GB, and the
   pixi package cache several GB more (a `build` environment, the three
-  `sim-cuda-*` environments and the cache took 11 GB on Alpine). The
-  environments live in `.pixi/envs/` of the clone, so clone PolyzyMD to
+  `sim-cuda-*` environments, and the cache took 11 GB on Alpine). The
+  environments live in the clone's `.pixi/envs/` directory, so clone PolyzyMD to
   project storage if your home quota is small, and point the cache there too.
 - **Set cache locations in `~/.bashrc`, not only in your shell.** Jobs start
   from your login profile (`--export=NONE`), not from the shell you submit
@@ -202,9 +202,9 @@ For submission details and cluster-specific notes, see
 
 `pixi run` and `pixi shell` look for `pixi.toml` in the current folder and
 its parent folders. In a project folder outside the clone, they stop with
-`could not find pixi.toml`. Give them the clone's `pixi.toml` with
-`--manifest-path` (change `~/polyzymd` to your clone). For example, from the
-project that {doc}`quickstart` makes:
+`could not find pixi.toml`. Pass the clone's `pixi.toml` with
+`--manifest-path` (replace `~/polyzymd` with your clone's path). For example,
+from the project that {doc}`quickstart` makes:
 
 ```bash
 cd ~/pz_quickstart
@@ -216,8 +216,8 @@ project. The shell keeps its environment in every folder. To build in `build`
 and run in a `sim-cuda-*` environment on the same machine, open one shell for
 each environment, or use `--manifest-path`.
 
-After simulations finish, switch to the analysis environment, and run the
-analyses of a project from its folder:
+After simulations finish, switch to the analysis environment and run the
+project's analyses from its folder:
 
 ```bash
 cd ~/polyzymd && pixi install -e analysis
@@ -225,7 +225,7 @@ cd ~/pz_quickstart
 pixi run --manifest-path ~/polyzymd/pixi.toml -e analysis polyzymd analyze --project .
 ```
 
-### Choose the CUDA Environment
+### Choose the CUDA environment
 
 On a GPU node, check the driver version:
 
@@ -255,7 +255,7 @@ The standard OpenMM SLURM template is NVIDIA-only in version 1.3. CPU and AMD
 OpenCL use need a site-managed environment and batch wrapper. See
 {doc}`../how_to/hardware_platforms` for examples.
 
-## 4. Verify the Commands You Can Use
+## 4. Verify the commands you can use
 
 In the `build` environment, these commands should work directly:
 
@@ -268,7 +268,7 @@ In the `build` environment, these commands should work directly:
 | `polyzymd info` | Yes | Version/dependency summary |
 | `polyzymd submit --engine openmm` | Yes | The generated Slurm job activates the selected `sim-cuda-*` runtime |
 | `polyzymd submit --engine gromacs` | Yes | GROMACS submission can run from `build`; SLURM runs GROMACS in the external cluster environment |
-| `polyzymd run` | Yes | Builds and runs a simulation on this machine, on the OpenMM platform of the config, such as `CPU`. For a local NVIDIA GPU, build here and run in a `sim-cuda-*` environment: see {doc}`../how_to/hardware_platforms` |
+| `polyzymd run` | Yes | Builds and runs a simulation on this machine, on the OpenMM platform of the config, such as `CPU`. For a local NVIDIA GPU, build here and run in a `sim-cuda-*` environment (see {doc}`../how_to/hardware_platforms`) |
 | `polyzymd run-segment` | No | Runs one segment of a SLURM chain. The job scripts run it in a `sim-cuda-*` environment |
 
 `polyzymd analyze` runs in the `build` environment, which includes the
@@ -285,7 +285,7 @@ library. If a site-specific workflow intentionally differs, suppress them with:
 export POLYZYMD_DISABLE_ENV_WARNINGS=1
 ```
 
-## Common Installation Checks
+## Common installation checks
 
 If something looks wrong, try these first:
 
@@ -315,13 +315,13 @@ python -c "import openmm; print(openmm.Platform.getPlatformByName('CUDA').getNam
 
 For broader installation and workflow issues, see {doc}`../how_to/troubleshooting`.
 
-## Contributor Setup
+## Contributor setup
 
 If you are modifying PolyzyMD itself, use the contributor environment guide:
 
 - {doc}`../contributor_guide/setup`
 
-## Next Step
+## Next step
 
 Continue to {doc}`quickstart` to create a project scaffold and run your first
 simulation.

@@ -25,11 +25,11 @@ The shipped `rg` analysis calls MDAnalysis
 in Å per frame. Each replicate's value is the mean over its frames after the
 {term}`equilibration window`. The default selection is `protein`.
 
-## Rg needs no reference and no alignment
+## Rg does not need a reference or alignment
 
 Rg depends only on the distances of the atoms from their own center of mass.
 These distances do not change when the molecule moves or rotates. Therefore
-the `rg` analysis takes no reference structure and does not superpose frames.
+the `rg` analysis does not take a reference structure and does not superpose frames.
 Only the atom selection decides the result.
 
 ## Periodic boundaries
@@ -160,7 +160,7 @@ an indicator of protein structure compactness." *Molecular Biology*
 
 ## See also
 
-- {doc}`../how_to/analysis_rg_quickstart` — run the analysis
-- {doc}`analysis_statistics_best_practices` — replicates, intervals, and tests
-- {doc}`analysis_rmsd_best_practices` — distance from a reference
-- {doc}`convergence_detection` — the equilibration check
+- {doc}`../how_to/analysis_rg_quickstart` to run the analysis.
+- {doc}`analysis_statistics_best_practices` for replicates, intervals, and tests.
+- {doc}`analysis_rmsd_best_practices` for distance from a reference.
+- {doc}`convergence_detection` for the equilibration check.

@@ -14,7 +14,7 @@ in {doc}`../api/analyses`.
 |---|---|
 | `pz.Study.from_configs(configs, *, equilibration, replicates=None, stride=1, data=None, until=None)` | A `Study` from a mapping of condition label to `config.yaml`, control first. A list of paths labels each condition by the folder of its config |
 | `pz.Study("study.yaml")` | A `Study` from a study file, or the folder that holds it |
-| `pz.Project("Paper_1")` | A `Project`: every study of `project.yaml`. Give the project folder or its `project.yaml` |
+| `pz.Project("Paper_1")` | A `Project` containing every study in `project.yaml`. Pass the project folder or its `project.yaml` |
 
 | `from_configs` argument | Meaning |
 |---|---|
@@ -55,11 +55,11 @@ trajectory frame that PolyzyMD used.
 | `project.labels` | The study labels, in the order of `project.yaml` |
 | `project[label]`, `for study in project`, `len(project)` | The studies, each a `Study` |
 | `project.runs_in(run)` | The labels of the studies that run the analysis `run` |
-| `project.results(run)` | The stored results of `run` in every study that runs it, read without trajectories: `.table` with a `study` column first, `.reports` and `.folders` by study label |
+| `project.results(run)` | The stored results of `run` in every study that runs it, read without trajectories, with `.table` having a `study` column first, and `.reports` and `.folders` keyed by study label |
 | `project.replicate_table(run)` | One row per replicate of `run` in every study that runs it, with a `study` column |
 
 `project.results` and `project.replicate_table` stop with an error that names
-each study that runs `run` but has no stored results.
+each study that runs `run` but does not have stored results.
 
 ## Arguments that stand for each replicate
 
@@ -94,7 +94,7 @@ each study that runs `run` but has no stored results.
 | `output_dir` | The folder that holds `polyzymd_results/`. Default: the current folder |
 | `bounds` | The lowest and highest possible value, `None` for no limit. Used for distribution figures and for a warning when an interval passes a limit. Not part of the record |
 | `parts` | The names of several quantities measured in one pass. Each part becomes its own result |
-| `labels` | `per_replicate` only. The name of each entry: a list, a function of the `Universe`, or `"returned"` when the function returns `(labels, values)` |
+| `labels` | `per_replicate` only. The name of each entry, as a list, a function of the `Universe`, or `"returned"` when the function returns `(labels, values)` |
 | `missing` | `per_replicate` only. The value for a label that one replicate lacks. Default: a missing label is an error |
 | `note_filled` | `per_replicate` only. Name each replicate given `missing` in the report warnings |
 | `**kwargs` | Keyword arguments of the function, recorded with the result |
@@ -104,7 +104,7 @@ each study that runs `run` but has no stored results.
 | Method | Returns |
 |---|---|
 | `reduce(how="mean", *, unit=..., bounds=..., detect_equilibration=True)` | `ReplicateValues`, one value per replicate |
-| `transform(function, *others, unit=..., name=None, bounds=..., **kwargs)` | A new `Timeseries` computed from the stored values, frame by frame. It reads no trajectory |
+| `transform(function, *others, unit=..., name=None, bounds=..., **kwargs)` | A new `Timeseries` computed from the stored values, frame by frame. It does not read any trajectory |
 | `plot(output_dir=None, name=None, plot_settings=None)` | The path of a figure of every replicate's series against time, with the mean and 95 % interval of each condition |
 | `plot_distribution(threshold=None, output_dir=None, name=None, title=None, plot_settings=None)` | The path of a figure of the distribution of frame values of each condition, pooled and per replicate |
 
@@ -116,11 +116,11 @@ each study that runs `run` but has no stored results.
 | a function `f(values, times)` | Its return value. `times` are in ns | The series unit | None |
 
 `detect_equilibration=True` runs `pymbar.timeseries.detect_equilibration` on
-each series as a diagnostic. It changes no value.
+each series as a diagnostic. It does not change any value.
 
 `transform` calls `function(values, *other_values, **kwargs)` for each
 replicate. Each series in `others` must have the same frames. Pass a value
-such as a threshold in `kwargs`: a value from an enclosing scope is not
+such as a threshold in `kwargs`, because a value from an enclosing scope is not
 recorded.
 
 ## ReplicateValues
@@ -138,14 +138,14 @@ recorded.
 - `control` defaults to the first condition. `test` is `"welch"` or
   `"student"`.
 - `within`, a factor name or a list, compares each condition with the
-  control of its stratum: the conditions with the same values of those
+  control of its stratum, meaning the conditions with the same values of those
   factors. The control of a stratum is the condition whose other factors
   equal those of `control`, or, for `control={"polymer": "none"}`, whose
   factors have those values. The factors come from `study.yaml`. `within`
   and `control` default to its `comparison:` block, and `within=` given
   without `control=` takes the block's control too; `within=[]` turns it
   off. Without a block, `control` defaults to the first condition of the
-  study, also when that condition has no values.
+  study, also when that condition does not have values.
 - A stratum with no control or two is refused. So is a control or a compared
   condition with no replicate values, and a control that is not among the
   conditions. A condition is never compared with another stratum's control.
@@ -155,8 +155,8 @@ recorded.
   with `within`. For a labeled result, that is every label of every compared
   condition.
 - A row is not testable when a condition has fewer than three replicates, or
-  when both conditions have the same value in every replicate. It then takes
-  no part in the correction.
+  when both conditions have the same value in every replicate. It then does not
+  take part in the correction.
 - Labels in `untested` are summarized but not tested.
 
 `ProtocolReport.to_agent_text()` prints the report in the format of
@@ -169,7 +169,7 @@ every field, see {doc}`analysis_protocol_report`.
 |---|---|
 | `pz.plot_values(results, labels=None, output_dir=None, name="values", title=None, plot_settings=None)` | One group of bars per `ReplicateValues`, one bar per condition, with intervals and replicate points. All results must share a unit |
 | `pz.plot_distributions(series, thresholds=None, titles=None, output_dir=None, name="distributions", quantity="value", plot_settings=None)` | One panel per `Timeseries`, with a shared axis and a threshold per panel |
-| `polyzymd.analyses.figures.plot_differences(values, report, output_dir, name, title=None, plot_settings=None, xlabel="label")` | One panel per condition: the difference from the control at each label, its 95 % interval from the `compare()` report, and a point on each significant label |
+| `polyzymd.analyses.figures.plot_differences(values, report, output_dir, name, title=None, plot_settings=None, xlabel="label")` | One panel per condition, showing the difference from the control at each label, its 95 % interval from the `compare()` report, and a point on each significant label |
 | `polyzymd.analyses.figures.plot_decomposition(parts, output_dir, name, title=None, plot_settings=None, xlabel="label")` | Several labeled results of one unit, one panel per condition |
 
 Every figure goes to `figures/` beside `polyzymd_results/`, or to
@@ -183,9 +183,9 @@ Each replicate of a result is stored in
 
 | File | Holds |
 |---|---|
-| `series.npz` | `timeseries`: the values, frames, and times |
-| `values.npz` | `per_replicate`: the values |
-| `labels.json` | `per_replicate` with `labels="returned"`: the labels of the replicate |
+| `series.npz` | For `timeseries`, the values, frames, and times |
+| `values.npz` | For `per_replicate`, the values |
+| `labels.json` | For `per_replicate` with `labels="returned"`, the labels of the replicate |
 | `record.json` | What produced the values. See below |
 
 `record.json` holds:
