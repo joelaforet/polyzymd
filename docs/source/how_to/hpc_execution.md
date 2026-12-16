@@ -91,16 +91,13 @@ pixi run -e analysis polyzymd analyze hydrogen_bonds \
     --submit --preset <preset>
 ```
 
-```text
-  condition × replicate jobs (SLURM array)          report job
- ┌──────────────────────────────────────┐
- │ No Polymer, replicate 1  ──┐         │
- │ No Polymer, replicate 2  ──┤         │     ┌──────────────────────────┐
- │ ...                        ├─ store ─┼────▶│ polyzymd analyze, all -c │
- │ SBMA-100,  replicate 1   ──┤ results │     │ reads every stored result│
- │ SBMA-100,  replicate 2   ──┘         │     │ statistics + figures     │
- └──────────────────────────────────────┘     └──────────────────────────┘
-                                   --dependency=afterany
+```{figure} ../_static/diagrams/slurm_analysis_flow.svg
+:alt: A SLURM array runs one task per condition and replicate, stores each replicate result under polyzymd_results/, and triggers a dependent report job with --dependency=afterany that reads every stored result and writes the statistics, figures, and report.
+:width: 100%
+
+Parallel analysis submission. Each array task measures one condition and
+replicate and stores its result, and the dependent report job combines all
+stored results once the array finishes.
 ```
 
 On a site with several SLURM clusters, load the module of the cluster first.

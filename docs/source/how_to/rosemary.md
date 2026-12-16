@@ -18,6 +18,16 @@ prereleases with a warning (`parameters.rosemary_alpha`).
 Run `polyzymd` from the `build` pixi environment (`pixi run -e build ...`).
 :::
 
+```{figure} ../_static/diagrams/rosemary_routing.svg
+:alt: Three force-field routing lanes comparing the default production path (ff14SB, Sage 2.3.0, TIP3P, and optional GLYCAM06j or NAGL sites), the whole-system Rosemary path (openff-3.0.0-rc1.offxml, NAGL, and OPC3), and the benchmarking hybrid (Rosemary protein with GLYCAM06j glycans and OPC3).
+:width: 100%
+
+Parameterization routes for proteins and modifications. Use the default path
+for production runs, the whole-system Rosemary path for unified OpenFF
+parameterization, or the benchmarking hybrid to compare Rosemary and GLYCAM06j
+glycans on the same protein.
+```
+
 ## Step 1: Use Rosemary for the protein
 
 ```yaml

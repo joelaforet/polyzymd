@@ -479,19 +479,11 @@ polyzymd submit -c config.yaml -r 1-3 \
 
 ### Self-resubmitting jobs
 
-The submit command creates one self-resubmitting SLURM script per replicate:
-
-```
-  ┌─────────────────────────┐
-  │  Job runs segment       │
-  │  Job checks progress    │◄──── resubmits itself
-  │  Job resubmits if       │      if work remains
-  │  work remains           │
-  └─────────────────────────┘
-```
-
-Each job is identical and idempotent. It scans the filesystem to determine
-what work remains. See {doc}`../how_to/hpc_slurm` for details.
+The submit command creates one self-resubmitting SLURM script per replicate.
+Each job is identical and idempotent: it checks for a `STOP` file, runs the
+next segment, checks progress, and submits itself again if work remains. See
+{doc}`../explanation/simulation_safeguards` for the full lifecycle diagram
+(`run_lifecycle.svg`) and {doc}`../how_to/hpc_slurm` for submission details.
 
 ---
 
