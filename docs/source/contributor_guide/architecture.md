@@ -57,7 +57,7 @@ The figure shows the stages of `SystemBuilder.build_from_config` and the
 module that does each one.
 
 ```{figure} ../_static/diagrams/build_pipeline.svg
-:alt: The system builder turns a cleaned PDB into an enzyme, adds the charged ligand, sizes the box, optionally packs polymers, solvates, parameterizes with OpenFF Interchange, and exports an OpenMM bundle or GROMACS files, each with build_provenance.json.
+:alt: The system builder loads a cleaned PDB file into an internal protein representation, adds the charged ligand, sizes the box, optionally packs polymers, solvates, parameterizes with OpenFF Interchange, and exports an OpenMM bundle or GROMACS files, each with build_provenance.json.
 :width: 100%
 
 The build runs left to right. The box is sized from the protein and ligand
@@ -87,7 +87,7 @@ production frame (`study.timeseries`) or once per replicate
 of how it was made, reduces it to one value per replicate, and computes
 intervals and tests across conditions with the replicate as the sampling unit.
 
-This design keeps trajectory processing separate from ensemble interpretation.
+This design keeps trajectory processing separate from statistical comparison across replicates and conditions.
 MDAnalysis handles per-trajectory analysis idioms, while PolyzyMD handles study
 structure, result identity, aggregation, comparison, and CLI integration.
 

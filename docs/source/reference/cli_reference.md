@@ -198,8 +198,7 @@ The build command creates:
   any accepted `modeling_exceptions`
 - `build_provenance.md`, the same record, for people to read
 
-The record replaced `build_manifest.json` in 1.3.0. PolyzyMD still reads
-the old name in older run folders. If the physics audit fails, the build
+If the physics audit fails, the build
 writes `build_provenance.failed.json` and `build_provenance.failed.md` and
 does not keep any other file. For the checks, see {doc}`physics_checks`. For why they
 exist, see {doc}`../explanation/physics_audit`.
@@ -336,8 +335,8 @@ A replicate whose production has started is not run from its start again:
   `gmx mdrun -cpi prod.cpt -append`, after the same audit checks as a new
   run. Without a checkpoint it is refused, and the message says how to run
   production again. A run that stopped before production runs again from
-  minimization, after the same audit checks as a new run. A build made before PolyzyMD 1.3.0 does not have an
-  audit record, so it must be built again.
+  minimization, after the same audit checks as a new run. A build without an
+  audit record must be rebuilt before running.
 
 A replicate that does not have a usable build stops before it writes anything when the
 environment cannot build (a `sim-cuda-*` environment does not have RDKit or OpenFF).
@@ -916,7 +915,7 @@ After a banner with the PolyzyMD logo:
 
 ```
 PolyzyMD - Molecular Dynamics of Proteins with Polymers, Ligands and Co-solvents
-Version: 1.3.0
+Version: 1.4.0
 
 Dependencies:
   OpenMM: <version>

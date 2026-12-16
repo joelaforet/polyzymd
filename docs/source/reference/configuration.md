@@ -639,7 +639,7 @@ PolyzyMD includes a library of common co-solvents with pre-defined SMILES and de
 | `dioxane` | `C1COCCO1` | 1.033 | `DIO` | [CID 31275](https://pubchem.ncbi.nlm.nih.gov/compound/31275) |
 | `ethylene_glycol` | `C(CO)O` | 1.114 | `EDO` | [CID 174](https://pubchem.ncbi.nlm.nih.gov/compound/174) |
 
-A co-solvent's residue name must not be an amino-acid, nucleic-acid, water, or ion name, because selections such as `protein` would then include it. Without `residue_name`, a custom co-solvent gets the first three letters of its name, or, when those clash, the first two letters and the next letter or digit that does not clash (`methylurea` becomes `MEH`, not `MET`); the dry run prints it. `validate` and `build` refuse a `residue_name` you set that clashes. Library co-solvents whose short name clashed use the PDB chemical-component code (glycerol is `GOL`, not `GLY`). Topologies built before PolyzyMD 1.3 still have the old names (`GLY` glycerol, `MET` methanol, `ACE` acetone and acetonitrile, `ETH` ethylene glycol); an older build has the clash when one of these residues does not have a `CA` atom, which MDAnalysis shows with `[r for r in u.select_atoms("resname GLY MET").residues if "CA" not in r.atoms.names]`.
+A co-solvent's residue name must not be an amino-acid, nucleic-acid, water, or ion name, because selections such as `protein` would then include it. Without `residue_name`, a custom co-solvent gets the first three letters of its name, or, when those clash, the first two letters and the next letter or digit that does not clash (`methylurea` becomes `MEH`, not `MET`); the dry run prints it. `validate` and `build` refuse a `residue_name` you set that clashes. Library co-solvents whose short name clashed use the PDB chemical-component code (glycerol is `GOL`, not `GLY`).
 
 For library co-solvents, you only need to specify the `name`, the amount, and
 `charges: {method: preset}`:
@@ -1099,8 +1099,6 @@ solvent:
 system and cite them. Installed files include
 `ff14sb_off_impropers_0.0.4.offxml` (Amber ff14SB, ported to OpenFF) and the
 OpenFF Sage releases (`openff-2.0.0.offxml` to `openff-2.3.0.offxml`).
-A config of 1.3.0rc4 or earlier that did not name a small-molecule force field was
-built with `openff-2.0.0.offxml`; name that file to build the same physics.
 
 Each component is parameterized by its own files alone. The
 `parameters.bonded`, `parameters.nonbonded`, `parameters.one_four`, and

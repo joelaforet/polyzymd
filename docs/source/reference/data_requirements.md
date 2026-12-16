@@ -124,10 +124,8 @@ not retired; the next job resumes from that portable state.
 
 Every build writes `build_provenance.json` and `build_provenance.md` beside
 the files it built. The record answers three questions: what was built, from
-what, and did the built system pass the physics audit. It replaced
-`build_manifest.json`, which PolyzyMD still reads for runs built before
-1.3.0. A record without an audit cannot vouch for new runs; `run` and
-`submit` refuse a replicate that has not started until it is rebuilt.
+what, and whether the built system passed the physics audit. A build without a
+passing audit record is refused by `run` and `submit` until it is rebuilt.
 
 | Key | Meaning |
 |-----|---------|
@@ -174,8 +172,8 @@ Files written next to the record:
 | File | Written when | Meaning |
 |------|--------------|---------|
 | `build_provenance.failed.json`, `build_provenance.failed.md` | The audit of an OpenMM build fails | The full record of the failed build, to read. No `system.xml` is committed, so nothing can run from it. A failed GROMACS build keeps `build_provenance.json` with `audit.passed: false` and does not write `audited_files.sha256` |
-| `gromacs/audited_files.sha256` | A GROMACS build passes its audit | `sha256sum` lines for every file GROMACS reads. The local and SLURM GROMACS job scripts run `sha256sum --check` on it before `grompp` and stop if a file changed. A run that started before 1.3.0 does not have one and continues from its own files |
-| `production_N/production_N_system_check.json` | Each OpenMM production segment starts | `compared` (whether a passing build record vouched for `system.xml`), `matches_build`, and the terms that differ. A segment whose System differs from the audited build stops before its first step and is not resubmitted; `polyzymd status` shows `SYSTEM DIVERGED FROM THE AUDITED BUILD`. When no passing record vouches for `system.xml` (a run started before 1.3.0), `compared` is false and the run goes on |
+| `gromacs/audited_files.sha256` | A GROMACS build passes its audit | `sha256sum` lines for every file GROMACS reads. The local and SLURM GROMACS job scripts run `sha256sum --check` on it before `grompp` and stop if a file changed |
+| `production_N/production_N_system_check.json` | Each OpenMM production segment starts | `compared` (whether a passing build record exists for `system.xml`), `matches_build`, and the terms that differ. A segment whose System differs from the audited build stops before its first step and is not resubmitted; `polyzymd status` shows `SYSTEM DIVERGED FROM THE AUDITED BUILD` |
 
 When loading multi-segment trajectories, the analysis loader verifies that the
 segments form one contiguous, evenly spaced time line and raises

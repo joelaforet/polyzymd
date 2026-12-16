@@ -1,9 +1,9 @@
 # Run OpenMM on a local GPU, a CPU, or another cluster
 
 PolyzyMD does not require a particular cluster. The molecular build files and the
-OpenMM simulation code are portable. The automatic SLURM routing in version
-1.3 has a smaller scope. It supports NVIDIA GPUs whose drivers can use one of
-the checked-in CUDA 12.0, 12.4, or 12.6 environments.
+OpenMM simulation code are portable. Automatic SLURM routing supports NVIDIA
+GPUs whose drivers can use one of the checked-in CUDA 12.0, 12.4, or 12.6
+environments.
 
 Use this guide when you run on your local NVIDIA GPU, on a CPU, on a SLURM
 cluster other than CU Boulder and Bridges-2, or on an AMD GPU.
@@ -24,7 +24,7 @@ driver probe and the explicit CUDA Context preflight.
 
 ## Current support limits
 
-| Hardware and launch path | Status in version 1.3 |
+| Hardware and launch path | Current support status |
 |--------------------------|-----------------------|
 | NVIDIA GPU with `polyzymd submit` | Supported when the driver is compatible with a checked-in CUDA environment |
 | NVIDIA GPU on a SLURM cluster without a preset | Supported with a suitable preset or CLI resource overrides |
@@ -32,7 +32,7 @@ driver probe and the explicit CUDA Context preflight.
 | NVIDIA GPU on this machine with `polyzymd run` | Supported (build in `build`, then run in a `sim-cuda-*` environment) |
 | CPU with `polyzymd run` | Supported when `openmm.platform` is `CPU` |
 | AMD GPU with `polyzymd run` | Possible through OpenMM `OpenCL` when the site supplies a working OpenCL runtime; not tested by PolyzyMD CI |
-| CPU or AMD GPU with generated OpenMM SLURM scripts | Not supported in version 1.3; the generated script requires `nvidia-smi` and performs a CUDA preflight |
+| CPU or AMD GPU with generated OpenMM SLURM scripts | Not supported; the generated script requires `nvidia-smi` and performs a CUDA preflight |
 | GROMACS CPU or GPU with generated SLURM scripts | Supported through a site module or container; GROMACS does not use OpenMM platform routing |
 
 PolyzyMD does not fall back from CUDA or OpenCL to CPU after a Context failure. An

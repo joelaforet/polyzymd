@@ -2,7 +2,7 @@
 
 A simulation is only as good as the system it integrates. A config says which
 force field, charge model, water model, salt, and restraints the system has.
-Before 1.3.0, nothing checked that the built system had them. PolyzyMD now
+Every build runs a suite of physics checks against the generated engine files. PolyzyMD now
 checks every build against its config, records the result, and refuses to run
 files that no passing check vouches for.
 
@@ -181,9 +181,7 @@ The checks continue after the build:
   nonbonded settings. The result is written beside the segment and into
   `progress.json`. A segment whose System differs stops before its first step,
   the chain is not resubmitted, and `polyzymd status` shows
-  `SYSTEM DIVERGED FROM THE AUDITED BUILD` with the action `inspect`. A run
-  that started before 1.3.0 does not have an audited build to compare with; its
-  record says so, and it goes on.
+  `SYSTEM DIVERGED FROM THE AUDITED BUILD` with the action `inspect`.
 
 (physics-audit-tests)=
 ## How the audit is tested

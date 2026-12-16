@@ -54,4 +54,4 @@ The run folder of a modified protein ends its protein name with `-mod` and a
 six-character (hex) hash of the declared changes, so a modified and an
 unmodified protein of the same name do not share a folder. A polymer with a
 `sequence` block adds `-seq` and a hash the same way.
-A config without these blocks keeps the folder name it had in PolyzyMD 1.3.
+A config without these blocks uses the standard unmodified folder name.

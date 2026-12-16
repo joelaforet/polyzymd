@@ -572,9 +572,9 @@ gromacs:
 
 **Cause**: GPU offload flags that energy minimization does not accept.
 
-**Fix**: PolyzyMD removes `-pme gpu`, `-bonded gpu`, and `-update gpu` from the
-minimization `mdrun` command. If you see this error, check that you use
-PolyzyMD 1.3.0 or later.
+**Fix**: PolyzyMD strips `-pme gpu`, `-bonded gpu`, and `-update gpu` from the
+minimization `mdrun` command automatically. If you hit this error on a manual
+GROMACS run, remove those flags from the EM step.
 
 ### "Only the md integrator is supported"
 

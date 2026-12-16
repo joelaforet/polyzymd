@@ -43,9 +43,7 @@ The run goes into `paper/runs/t4l/benzene/`.
 
 ## How the input files were made
 
-From RCSB entry 181L (downloaded on 2026-10-25, SHA-256
-`77018feaaa65bb22dea47c784e8c059b0ccc09cd6dc7442b79cce83f3170985f`), with
-PolyzyMD 1.3.0, OpenMM 8.4, PDBFixer, and RDKit from the `build` environment,
+From RCSB entry 181L (prepared with PDBFixer and RDKit),
 following the tutorial exactly:
 
 ```bash

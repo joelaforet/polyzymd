@@ -180,7 +180,7 @@ u = mda.Universe(rep / "system.prmtop", segments)
 print(u.trajectory.n_frames, u.trajectory[0].time, u.trajectory[-1].time)
 ```
 
-The segments of a chain written by PolyzyMD 1.3.0 follow one another cleanly.
+The segments of a PolyzyMD chain follow one another cleanly.
 Each starts one report interval after the previous one ends, and the DCD
 headers carry the real times. A segment folder that holds an `INTERRUPTED`
 file belongs to the chain too; its frames are complete.
@@ -188,8 +188,8 @@ file belongs to the chain too; its frames are complete.
 `progress.json` records how each segment joins the one before it:
 
 - `overlap_frames`: frames at the start of the segment that the previous
-  segment had already written. PolyzyMD 1.3.0 does not write such frames
-  again, so this is 0.
+  segment had already written. PolyzyMD does not write duplicate boundary frames,
+  so this is 0.
 - `gap_frames`: report steps between the two segments that no segment wrote.
   The frames after a gap keep their times.
 

@@ -110,7 +110,7 @@ from your cluster's module (`module load gromacs`), from the conda-forge
 gmx --version
 ```
 
-PolyzyMD 1.3 was tested with GROMACS 2024.2 and 2026.0. The `.mdp` files it
+PolyzyMD is tested with GROMACS 2024.2 and 2026.0. The `.mdp` files it
 writes use the c-rescale barostat, which needs GROMACS 2021 or newer. The
 `gromacs:` settings `ntmpi` and `ntomp` become `-ntmpi` and `-ntomp`, so a
 thread-MPI build (`gmx`, not `gmx_mpi`) runs a config as written. For
@@ -121,7 +121,7 @@ build`, `pixi shell -e build`, and a successful `polyzymd info` output. -->
 
 ## 3. If you are installing on HPC
 
-PolyzyMD v1.3 uses a split environment workflow on clusters:
+PolyzyMD uses a split environment workflow on clusters:
 
 - Use `build` on a login/build node to prepare and validate systems.
 - Run `polyzymd submit` from `build`. For known sites, `--pixi-env auto`
@@ -251,7 +251,7 @@ Context, calculate an energy, and run one integration step. An explicit
 `--pixi-env` override is checked against the allocated driver. CUDA failure is
 fatal; PolyzyMD uses CPU only when `openmm.platform: CPU` is explicitly
 configured.
-The standard OpenMM SLURM template is NVIDIA-only in version 1.3. CPU and AMD
+The standard OpenMM SLURM template is NVIDIA-only. CPU and AMD
 OpenCL use need a site-managed environment and batch wrapper. See
 {doc}`../how_to/hardware_platforms` for examples.
 

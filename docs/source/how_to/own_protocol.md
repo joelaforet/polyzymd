@@ -6,9 +6,9 @@ sampling with PLUMED, your own GROMACS `.mdp` files, or your own OpenMM
 script. Run those yourself, then bring the trajectories back into the study,
 where `polyzymd analyze` reads them like any other replicate.
 
-PolyzyMD then vouches for the system it built, which the physics audit checked
-and `build_provenance.json` records. It doesn't vouch for the run. The
-protocol is yours, and the replicate's records say so.
+PolyzyMD audits and records the built system in `build_provenance.json`, but
+it doesn't track custom simulation scripts or parameters run outside its own
+runner. Your custom protocol is recorded as external in the replicate metadata.
 
 The steps are the same for both engines:
 

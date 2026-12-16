@@ -142,7 +142,7 @@ instructions that ask contributors to install them into a system Python.
 MDAnalysis and MDTraj pip instructions are acceptable only through the
 `.[analysis]` extra and must be labeled best-effort analysis-only.
 
-AmberTools is not part of the default v1.3 NumPy 2 build/analysis/test solve.
+AmberTools is not part of the default NumPy 2 build/analysis/test solve.
 Current AmberTools builds conflict with that stack, so document charging
 workflows as NAGL/OpenFF or pre-charged-molecule workflows unless a dedicated
 AmberTools/AM1-BCC environment is designed in response to a user issue.
