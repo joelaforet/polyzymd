@@ -544,3 +544,43 @@ def test_installed_force_field_names_match_openff() -> None:
     names = installed_force_field_names()
     assert names == set(get_available_force_fields())
     assert "openff-2.3.0.offxml" in names
+
+
+@pytest.mark.parametrize("resname", ["HOH", "ALA"])
+def test_small_molecule_reserved_residue_name_rejected(resname: str, tmp_path: Path) -> None:
+    """Small-molecule solutes cannot reuse amino-acid, nucleic-acid, water, or ion names."""
+    data = _minimal_config_data(tmp_path)
+    data["solutes"].append(
+        {
+            "type": "small_molecule",
+            "name": "ligand",
+            "sdf_path": "ligand.sdf",
+            "residue_name": resname,
+            "charges": {"method": "am1bcc"},
+            "force_field": ["openff-2.3.0.offxml"],
+        }
+    )
+    config = SimulationConfig.model_validate(data)
+    with pytest.raises(ValueError, match=f"residue_name '{resname}'"):
+        config.require_buildable(inputs=False)
+
+
+@pytest.mark.parametrize("bad_value", ["", "   "])
+def test_restraint_selection_and_name_reject_blank_strings(bad_value: str) -> None:
+    """AtomSelectionConfig.selection and RestraintConfig.name must not be empty or blank."""
+    from pydantic import ValidationError
+
+    from polyzymd.config.schema import AtomSelectionConfig, RestraintConfig
+
+    with pytest.raises(ValidationError):
+        AtomSelectionConfig(component="protein", selection=bad_value)
+
+    atom = AtomSelectionConfig(component="protein", selection="resid 1 and name CA")
+    with pytest.raises(ValidationError):
+        RestraintConfig(
+            type="harmonic",
+            name=bad_value,
+            atom1=atom,
+            atom2=atom,
+            distance=3.0,
+        )
