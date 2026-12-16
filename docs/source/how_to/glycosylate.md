@@ -6,6 +6,16 @@
 Put N- or O-linked glycans on a protein and give them GLYCAM06j parameters.
 For a first walk-through, see {doc}`../tutorials/glycosylated_protein`.
 
+```{figure} ../_static/renders/glycosylated_protein.webp
+:figclass: pz-render
+:class: dark-light
+:alt: Ubiquitin drawn as a gray cartoon with Asn60 shown as sky-blue sticks and a chitobiose disaccharide drawn as orange sticks bonded to the Asn60 side-chain nitrogen.
+
+Ubiquitin (gray cartoon) with chitobiose (`4YB` and `0YB`, orange carbons)
+N-linked to Asn60 (sky-blue carbons) from `examples/modified_proteins/config_glycan.yaml`.
+Coordinates are shown as built, with water and ions hidden.
+```
+
 ## Step 1: Get the glycan files
 
 PolyzyMD reads each glycan from a PDB file with GLYCAM06 residue and atom
