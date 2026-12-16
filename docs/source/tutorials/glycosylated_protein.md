@@ -15,6 +15,16 @@ and end with a simulation where the audit has checked every parameter.
 - *Time:* about 15 minutes. The build takes about a minute; the run takes a
   minute on a GPU and about 30 minutes on a laptop CPU.
 
+```{figure} ../_static/renders/glycosylated_protein.webp
+:figclass: pz-render
+:class: dark-light
+:alt: Ubiquitin drawn as a gray cartoon with Asn60 shown as sky-blue sticks and a chitobiose disaccharide drawn as orange sticks bonded to the Asn60 side-chain nitrogen.
+
+Ubiquitin (gray cartoon) built from `examples/modified_proteins/config_glycan.yaml`
+with chitobiose (`4YB` and `0YB`, orange carbons) N-linked to Asn60 (sky-blue
+carbons). Coordinates are shown as built, with water and ions hidden.
+```
+
 The files are in `examples/modified_proteins`. Copy the folder and work in the
 copy:
 
