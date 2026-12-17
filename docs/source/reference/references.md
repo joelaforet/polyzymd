@@ -20,7 +20,7 @@ the "Methods to cite" list of each `build_provenance.md` starts with PolyzyMD
 at the version that made the build.
 
 > Laforet Jr., Joseph R., PolyzyMD: build, run, and analyze molecular dynamics
-> of complex biomolecular systems (version 1.3.0).
+> of complex biomolecular systems (version 1.4.0rc1).
 > https://github.com/joelaforet/polyzymd. https://doi.org/10.5281/zenodo.23680214
 
 ```bibtex
@@ -28,7 +28,7 @@ at the version that made the build.
   author  = {Laforet Jr., Joseph R.},
   title   = {{PolyzyMD}: build, run, and analyze molecular dynamics of complex
              biomolecular systems},
-  version = {1.3.0},
+  version = {1.4.0rc1},
   year    = {2026},
   doi     = {10.5281/zenodo.23680214},
   url     = {https://github.com/joelaforet/polyzymd}

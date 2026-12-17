@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "polyzymd"
-version = "1.4.0b1"
+version = "1.4.0rc1"
 description = "Molecular dynamics simulation toolkit for polymer-protein systems"
 readme = "README.md"
 license = "MIT"

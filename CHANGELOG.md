@@ -7,31 +7,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.0-rc.1] - 2026-12-16
+
+Release candidate for PolyzyMD 1.4.0, covering covalent protein modification, OpenFF Rosemary 3.0.0 RC1 support, publishable study and project freezing, machine-readable config schemas, and OpenMM/GROMACS single-point energy parity.
+
+### Added
+
+- **OpenFF Rosemary 3.0.0 RC1 support.** Updated `openff-forcefields` to `2026.11.0` and added first-class routing for `openff-3.0.0-rc1.offxml` (bundled OPC3 water and AmberTools 12-6 ions) alongside a modular `GLYCAM06j` opt-out for glycosylated residues.
+- **Frozen JSON Schema CLI.** Added `polyzymd schema` to export the Draft 2020-12 JSON Schema for `SimulationConfig`, backed by a frozen snapshot test so schema drift is caught in CI.
+- **Run manifest and lockfile deposit.** `build_provenance.json` now records exact tool versions and applied nonbonded settings, and `polyzymd freeze` deposits the workspace `pixi.lock` alongside the frozen study or project archive.
+- **OpenMM and GROMACS single-point parity tests.** Added a four-system single-point energy parity test suite verifying OpenMM and GROMACS agreement across unmodified, modified, and polymer-solvated builds.
+- **Analyze simulations while they run.** `polyzymd analyze --include-running` (or `include_running: true` in `study.yaml`) reads production segments that `progress.json` records as still running. The report warns that its values are provisional, and the results are stored apart from those of finished segments (the record's identity says `include_running`), so they are measured again as the trajectories grow. `--submit` passes the flag to its array tasks.
+- **Study and project status commands.** `polyzymd status --study STUDY` and `polyzymd status --project PROJECT` report the replicates of every condition in a study or project. Each option accepts the YAML file or its folder and locates runs the same way `study check` does, including overrides in `data.local.yaml`. Use these flags to monitor studies and projects; `--all` still searches a directory for loose configs.
+- **A `polyzymd-organize` agent skill.** `.claude/skills/polyzymd-organize/SKILL.md` tells an agent how to lay out a project: where configs, inputs, runs, job scripts, and results go; how to choose studies (one control each, so a polymer comparison at a second temperature is its own study); `project init`, `add-study`, and `add-condition` with a check and a commit after each; setting `scratch_directory` on a cluster; and bringing in runs that already exist, including chains still running.
+
 ### Changed
 
 - `polyzymd study check` and `polyzymd project check` now print what the daily research loop needs: the control and conditions, the replicates found, problems such as missing runs, drifted configs, and uncommitted inputs, and the state of each analysis's stored results. Publishing gaps (metadata, configs, or inputs outside the study), the freeze step, and the citation moved behind the new `--publish` flag. Without it, the last line prints a count such as `publishing: 7 gaps (polyzymd study check --publish)`. `project check` prints one count for the project and all its studies. `freeze` still checks and prints every gap.
-
-### Added
-
-- **Analyze simulations while they run.** `polyzymd analyze --include-running` (or `include_running: true` in `study.yaml`) reads production segments that `progress.json` records as still running. The report warns that its values are provisional, and the results are stored apart from those of finished segments (the record's identity says `include_running`), so they are measured again as the trajectories grow. `--submit` passes the flag to its array tasks.
-- **A `polyzymd-organize` agent skill.** `.claude/skills/polyzymd-organize/SKILL.md` tells an agent how to lay out a project: where configs, inputs, runs, job scripts, and results go; how to choose studies (one control each, so a polymer comparison at a second temperature is its own study); `project init`, `add-study`, and `add-condition` with a check and a commit after each; setting `scratch_directory` on a cluster; and bringing in runs that already exist, including chains still running.
+- `polyzymd validate` now summarizes grafted polymer chains, suppresses noisy `openff.pablo` and `openff.nagl` startup logs, and loads YAML configs faster by reading protein charge handlers directly from XML.
+- `Study.results()` now works on ad-hoc studies outside a project directory, and `manifest-1.schema.json` covers both study and project freeze manifests.
+- Completed a full plain-English documentation pass across the user guide, tutorials, how-to pages, explanation pages, and reference pages, with a zero-warning Sphinx build gate.
 
 ### Fixed
 
-- **A replicate still writing its first production segment no longer stops an analysis.** Without `--include-running`, a running segment is left out, so such a replicate had no frames and every run of `analyze` failed for all replicates with `No production trajectory files found`. It is now left out of its condition with a warning, listed in the report's `excluded_replicates`, and the report is `partial`. When every replicate of a condition is in that state, the error says to wait or use `--include-running`.
+- **A replicate still writing its first production segment no longer stops an analysis.** Without `--include-running`, a running segment is left out, so such a replicate didn't have frames and every run of `analyze` failed for all replicates with `No production trajectory files found`. It is now left out of its condition with a warning, listed in the report's `excluded_replicates`, and the report is `partial`. When every replicate of a condition is in that state, the error says to wait or use `--include-running`.
 - **The equilibration window is measured on the frames the analysis reads.** The window's frame interval and first frame time came from a universe loaded without the running segments even when they were read, so a replicate with only a running segment failed there.
-- **NPT equilibration stages run at `thermodynamics.pressure`.** With `engine: openmm`, every NPT equilibration stage ran its barostat at 1 atm, whatever `thermodynamics.pressure` said; production and the GROMACS engine used the configured pressure. Stages now use it too, and the stage results record `pressure_atm`. Configs at 1 atm, the default, run as before. The configuration reference now states that PolyzyMD runs the ensemble each phase names: `NVT` phases run no barostat and `NPT` phases run it at `thermodynamics.pressure`.
+- **NPT equilibration stages run at `thermodynamics.pressure`.** With `engine: openmm`, every NPT equilibration stage ran its barostat at 1 atm, whatever `thermodynamics.pressure` said; production and the GROMACS engine used the configured pressure. Stages now use it too, and the stage results record `pressure_atm`. Configs at 1 atm, the default, run as before. The configuration reference now states that PolyzyMD runs the ensemble each phase names: `NVT` phases don't run a barostat and `NPT` phases run it at `thermodynamics.pressure`.
 - **Keep every failed node across SLURM routing retries.** `FAILED_NODES` is exported across self-resubmissions so excluded nodes accumulate instead of resetting.
-- NAGL charging no longer fails with `No such file or directory: .../OPENFF_NAGL_MODELS` when the user cache folder does not exist yet (a fresh or redirected home on macOS, where it is `~/Library/Caches`, or an `XDG_CACHE_HOME` that was never created on Linux). openff-nagl-models makes its download cache before it looks up even an installed model, and makes only the last folder; PolyzyMD now creates the whole path before a build and before NAGL charges a molecule.
+- **Run-gate platform checks and HPC caveats.** Fixed platform validation gating before submission and documented shared-filesystem HPC caveats.
+- NAGL charging no longer fails with `No such file or directory: .../OPENFF_NAGL_MODELS` when the user cache folder does not exist yet (a fresh or redirected home on macOS, where it is `~/Library/Caches`, or an `XDG_CACHE_HOME` that was never created on Linux). `openff-nagl-models` makes its download cache before it looks up even an installed model, and makes only the last folder; PolyzyMD now creates the whole path before a build and before NAGL charges a molecule.
 - `polyzymd study add-condition --config` keeps an absolute `scratch_directory` of the copied config, so new runs go to scratch storage, not into the project's `runs/` folder. `--from` gives the new condition a folder of its own in that scratch storage, `<scratch>/<study>/<condition>/`, so it never shares run folders with the condition it copies, and it copies that condition's `factors` in `study.yaml`. The printed message and the copied config's header now say where the runs go.
-- `polyzymd study check`, `polyzymd analyze --study`, `freeze`, and the project commands no
-  longer stop with `OSError: [Errno 36] File name too long` when a setting, such as a
-  selection with a large `region <name>` in it, is longer than a file name may be. Such a
-  setting is treated as text, not as a file.
-
-### Added
-
-- `polyzymd status --study STUDY` and `polyzymd status --project PROJECT` report the replicates of every condition in a study or project. Each option accepts the YAML file or its folder and locates runs the same way `study check` does, including overrides in `data.local.yaml`. Use these flags to monitor studies and projects; `--all` still searches a directory for loose configs.
+- `polyzymd study check`, `polyzymd analyze --study`, `freeze`, and the project commands no longer stop with `OSError: [Errno 36] File name too long` when a setting, such as a selection with a large `region <name>` in it, is longer than a file name may be. Such a setting is treated as text, not as a file.
 
 ## [1.4.0b1] - 2026-10-30
 

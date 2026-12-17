@@ -95,7 +95,7 @@ used. Each build also lists the methods it used under "Methods to cite" in
 @software{laforet_polyzymd,
   author = {Laforet, Jr., Joseph R.},
   title = {PolyzyMD: build, run, and analyze molecular dynamics of complex biomolecular systems},
-  version = {1.4.0b1},
+  version = {1.4.0rc1},
   year = {2026},
   doi = {10.5281/zenodo.23680214},
   url = {https://github.com/joelaforet/polyzymd}
